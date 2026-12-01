@@ -221,3 +221,12 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Risk Desk local environment and runtime state
+.venv/
+.team-venv/
+*.py[cod]
+.agents
+.DS_Store
+/a4_langflow_data/
+/knowledge/
