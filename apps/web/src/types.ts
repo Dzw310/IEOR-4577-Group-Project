@@ -35,6 +35,7 @@ export interface Holding {
   weight: number | null;
   change_pct: number | null;
   source: string;
+  valuation_source?: string;
   data_as_of: string | null;
 }
 export interface Metric {

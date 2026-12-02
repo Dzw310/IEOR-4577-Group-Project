@@ -51,7 +51,7 @@ Same-origin `/api`, cookie session, mutations require `X-CSRF-Token` returned by
 
 Dashboard = `{user:{name,email,is_demo},profile_version,holdings_version,portfolio_version,currency:"USD",cash,valuation_as_of,holdings:Holding[],metrics:Metric[],target:Allocation|null,proposal:Allocation|null,artifacts:Artifact[],layout:{widget_order:string[]},messages:Message[],active_run_id:string|null,connections:[],capabilities:{dictation:boolean,uploads:boolean,okx:boolean},coverage:{status,notes:string[]}}`.
 
-Holding = `{symbol,name,asset_class:"stock"|"etf"|"crypto",sector,quantity,price:number|null,value:number|null,weight:number|null,change_pct:number|null,source,data_as_of}`. Missing numeric data is null.
+Holding = `{symbol,name,asset_class:"stock"|"etf"|"crypto",sector,quantity,price:number|null,value:number|null,weight:number|null,change_pct:number|null,source,valuation_source?:string,data_as_of}`. `source` preserves the holding origin (for example Manual, Demo or OKX); `valuation_source` identifies the provider of the latest applied price and is absent before market valuation. Missing numeric data is null.
 
 Metric = `{id,label,value:number|null,format:"currency"|"percent"|"number",status}`. Percent is a fraction (0.12 = 12%).
 

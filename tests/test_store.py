@@ -156,6 +156,9 @@ def test_demo_market_initialization_does_not_invent_conversation_and_rejects_sta
         },
     }
     store.publish_demo_snapshot(uid, result)
+    holdings = store.dashboard(uid)["holdings"]
+    assert all(p["source"] == "Demo" for p in holdings)
+    assert all(p["valuation_source"] == "Test provider" for p in holdings)
     assert store.dashboard(uid)["messages"] == []
     assert store.dashboard(uid)["cash"] == portfolio["cash"]
     store.update_profile(uid, portfolio["profile"]["version"], {"crypto_inclusion": False})

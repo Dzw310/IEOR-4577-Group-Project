@@ -444,8 +444,33 @@ def test_okx_read_only_import_preserves_stock_and_does_not_convert_usdt(client, 
         "AAPL": 2,
         "BTC-USD": pytest.approx(0.12),
     }
+    store.create_run("real-test-user", {"question": "Review my portfolio"})
+    worker = store.claim_run("worker")
+    store.complete_run(
+        worker["id"],
+        worker["lease_token"],
+        {
+            "valuation": {
+                "source": "Yahoo Finance",
+                "data_as_of": "2026-12-02",
+                "prices": {"AAPL": 200, "BTC-USD": 90000},
+            },
+        },
+    )
+    reviewed = {p["symbol"]: p for p in store.get_user_portfolio("real-test-user")["holdings"]}
+    assert reviewed["BTC-USD"]["source"] == "OKX"
+    assert reviewed["AAPL"]["source"] == "Manual"
+    assert reviewed["BTC-USD"]["valuation_source"] == "Yahoo Finance"
+    assert reviewed["BTC-USD"]["value"] == pytest.approx(10800)
+    assert reviewed["BTC-USD"]["data_as_of"] == "2026-12-02"
     assert client.post("/api/connections/okx/sync").status_code == 200
-    assert store.get_user_portfolio("real-test-user")["cash"] == 100
+    refreshed = store.get_user_portfolio("real-test-user")
+    assert refreshed["cash"] == 100
+    assert {p["symbol"]: p["quantity"] for p in refreshed["holdings"]} == {
+        "AAPL": 2,
+        "BTC-USD": pytest.approx(0.12),
+    }
+    assert len(refreshed["holdings"]) == 2
     assert all("/trade/order" not in p for p in called)
 
 

@@ -756,7 +756,7 @@ def complete_run(run_id, lease_token, result):
                         value=position["quantity"] * price,
                         data_as_of=valuation.get("prices_as_of", {}).get(position["symbol"])
                         or valuation["data_as_of"],
-                        source=valuation["source"],
+                        valuation_source=valuation["source"],
                     )
             total = a.cash + sum(p.get("value") or 0 for p in positions)
             for position in positions:
@@ -1043,7 +1043,7 @@ def publish_demo_snapshot(user_id, result):
             position.update(
                 price=price,
                 value=price * position["quantity"],
-                source=valuation["source"],
+                valuation_source=valuation["source"],
                 data_as_of=valuation.get("prices_as_of", {}).get(position["symbol"])
                 or valuation["data_as_of"],
             )
