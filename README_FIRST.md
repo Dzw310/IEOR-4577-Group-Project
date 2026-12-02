@@ -1,5 +1,7 @@
 # 4011 Risk Desk — Complete Team Demo
 
+The LangGraph extension runs from [langgraph_demo/](langgraph_demo/README.md). It adds portfolio comparison, two local A2A analysts, and an MCP market-data tool.
+
 ## 1. View the demo — no installation or API key
 Extract this ZIP and double-click **OPEN_DEMO.html** in Safari, Chrome or Edge. You can switch historical windows and see portfolio return, volatility, Sharpe, maximum drawdown, beta, growth/drawdown charts and risk contributions. Default portfolio: NVDA 35%, MSFT 25%, AAPL 20%, SPY 20%.
 
