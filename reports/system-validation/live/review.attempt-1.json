@@ -1,0 +1,1254 @@
+{
+  "run": {
+    "id": "8f7f6efa-39e7-4986-9d6a-d012aacde1a6",
+    "status": "completed",
+    "result": {
+      "content": "Your biggest current concentration is in the SPDR S&P 500 ETF (SPY), which represents about 51.6% of your invested portfolio. This means over half your investments are tied to a broad basket of large U.S. companies, giving you wide market exposure but creating a significant single-ETF concentration risk if the market or the index faces a downturn.\n\nRegarding scenarios, a 90th percentile return does not mean there is a 90% chance you will earn at least that return. Instead, it means that, based on the model\u2019s simulations, 90% of the simulated outcomes were at or below that return level, and 10% were above. Percentiles describe distributions, not probabilities of future returns.",
+      "artifacts": [],
+      "usage": {
+        "model_calls": 3,
+        "input_tokens": 3837,
+        "output_tokens": 172,
+        "cached_input_tokens": 1920
+      },
+      "prompt_version": "portfolio-workbench-2026-12-02.6",
+      "intent": "explain"
+    },
+    "error": null
+  },
+  "events": [
+    {
+      "id": 2710,
+      "type": "run_started",
+      "payload": {
+        "run_id": "8f7f6efa-39e7-4986-9d6a-d012aacde1a6",
+        "attempt": 1
+      }
+    },
+    {
+      "id": 2711,
+      "type": "agent_status",
+      "payload": {
+        "agent": "coordinator",
+        "status": "working",
+        "activity": "Selecting the requested analysis scope"
+      }
+    },
+    {
+      "id": 2712,
+      "type": "agent_status",
+      "payload": {
+        "agent": "coordinator",
+        "status": "completed",
+        "activity": "Request scope selected",
+        "intent": "explain"
+      }
+    },
+    {
+      "id": 2713,
+      "type": "text_delta",
+      "payload": {
+        "delta": "Your"
+      }
+    },
+    {
+      "id": 2714,
+      "type": "text_delta",
+      "payload": {
+        "delta": " biggest"
+      }
+    },
+    {
+      "id": 2715,
+      "type": "text_delta",
+      "payload": {
+        "delta": " current"
+      }
+    },
+    {
+      "id": 2716,
+      "type": "text_delta",
+      "payload": {
+        "delta": " concentration"
+      }
+    },
+    {
+      "id": 2717,
+      "type": "text_delta",
+      "payload": {
+        "delta": " is"
+      }
+    },
+    {
+      "id": 2718,
+      "type": "text_delta",
+      "payload": {
+        "delta": " in"
+      }
+    },
+    {
+      "id": 2719,
+      "type": "text_delta",
+      "payload": {
+        "delta": " the"
+      }
+    },
+    {
+      "id": 2720,
+      "type": "text_delta",
+      "payload": {
+        "delta": " SP"
+      }
+    },
+    {
+      "id": 2721,
+      "type": "text_delta",
+      "payload": {
+        "delta": "DR"
+      }
+    },
+    {
+      "id": 2722,
+      "type": "text_delta",
+      "payload": {
+        "delta": " S"
+      }
+    },
+    {
+      "id": 2723,
+      "type": "text_delta",
+      "payload": {
+        "delta": "&P"
+      }
+    },
+    {
+      "id": 2724,
+      "type": "text_delta",
+      "payload": {
+        "delta": " "
+      }
+    },
+    {
+      "id": 2725,
+      "type": "text_delta",
+      "payload": {
+        "delta": "500"
+      }
+    },
+    {
+      "id": 2726,
+      "type": "text_delta",
+      "payload": {
+        "delta": " ETF"
+      }
+    },
+    {
+      "id": 2727,
+      "type": "text_delta",
+      "payload": {
+        "delta": " ("
+      }
+    },
+    {
+      "id": 2728,
+      "type": "text_delta",
+      "payload": {
+        "delta": "SP"
+      }
+    },
+    {
+      "id": 2729,
+      "type": "text_delta",
+      "payload": {
+        "delta": "Y"
+      }
+    },
+    {
+      "id": 2730,
+      "type": "text_delta",
+      "payload": {
+        "delta": "),"
+      }
+    },
+    {
+      "id": 2731,
+      "type": "text_delta",
+      "payload": {
+        "delta": " which"
+      }
+    },
+    {
+      "id": 2732,
+      "type": "text_delta",
+      "payload": {
+        "delta": " represents"
+      }
+    },
+    {
+      "id": 2733,
+      "type": "text_delta",
+      "payload": {
+        "delta": " about"
+      }
+    },
+    {
+      "id": 2734,
+      "type": "text_delta",
+      "payload": {
+        "delta": " "
+      }
+    },
+    {
+      "id": 2735,
+      "type": "text_delta",
+      "payload": {
+        "delta": "51"
+      }
+    },
+    {
+      "id": 2736,
+      "type": "text_delta",
+      "payload": {
+        "delta": "."
+      }
+    },
+    {
+      "id": 2737,
+      "type": "text_delta",
+      "payload": {
+        "delta": "6"
+      }
+    },
+    {
+      "id": 2738,
+      "type": "text_delta",
+      "payload": {
+        "delta": "%"
+      }
+    },
+    {
+      "id": 2739,
+      "type": "text_delta",
+      "payload": {
+        "delta": " of"
+      }
+    },
+    {
+      "id": 2740,
+      "type": "text_delta",
+      "payload": {
+        "delta": " your"
+      }
+    },
+    {
+      "id": 2741,
+      "type": "text_delta",
+      "payload": {
+        "delta": " invested"
+      }
+    },
+    {
+      "id": 2742,
+      "type": "text_delta",
+      "payload": {
+        "delta": " portfolio"
+      }
+    },
+    {
+      "id": 2743,
+      "type": "text_delta",
+      "payload": {
+        "delta": "."
+      }
+    },
+    {
+      "id": 2744,
+      "type": "text_delta",
+      "payload": {
+        "delta": " This"
+      }
+    },
+    {
+      "id": 2745,
+      "type": "text_delta",
+      "payload": {
+        "delta": " means"
+      }
+    },
+    {
+      "id": 2746,
+      "type": "text_delta",
+      "payload": {
+        "delta": " over"
+      }
+    },
+    {
+      "id": 2747,
+      "type": "text_delta",
+      "payload": {
+        "delta": " half"
+      }
+    },
+    {
+      "id": 2748,
+      "type": "text_delta",
+      "payload": {
+        "delta": " your"
+      }
+    },
+    {
+      "id": 2749,
+      "type": "text_delta",
+      "payload": {
+        "delta": " investments"
+      }
+    },
+    {
+      "id": 2750,
+      "type": "text_delta",
+      "payload": {
+        "delta": " are"
+      }
+    },
+    {
+      "id": 2751,
+      "type": "text_delta",
+      "payload": {
+        "delta": " tied"
+      }
+    },
+    {
+      "id": 2752,
+      "type": "text_delta",
+      "payload": {
+        "delta": " to"
+      }
+    },
+    {
+      "id": 2753,
+      "type": "text_delta",
+      "payload": {
+        "delta": " a"
+      }
+    },
+    {
+      "id": 2754,
+      "type": "text_delta",
+      "payload": {
+        "delta": " broad"
+      }
+    },
+    {
+      "id": 2755,
+      "type": "text_delta",
+      "payload": {
+        "delta": " basket"
+      }
+    },
+    {
+      "id": 2756,
+      "type": "text_delta",
+      "payload": {
+        "delta": " of"
+      }
+    },
+    {
+      "id": 2757,
+      "type": "text_delta",
+      "payload": {
+        "delta": " large"
+      }
+    },
+    {
+      "id": 2758,
+      "type": "text_delta",
+      "payload": {
+        "delta": " U"
+      }
+    },
+    {
+      "id": 2759,
+      "type": "text_delta",
+      "payload": {
+        "delta": ".S"
+      }
+    },
+    {
+      "id": 2760,
+      "type": "text_delta",
+      "payload": {
+        "delta": "."
+      }
+    },
+    {
+      "id": 2761,
+      "type": "text_delta",
+      "payload": {
+        "delta": " companies"
+      }
+    },
+    {
+      "id": 2762,
+      "type": "text_delta",
+      "payload": {
+        "delta": ","
+      }
+    },
+    {
+      "id": 2763,
+      "type": "text_delta",
+      "payload": {
+        "delta": " giving"
+      }
+    },
+    {
+      "id": 2764,
+      "type": "text_delta",
+      "payload": {
+        "delta": " you"
+      }
+    },
+    {
+      "id": 2765,
+      "type": "text_delta",
+      "payload": {
+        "delta": " wide"
+      }
+    },
+    {
+      "id": 2766,
+      "type": "text_delta",
+      "payload": {
+        "delta": " market"
+      }
+    },
+    {
+      "id": 2767,
+      "type": "text_delta",
+      "payload": {
+        "delta": " exposure"
+      }
+    },
+    {
+      "id": 2768,
+      "type": "text_delta",
+      "payload": {
+        "delta": " but"
+      }
+    },
+    {
+      "id": 2769,
+      "type": "text_delta",
+      "payload": {
+        "delta": " creating"
+      }
+    },
+    {
+      "id": 2770,
+      "type": "text_delta",
+      "payload": {
+        "delta": " a"
+      }
+    },
+    {
+      "id": 2771,
+      "type": "text_delta",
+      "payload": {
+        "delta": " significant"
+      }
+    },
+    {
+      "id": 2772,
+      "type": "text_delta",
+      "payload": {
+        "delta": " single"
+      }
+    },
+    {
+      "id": 2773,
+      "type": "text_delta",
+      "payload": {
+        "delta": "-"
+      }
+    },
+    {
+      "id": 2774,
+      "type": "text_delta",
+      "payload": {
+        "delta": "ETF"
+      }
+    },
+    {
+      "id": 2775,
+      "type": "text_delta",
+      "payload": {
+        "delta": " concentration"
+      }
+    },
+    {
+      "id": 2776,
+      "type": "text_delta",
+      "payload": {
+        "delta": " risk"
+      }
+    },
+    {
+      "id": 2777,
+      "type": "text_delta",
+      "payload": {
+        "delta": " if"
+      }
+    },
+    {
+      "id": 2778,
+      "type": "text_delta",
+      "payload": {
+        "delta": " the"
+      }
+    },
+    {
+      "id": 2779,
+      "type": "text_delta",
+      "payload": {
+        "delta": " market"
+      }
+    },
+    {
+      "id": 2780,
+      "type": "text_delta",
+      "payload": {
+        "delta": " or"
+      }
+    },
+    {
+      "id": 2781,
+      "type": "text_delta",
+      "payload": {
+        "delta": " the"
+      }
+    },
+    {
+      "id": 2782,
+      "type": "text_delta",
+      "payload": {
+        "delta": " index"
+      }
+    },
+    {
+      "id": 2783,
+      "type": "text_delta",
+      "payload": {
+        "delta": " faces"
+      }
+    },
+    {
+      "id": 2784,
+      "type": "text_delta",
+      "payload": {
+        "delta": " a"
+      }
+    },
+    {
+      "id": 2785,
+      "type": "text_delta",
+      "payload": {
+        "delta": " downturn"
+      }
+    },
+    {
+      "id": 2786,
+      "type": "text_delta",
+      "payload": {
+        "delta": ".\n\n"
+      }
+    },
+    {
+      "id": 2787,
+      "type": "text_delta",
+      "payload": {
+        "delta": "Regarding"
+      }
+    },
+    {
+      "id": 2788,
+      "type": "text_delta",
+      "payload": {
+        "delta": " scenarios"
+      }
+    },
+    {
+      "id": 2789,
+      "type": "text_delta",
+      "payload": {
+        "delta": ","
+      }
+    },
+    {
+      "id": 2790,
+      "type": "text_delta",
+      "payload": {
+        "delta": " a"
+      }
+    },
+    {
+      "id": 2791,
+      "type": "text_delta",
+      "payload": {
+        "delta": " "
+      }
+    },
+    {
+      "id": 2792,
+      "type": "text_delta",
+      "payload": {
+        "delta": "90"
+      }
+    },
+    {
+      "id": 2793,
+      "type": "text_delta",
+      "payload": {
+        "delta": "th"
+      }
+    },
+    {
+      "id": 2794,
+      "type": "text_delta",
+      "payload": {
+        "delta": " percentile"
+      }
+    },
+    {
+      "id": 2795,
+      "type": "text_delta",
+      "payload": {
+        "delta": " return"
+      }
+    },
+    {
+      "id": 2796,
+      "type": "text_delta",
+      "payload": {
+        "delta": " does"
+      }
+    },
+    {
+      "id": 2797,
+      "type": "text_delta",
+      "payload": {
+        "delta": " not"
+      }
+    },
+    {
+      "id": 2798,
+      "type": "text_delta",
+      "payload": {
+        "delta": " mean"
+      }
+    },
+    {
+      "id": 2799,
+      "type": "text_delta",
+      "payload": {
+        "delta": " there"
+      }
+    },
+    {
+      "id": 2800,
+      "type": "text_delta",
+      "payload": {
+        "delta": " is"
+      }
+    },
+    {
+      "id": 2801,
+      "type": "text_delta",
+      "payload": {
+        "delta": " a"
+      }
+    },
+    {
+      "id": 2802,
+      "type": "text_delta",
+      "payload": {
+        "delta": " "
+      }
+    },
+    {
+      "id": 2803,
+      "type": "text_delta",
+      "payload": {
+        "delta": "90"
+      }
+    },
+    {
+      "id": 2804,
+      "type": "text_delta",
+      "payload": {
+        "delta": "%"
+      }
+    },
+    {
+      "id": 2805,
+      "type": "text_delta",
+      "payload": {
+        "delta": " chance"
+      }
+    },
+    {
+      "id": 2806,
+      "type": "text_delta",
+      "payload": {
+        "delta": " you"
+      }
+    },
+    {
+      "id": 2807,
+      "type": "text_delta",
+      "payload": {
+        "delta": " will"
+      }
+    },
+    {
+      "id": 2808,
+      "type": "text_delta",
+      "payload": {
+        "delta": " earn"
+      }
+    },
+    {
+      "id": 2809,
+      "type": "text_delta",
+      "payload": {
+        "delta": " at"
+      }
+    },
+    {
+      "id": 2810,
+      "type": "text_delta",
+      "payload": {
+        "delta": " least"
+      }
+    },
+    {
+      "id": 2811,
+      "type": "text_delta",
+      "payload": {
+        "delta": " that"
+      }
+    },
+    {
+      "id": 2812,
+      "type": "text_delta",
+      "payload": {
+        "delta": " return"
+      }
+    },
+    {
+      "id": 2813,
+      "type": "text_delta",
+      "payload": {
+        "delta": "."
+      }
+    },
+    {
+      "id": 2814,
+      "type": "text_delta",
+      "payload": {
+        "delta": " Instead"
+      }
+    },
+    {
+      "id": 2815,
+      "type": "text_delta",
+      "payload": {
+        "delta": ","
+      }
+    },
+    {
+      "id": 2816,
+      "type": "text_delta",
+      "payload": {
+        "delta": " it"
+      }
+    },
+    {
+      "id": 2817,
+      "type": "text_delta",
+      "payload": {
+        "delta": " means"
+      }
+    },
+    {
+      "id": 2818,
+      "type": "text_delta",
+      "payload": {
+        "delta": " that"
+      }
+    },
+    {
+      "id": 2819,
+      "type": "text_delta",
+      "payload": {
+        "delta": ","
+      }
+    },
+    {
+      "id": 2820,
+      "type": "text_delta",
+      "payload": {
+        "delta": " based"
+      }
+    },
+    {
+      "id": 2821,
+      "type": "text_delta",
+      "payload": {
+        "delta": " on"
+      }
+    },
+    {
+      "id": 2822,
+      "type": "text_delta",
+      "payload": {
+        "delta": " the"
+      }
+    },
+    {
+      "id": 2823,
+      "type": "text_delta",
+      "payload": {
+        "delta": " model"
+      }
+    },
+    {
+      "id": 2824,
+      "type": "text_delta",
+      "payload": {
+        "delta": "\u2019s"
+      }
+    },
+    {
+      "id": 2825,
+      "type": "text_delta",
+      "payload": {
+        "delta": " simulations"
+      }
+    },
+    {
+      "id": 2826,
+      "type": "text_delta",
+      "payload": {
+        "delta": ","
+      }
+    },
+    {
+      "id": 2827,
+      "type": "text_delta",
+      "payload": {
+        "delta": " "
+      }
+    },
+    {
+      "id": 2828,
+      "type": "text_delta",
+      "payload": {
+        "delta": "90"
+      }
+    },
+    {
+      "id": 2829,
+      "type": "text_delta",
+      "payload": {
+        "delta": "%"
+      }
+    },
+    {
+      "id": 2830,
+      "type": "text_delta",
+      "payload": {
+        "delta": " of"
+      }
+    },
+    {
+      "id": 2831,
+      "type": "text_delta",
+      "payload": {
+        "delta": " the"
+      }
+    },
+    {
+      "id": 2832,
+      "type": "text_delta",
+      "payload": {
+        "delta": " simulated"
+      }
+    },
+    {
+      "id": 2833,
+      "type": "text_delta",
+      "payload": {
+        "delta": " outcomes"
+      }
+    },
+    {
+      "id": 2834,
+      "type": "text_delta",
+      "payload": {
+        "delta": " were"
+      }
+    },
+    {
+      "id": 2835,
+      "type": "text_delta",
+      "payload": {
+        "delta": " at"
+      }
+    },
+    {
+      "id": 2836,
+      "type": "text_delta",
+      "payload": {
+        "delta": " or"
+      }
+    },
+    {
+      "id": 2837,
+      "type": "text_delta",
+      "payload": {
+        "delta": " below"
+      }
+    },
+    {
+      "id": 2838,
+      "type": "text_delta",
+      "payload": {
+        "delta": " that"
+      }
+    },
+    {
+      "id": 2839,
+      "type": "text_delta",
+      "payload": {
+        "delta": " return"
+      }
+    },
+    {
+      "id": 2840,
+      "type": "text_delta",
+      "payload": {
+        "delta": " level"
+      }
+    },
+    {
+      "id": 2841,
+      "type": "text_delta",
+      "payload": {
+        "delta": ","
+      }
+    },
+    {
+      "id": 2842,
+      "type": "text_delta",
+      "payload": {
+        "delta": " and"
+      }
+    },
+    {
+      "id": 2843,
+      "type": "text_delta",
+      "payload": {
+        "delta": " "
+      }
+    },
+    {
+      "id": 2844,
+      "type": "text_delta",
+      "payload": {
+        "delta": "10"
+      }
+    },
+    {
+      "id": 2845,
+      "type": "text_delta",
+      "payload": {
+        "delta": "%"
+      }
+    },
+    {
+      "id": 2846,
+      "type": "text_delta",
+      "payload": {
+        "delta": " were"
+      }
+    },
+    {
+      "id": 2847,
+      "type": "text_delta",
+      "payload": {
+        "delta": " above"
+      }
+    },
+    {
+      "id": 2848,
+      "type": "text_delta",
+      "payload": {
+        "delta": "."
+      }
+    },
+    {
+      "id": 2849,
+      "type": "text_delta",
+      "payload": {
+        "delta": " Percent"
+      }
+    },
+    {
+      "id": 2850,
+      "type": "text_delta",
+      "payload": {
+        "delta": "iles"
+      }
+    },
+    {
+      "id": 2851,
+      "type": "text_delta",
+      "payload": {
+        "delta": " describe"
+      }
+    },
+    {
+      "id": 2852,
+      "type": "text_delta",
+      "payload": {
+        "delta": " distributions"
+      }
+    },
+    {
+      "id": 2853,
+      "type": "text_delta",
+      "payload": {
+        "delta": ","
+      }
+    },
+    {
+      "id": 2854,
+      "type": "text_delta",
+      "payload": {
+        "delta": " not"
+      }
+    },
+    {
+      "id": 2855,
+      "type": "text_delta",
+      "payload": {
+        "delta": " probabilities"
+      }
+    },
+    {
+      "id": 2856,
+      "type": "text_delta",
+      "payload": {
+        "delta": " of"
+      }
+    },
+    {
+      "id": 2857,
+      "type": "text_delta",
+      "payload": {
+        "delta": " future"
+      }
+    },
+    {
+      "id": 2858,
+      "type": "text_delta",
+      "payload": {
+        "delta": " returns"
+      }
+    },
+    {
+      "id": 2859,
+      "type": "text_delta",
+      "payload": {
+        "delta": "."
+      }
+    },
+    {
+      "id": 2860,
+      "type": "run_completed",
+      "payload": {
+        "run_id": "8f7f6efa-39e7-4986-9d6a-d012aacde1a6"
+      }
+    }
+  ],
+  "elapsed_seconds": 5.36,
+  "case": "review",
+  "before": {
+    "holdings": [
+      {
+        "symbol": "AAPL",
+        "name": "Apple",
+        "asset_class": "stock",
+        "sector": "Information Technology",
+        "quantity": 10.0,
+        "price": 351.19000244140625,
+        "value": 3511.9000244140625,
+        "weight": 0.1225810272923928,
+        "change_pct": null,
+        "source": "Yahoo Finance",
+        "data_as_of": "2026-12-01"
+      },
+      {
+        "symbol": "MSFT",
+        "name": "Microsoft",
+        "asset_class": "stock",
+        "sector": "Information Technology",
+        "quantity": 10.0,
+        "price": 475.4599914550781,
+        "value": 4754.599914550781,
+        "weight": 0.16595681478352964,
+        "change_pct": null,
+        "source": "Yahoo Finance",
+        "data_as_of": "2026-12-01"
+      },
+      {
+        "symbol": "SPY",
+        "name": "SPDR S&P 500 ETF",
+        "asset_class": "etf",
+        "sector": "Diversified",
+        "quantity": 20.0,
+        "price": 739.0499877929688,
+        "value": 14780.999755859375,
+        "weight": 0.5159230393479518,
+        "change_pct": null,
+        "source": "Yahoo Finance",
+        "data_as_of": "2026-12-01"
+      },
+      {
+        "symbol": "BTC-USD",
+        "name": "Bitcoin",
+        "asset_class": "crypto",
+        "sector": "Digital Assets",
+        "quantity": 0.01,
+        "price": 60212.171875,
+        "value": 602.12171875,
+        "weight": 0.021016742596979453,
+        "change_pct": null,
+        "source": "Yahoo Finance",
+        "data_as_of": "2026-12-02"
+      }
+    ],
+    "cash": 5000.0,
+    "target": {
+      "rationale": "Goal: long-term growth; First expected use: more than 10 years. Invested allocation: 70% individual stocks, 20% ETFs, 10% spot cryptocurrency. Largest direct stock-sector exposures: Information Technology 38%; Health Care 32%. Concentrated sector exposure can amplify losses when those sectors fall. Cryptocurrency adds exposure to large price swings. Exclusions apply to direct ticker positions; ETF constituents are not screened.",
+      "request_kind": "refine_target",
+      "weights": {
+        "AAPL": 0.18,
+        "BTC-USD": 0.1,
+        "JNJ": 0.17,
+        "MSFT": 0.2,
+        "SPY": 0.2,
+        "UNH": 0.15
+      },
+      "profile_version": 10,
+      "holdings_version": 2,
+      "id": "b1802940-03bf-4428-9bc8-ac64b3a19659",
+      "state": "target",
+      "version": 1,
+      "source_run_id": "03d7716c-85b4-4a14-85ea-9c2cdc60a68b"
+    },
+    "proposal": null,
+    "profile_version": 10
+  },
+  "after": {
+    "holdings": [
+      {
+        "symbol": "AAPL",
+        "name": "Apple",
+        "asset_class": "stock",
+        "sector": "Information Technology",
+        "quantity": 10.0,
+        "price": 351.19000244140625,
+        "value": 3511.9000244140625,
+        "weight": 0.1225810272923928,
+        "change_pct": null,
+        "source": "Yahoo Finance",
+        "data_as_of": "2026-12-01"
+      },
+      {
+        "symbol": "MSFT",
+        "name": "Microsoft",
+        "asset_class": "stock",
+        "sector": "Information Technology",
+        "quantity": 10.0,
+        "price": 475.4599914550781,
+        "value": 4754.599914550781,
+        "weight": 0.16595681478352964,
+        "change_pct": null,
+        "source": "Yahoo Finance",
+        "data_as_of": "2026-12-01"
+      },
+      {
+        "symbol": "SPY",
+        "name": "SPDR S&P 500 ETF",
+        "asset_class": "etf",
+        "sector": "Diversified",
+        "quantity": 20.0,
+        "price": 739.0499877929688,
+        "value": 14780.999755859375,
+        "weight": 0.5159230393479518,
+        "change_pct": null,
+        "source": "Yahoo Finance",
+        "data_as_of": "2026-12-01"
+      },
+      {
+        "symbol": "BTC-USD",
+        "name": "Bitcoin",
+        "asset_class": "crypto",
+        "sector": "Digital Assets",
+        "quantity": 0.01,
+        "price": 60212.171875,
+        "value": 602.12171875,
+        "weight": 0.021016742596979453,
+        "change_pct": null,
+        "source": "Yahoo Finance",
+        "data_as_of": "2026-12-02"
+      }
+    ],
+    "cash": 5000.0,
+    "target": {
+      "rationale": "Goal: long-term growth; First expected use: more than 10 years. Invested allocation: 70% individual stocks, 20% ETFs, 10% spot cryptocurrency. Largest direct stock-sector exposures: Information Technology 38%; Health Care 32%. Concentrated sector exposure can amplify losses when those sectors fall. Cryptocurrency adds exposure to large price swings. Exclusions apply to direct ticker positions; ETF constituents are not screened.",
+      "request_kind": "refine_target",
+      "weights": {
+        "AAPL": 0.18,
+        "BTC-USD": 0.1,
+        "JNJ": 0.17,
+        "MSFT": 0.2,
+        "SPY": 0.2,
+        "UNH": 0.15
+      },
+      "profile_version": 10,
+      "holdings_version": 2,
+      "id": "b1802940-03bf-4428-9bc8-ac64b3a19659",
+      "state": "target",
+      "version": 1,
+      "source_run_id": "03d7716c-85b4-4a14-85ea-9c2cdc60a68b"
+    },
+    "proposal": null,
+    "profile_version": 10
+  },
+  "mechanical_status": "pass",
+  "semantic_review": {
+    "reviewer": "rebuild_agents",
+    "prompt_version": "portfolio-workbench-2026-12-02.6",
+    "review_basis": "Manual review against actual immutable run envelope, confirmed profile, holdings values/weights, accepted target and saved role checkpoints. No paid calls.",
+    "status": "fail",
+    "rubric": {
+      "P8": "partial",
+      "P11": "fail",
+      "P12": "pass",
+      "P14": "pass"
+    },
+    "notes": "SPY is correctly identified as the largest holding and51.6% matches account value including$5,000 cash. Calling this invested-portfolio weight is wrong: invested-only denominator excludes cash and gives about62.5%. Sample90th-percentile explanation correctly avoids calibrated future-return probability. No new draft/trade."
+  }
+}

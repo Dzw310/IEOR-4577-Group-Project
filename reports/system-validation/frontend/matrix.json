@@ -1,0 +1,508 @@
+{
+  "scope": "Systematic frontend QA. Actual integrations and deterministic fixtures are recorded separately; pending is not a pass.",
+  "updated_at": "2026-12-02",
+  "features": [
+    {
+      "id": "registration",
+      "mode": "actual",
+      "status": "pass",
+      "note": "Actual Keycloak registration created an isolated QA identity and opened onboarding."
+    },
+    {
+      "id": "onboarding_required_validation",
+      "mode": "actual",
+      "status": "pass",
+      "note": "Empty required first section did not advance.",
+      "attempts": [
+        {
+          "status": "fail",
+          "note": "Initial actual registration allowed Continue with required choices/amount empty; fixed ProfileEditor required numeric/section validation before successful retry."
+        },
+        {
+          "status": "pass",
+          "note": "Empty required first section did not advance."
+        }
+      ]
+    },
+    {
+      "id": "onboarding_all_question_types",
+      "mode": "actual",
+      "status": "pass",
+      "attempts": [
+        {
+          "status": "pass",
+          "note": "Completed all four onboarding sections using actual server choices, number, boolean and multi-select answers; saved complete profile matches selections."
+        }
+      ],
+      "note": "Completed all four onboarding sections using actual server choices, number, boolean and multi-select answers; saved complete profile matches selections."
+    },
+    {
+      "id": "profile_conditional_crypto",
+      "mode": "actual",
+      "status": "pass",
+      "attempts": [
+        {
+          "status": "pass",
+          "note": "No hides crypto fields and clears stored crypto permission/cap; re-enabling and choosing Bitcoin/Ethereum restores 5% cap."
+        },
+        {
+          "status": "pass",
+          "note": "No hides crypto fields and clears stored crypto permission/cap; re-enabling and choosing Bitcoin/Ethereum restores 5% cap."
+        }
+      ],
+      "note": "No hides crypto fields and clears stored crypto permission/cap; re-enabling and choosing Bitcoin/Ethereum restores 5% cap."
+    },
+    {
+      "id": "profile_edit_reload",
+      "mode": "actual",
+      "status": "pass",
+      "attempts": [
+        {
+          "status": "pass",
+          "note": "Edited preferences persisted across browser reload with a new version."
+        },
+        {
+          "status": "pass",
+          "note": "Edited preferences persisted across browser reload with a new version."
+        }
+      ],
+      "note": "Edited preferences persisted across browser reload with a new version."
+    },
+    {
+      "id": "holdings_manual_add_edit_remove",
+      "mode": "actual",
+      "status": "pass",
+      "attempts": [
+        {
+          "status": "pass",
+          "note": "Added four real manual positions, removed invalid row, saved cash and verified persisted quantities through reload."
+        },
+        {
+          "status": "pass",
+          "note": "Added four real manual positions, removed invalid row, saved cash and verified persisted quantities through reload."
+        }
+      ],
+      "note": "Added four real manual positions, removed invalid row, saved cash and verified persisted quantities through reload."
+    },
+    {
+      "id": "holdings_invalid_input",
+      "mode": "actual",
+      "status": "pass",
+      "attempts": [
+        {
+          "status": "pass",
+          "note": "Unsupported symbol was rejected by actual API and retained the editable holdings dialog."
+        },
+        {
+          "status": "pass",
+          "note": "Unsupported symbol was rejected by actual API and retained the editable holdings dialog."
+        }
+      ],
+      "note": "Unsupported symbol was rejected by actual API and retained the editable holdings dialog."
+    },
+    {
+      "id": "search_empty",
+      "mode": "actual",
+      "status": "pass",
+      "attempts": [
+        {
+          "status": "pass",
+          "note": "Holdings search empty state appears and clearing filter restores positions."
+        },
+        {
+          "status": "pass",
+          "note": "Holdings search empty state appears and clearing filter restores positions."
+        }
+      ],
+      "note": "Holdings search empty state appears and clearing filter restores positions."
+    },
+    {
+      "id": "actual_target_proposal",
+      "mode": "actual",
+      "status": "pass",
+      "attempts": [
+        {
+          "status": "partial",
+          "note": "Actual holdings and genuinely empty Target/Proposal states verified; generated/accepted states await coordinated live model run."
+        },
+        {
+          "status": "partial",
+          "note": "Actual holdings and genuinely empty Target/Proposal states verified; generated/accepted states await coordinated live model run."
+        },
+        {
+          "status": "pass",
+          "note": "Actual UI accepted root-approved refined proposal; target weights match, proposal and proposal charts clear, actual quantities/cash stay unchanged."
+        }
+      ],
+      "note": "Actual UI accepted root-approved refined proposal; target weights match, proposal and proposal charts clear, actual quantities/cash stay unchanged."
+    },
+    {
+      "id": "artifact_holding_metric_allocation_context",
+      "mode": "actual",
+      "status": "pass",
+      "attempts": [
+        {
+          "status": "partial",
+          "note": "Actual metric, holding and allocation-chart right-click attach context chips; actual chart drag-to-composer preserves card order. Accepted target allocation/risk submission awaits root-authorized slot."
+        },
+        {
+          "status": "pass",
+          "note": "Actual UI submitted exact accepted allocation id/version, target risk artifact id/revision/snapshot, and persisted rendered table selection; server accepted all3 references. Metric/holding context actions separately verified."
+        }
+      ],
+      "note": "Actual UI submitted exact accepted allocation id/version, target risk artifact id/revision/snapshot, and persisted rendered table selection; server accepted all3 references. Metric/holding context actions separately verified."
+    },
+    {
+      "id": "selection_and_image_context",
+      "mode": "actual",
+      "status": "pass",
+      "note": "Actual persisted Markdown cross-node/table selection passes. Existing owned image drag/right-click sends exact image ref without new upload; provider correctly reads AAPL22.27% and MSFT19.27% from pixels. Public HTTPS Markdown image reference shape passes explicit browser fixture; unsupported links stay text-only.",
+      "attempts": [
+        {
+          "status": "fail",
+          "note": "Actual persisted table selection could collapse while floating Ask AI remained visible; bubbled mouseup removed the action before click. Stopping propagation fixed the cached action; actual bold/list and table retry passed."
+        },
+        {
+          "status": "partial",
+          "note": "Actual persisted Markdown bold paragraph and table-row selection attach visible context chips without submitting. Real upload path and deterministic message-image drag pass separately; actual persisted image drag awaits root image run."
+        },
+        {
+          "status": "pass",
+          "note": "Actual persisted Markdown cross-node/table selection passes. Actual existing owned image drag/right-click submits exact kind=image ref with no new upload; provider reads AAPL22.27% and MSFT19.27% from pixels, not earlier NVDA answer. External links explicitly remain text-only."
+        }
+      ]
+    },
+    {
+      "id": "pointer_sort_and_chat_drag",
+      "mode": "actual",
+      "status": "pass",
+      "attempts": [
+        {
+          "status": "fail",
+          "note": "Actual forward drag from first card onto next card left the order unchanged; insertion always before target prevents moving downward."
+        },
+        {
+          "status": "partial",
+          "note": "Actual downward pointer drag changes order; chat drag and persistence verification follows."
+        }
+      ],
+      "note": "Actual downward pointer sorting and chart-to-chat drag passed after fix; drag-to-chat preserves order. Keyboard sorting and authenticated reload persistence passed separately."
+    },
+    {
+      "id": "keyboard_sort_persistence",
+      "mode": "actual",
+      "status": "pass",
+      "attempts": [
+        {
+          "status": "pass",
+          "note": "Actual Enter-operated card menu moves down; exact visible order persists across authenticated reload."
+        }
+      ],
+      "note": "Actual Enter-operated card menu moves down; exact visible order persists across authenticated reload."
+    },
+    {
+      "id": "image_upload_remove",
+      "mode": "actual",
+      "status": "pass",
+      "attempts": [
+        {
+          "status": "pass",
+          "note": "Uploaded a real chart PNG through multipart API, fetched authenticated stored image and removed it from composer."
+        },
+        {
+          "status": "pass",
+          "note": "Actual PNG upload/removal works; four images are accepted and the fifth is visibly rejected without losing attachments."
+        },
+        {
+          "status": "pass",
+          "note": "Uploaded a real chart PNG through multipart API, fetched authenticated stored image and removed it from composer."
+        },
+        {
+          "status": "pass",
+          "note": "Actual PNG upload/removal works; four images are accepted and the fifth is visibly rejected without losing attachments."
+        }
+      ],
+      "note": "Actual PNG upload/removal works; four images are accepted and the fifth is visibly rejected without losing attachments."
+    },
+    {
+      "id": "upload_invalid_file",
+      "mode": "actual",
+      "status": "pass",
+      "attempts": [
+        {
+          "status": "pass",
+          "note": "Unsupported attachment type is rejected visibly before submission."
+        },
+        {
+          "status": "pass",
+          "note": "Unsupported attachment type is rejected visibly before submission."
+        }
+      ],
+      "note": "Unsupported attachment type is rejected visibly before submission."
+    },
+    {
+      "id": "live_chat_streaming",
+      "mode": "actual",
+      "status": "pass",
+      "note": "Read-only watcher captured genuine streamed model text and agent/MCP activities on root-started generation retry, including successful client-network reconnect; no page errors. This records UI transport/rendering, not semantic approval of that model answer.",
+      "attempts": [
+        {
+          "status": "pass",
+          "note": "Read-only watcher captured genuine streamed model text and agent/MCP activities on root-started generation retry, including successful client-network reconnect; no page errors. This records UI transport/rendering, not semantic approval of that model answer."
+        }
+      ]
+    },
+    {
+      "id": "followup_tab",
+      "mode": "actual",
+      "status": "pass",
+      "note": "After real streamed advisor completion, actual generated gray suggestion accepted with Tab into editable draft; draft cleared and no second request sent.",
+      "attempts": [
+        {
+          "status": "pass",
+          "note": "Actual generated follow-up accepted with Tab into editable draft after fourth real generation; draft cleared without sending."
+        },
+        {
+          "status": "pass",
+          "note": "After real streamed advisor completion, actual generated gray suggestion accepted with Tab into editable draft; draft cleared and no second request sent."
+        }
+      ]
+    },
+    {
+      "id": "cancel_and_reconnect",
+      "mode": "actual",
+      "status": "pass",
+      "note": "Actual UI stop after first real text delta durably cancelled one review run; no late assistant/artifact commit after8s, composer editable. Real browser reconnect separately observed on generation retry.",
+      "attempts": [
+        {
+          "status": "pass",
+          "note": "Actual UI stop after first real text delta durably cancelled one review run; no late assistant/artifact commit after8s, composer editable. Real browser reconnect separately observed on generation retry."
+        }
+      ]
+    },
+    {
+      "id": "dictation_record_discard",
+      "mode": "actual",
+      "status": "pass",
+      "attempts": [
+        {
+          "status": "pass",
+          "note": "Genuine Chromium microphone from synthetic WAV captured through MediaRecorder; discard ends all media tracks and leaves composer draft empty. No transcription request made for discard."
+        }
+      ],
+      "note": "Genuine Chromium microphone from synthetic WAV captured through MediaRecorder; discard ends all media tracks and leaves composer draft empty. No transcription request made for discard."
+    },
+    {
+      "id": "dictation_success",
+      "mode": "actual",
+      "status": "pass",
+      "note": "Actual Chromium microphone fixture \u2192 native MediaRecorder WebM \u2192 unchanged multipart API request \u2192 real OpenAI transcription \u2192 editable composer draft passed; no chat sent. The synthetic spoken input is a fixture; transport and provider response are genuine.",
+      "attempts": [
+        {
+          "status": "pass",
+          "note": "One real API/OpenAI transcription of approved 3.29s WAV inserted correct editable draft; no chat was sent. Explicit Playwright transport fixture substituted WAV for recorded WebM; native WebM provider compatibility is not claimed."
+        },
+        {
+          "status": "pass",
+          "note": "Actual Chromium microphone fixture \u2192 native MediaRecorder WebM \u2192 unchanged multipart API request \u2192 real OpenAI transcription \u2192 editable composer draft passed; no chat sent. The synthetic spoken input is a fixture; transport and provider response are genuine."
+        }
+      ]
+    },
+    {
+      "id": "okx_validation_errors",
+      "mode": "actual",
+      "status": "pass",
+      "note": "Too-short credentials rejected; saved placeholders show Configured, actual Sync failure is visible, and holdings/cash remain unchanged. No false Connected status.",
+      "attempts": [
+        {
+          "status": "fail",
+          "note": "Actual UI showed Connected after storing configured credentials and failed to recognize uppercase OKX provider. Both fixed in source; retry pending."
+        },
+        {
+          "status": "pass",
+          "note": "Too-short credentials rejected; saved placeholders show Configured, actual Sync failure is visible, and holdings/cash remain unchanged. No false Connected status."
+        }
+      ]
+    },
+    {
+      "id": "okx_live_sync",
+      "mode": "actual",
+      "status": "deferred",
+      "note": "User explicitly deferred live OKX and GKE integration this round; credentials are not a current blocker. Configured/error UI paths remain tested."
+    },
+    {
+      "id": "dialogs_keyboard_focus",
+      "mode": "actual",
+      "status": "pass",
+      "attempts": [
+        {
+          "status": "pass",
+          "note": "Keyboard Enter opens Help, focus enters native modal and Escape dismisses it; preferences/connections/holdings dialogs exercised."
+        }
+      ],
+      "note": "Keyboard Enter opens Help, focus enters native modal and Escape dismisses it; preferences/connections/holdings dialogs exercised."
+    },
+    {
+      "id": "logout_login_persistence",
+      "mode": "actual",
+      "status": "pass",
+      "attempts": [
+        {
+          "status": "pass",
+          "note": "Separate browser session signs in to persisted QA account; logout clears only that session, while root-coordination session remains authorized."
+        }
+      ],
+      "note": "Separate browser session signs in to persisted QA account; logout clears only that session, while root-coordination session remains authorized."
+    },
+    {
+      "id": "reset_demo_isolation",
+      "mode": "actual",
+      "status": "pass",
+      "attempts": [
+        {
+          "status": "partial",
+          "note": "Non-demo QA user receives actual 403 on reset; its holdings version stays unchanged. Authorized demo reset still to test separately."
+        },
+        {
+          "status": "pass",
+          "note": "Actual Reset demo cancel leaves state unchanged; confirmation reseeds only demo including its seeded target, clears proposal/runs/historical artifacts, advances holdings version, and preserves isolated QA profile/holdings/cash. Non-demo reset403 verified separately."
+        }
+      ],
+      "note": "Actual Reset demo cancel leaves state unchanged; confirmation reseeds only demo including its seeded target, clears proposal/runs/historical artifacts, advances holdings version, and preserves isolated QA profile/holdings/cash. Non-demo reset403 verified separately."
+    },
+    {
+      "id": "desktop_mobile_visual",
+      "mode": "actual",
+      "status": "pass",
+      "attempts": [
+        {
+          "status": "partial",
+          "note": "Actual fresh-account workbench and capsule inspected at 1440\u00d7900 and 390\u00d7844 with no page overflow; generated chart/chat review follows live run."
+        },
+        {
+          "status": "pass",
+          "note": "Rendered desktop1440x900 and mobile390x844 reviewed after real target acceptance and restored actualprofile17; targetcharts retain acceptedprofile10. Table/capsule/source/Method/card captures pass, no page overflow or page errors. Visible persisted image returns200 and decodes856x323 before final capture; early lazy placeholder preserved separately."
+        }
+      ],
+      "note": "Rendered desktop1440x900 and mobile390x844 reviewed after real target acceptance and restored actualprofile17; targetcharts retain acceptedprofile10. Table/capsule/source/Method/card captures pass, no page overflow or page errors. Visible persisted image returns200 and decodes856x323 before final capture; early lazy placeholder preserved separately."
+    },
+    {
+      "id": "reduced_motion",
+      "mode": "actual",
+      "status": "pass",
+      "attempts": [
+        {
+          "status": "pass",
+          "note": "Actual reduced-motion browser disables flap animations and preserves mobile advisor controls."
+        }
+      ],
+      "note": "Actual reduced-motion browser disables flap animations and preserves mobile advisor controls."
+    },
+    {
+      "id": "loading_partial_errors",
+      "mode": "fixture",
+      "status": "pass",
+      "note": "Browser-only deterministic fixtures verified delayed skeletons, missing quote em dashes, SVG null gaps and recoverable503 errors. See fixtures/fixture-observations.json.",
+      "attempts": [
+        {
+          "status": "pass",
+          "note": "Browser-only deterministic fixtures verified delayed skeletons, missing quote em dashes, SVG null gaps and recoverable503 errors. See fixtures/fixture-observations.json."
+        }
+      ]
+    },
+    {
+      "id": "markdown_images_safe_html",
+      "mode": "fixture",
+      "status": "pass",
+      "note": "Browser-only fixtures verified GFM tables, images and inert raw HTML; image/context gestures also tested. Actual model Markdown review remains a separate item.",
+      "attempts": [
+        {
+          "status": "pass",
+          "note": "Browser-only fixtures verified GFM tables, images and inert raw HTML; image/context gestures also tested. Actual model Markdown review remains a separate item."
+        }
+      ]
+    },
+    {
+      "id": "stale_ref_and_recovery",
+      "mode": "actual + fixture",
+      "status": "pass",
+      "note": "Actual API rejects stale target revision, real foreign demo allocation and forged selected numeric text with409 before queue/message creation. Actual risk request accepted valid target/artifact/visible table refs; real reconnect passed. Browser fixtures separately verify cursor=8, duplicate suppression and recovery text reset.",
+      "attempts": [
+        {
+          "status": "partial",
+          "note": "Browser-only fixture verifies immutable artifact/allocation refs, recovery attempt clearing text, EventSource reconnect after=8 and duplicate suppression. Actual formatted-selection server regression pending parser rebuild."
+        },
+        {
+          "status": "pass",
+          "note": "Actual API rejects stale target revision, real foreign demo allocation and forged selected numeric text with409 before queue/message creation. Actual risk request accepted valid target/artifact/visible table refs; real reconnect passed. Browser fixtures separately verify cursor=8, duplicate suppression and recovery text reset."
+        }
+      ]
+    },
+    {
+      "id": "review_and_drift_reminders",
+      "mode": "actual",
+      "status": "pass",
+      "attempts": [
+        {
+          "status": "partial",
+          "note": "Actual server reminder titles render and keyboard dismiss works. Accepted-target drift behavior awaits live generated proposal/acceptance."
+        },
+        {
+          "status": "pass",
+          "note": "After actual target acceptance, server-computed reminder titles match actual bell popover. Fixture due/drift cases and backend threshold/cadence regressions cover alternative states."
+        },
+        {
+          "status": "fail",
+          "note": "Semantic review found allocation/drift mixed account weights including cash with invested-target weights. Prior31.6pp screenshot and observations are preserved; v2 uses invested assets consistently. Final corrected capture pending."
+        },
+        {
+          "status": "pass",
+          "note": "Corrected v2 invested-asset basis independently recomputed: max drift42.515761976% matches server notice (42.5pp displayed), cash excluded from comparison. Method/Help/table headers distinguish account weights and invested targets. Prior31.6pp mixed-basis screenshot/JSON preserved as failed attempt; due/opt-out/partial cases covered separately."
+        }
+      ],
+      "note": "Corrected v2 invested-asset basis independently recomputed: max drift42.515761976% matches server notice (42.5pp displayed), cash excluded from comparison. Method/Help/table headers distinguish account weights and invested targets. Prior31.6pp mixed-basis screenshot/JSON preserved as failed attempt; due/opt-out/partial cases covered separately."
+    },
+    {
+      "id": "chat_table_readability",
+      "mode": "actual",
+      "status": "pass",
+      "note": "Actual persisted model table now keeps asset names and numeric weights on one line, scrolls inside chat and causes no document overflow at 1440/390. Before/after screenshots retained.",
+      "screenshot": "before-table-fix.png",
+      "attempts": [
+        {
+          "status": "fail",
+          "note": "Initial actual model table squeezed asset names and percentage weights into narrow fragments. before-table-fix.png preserved; intrinsic-width/nowrap and local-overflow CSS fixed it."
+        },
+        {
+          "status": "pass",
+          "note": "Actual persisted model table now keeps asset names and numeric weights on one line, scrolls inside chat and causes no document overflow at 1440/390. Before/after screenshots retained."
+        }
+      ]
+    },
+    {
+      "id": "normal_and_reduced_motion_effects",
+      "mode": "actual",
+      "status": "pass",
+      "note": "Actual rendered login scramble, financial canvas displacement near pointer, magnetic button transform, spotlight position/opacity, login/composer border beams, flap keyframes, tactile lag/rotation measured. Reduced-motion comparison disables animation/lag/rotation. Four short local videos plus screenshots; no layout mutation or model call."
+    },
+    {
+      "id": "graph_keyboard_and_methods",
+      "mode": "actual",
+      "status": "pass",
+      "note": "Actual persisted hypothetical performance/scenario charts scrub precisely one supplied sample with Arrow keys; Method dialogs expose exact server method/source/snapshot and close with Escape. No mutations."
+    },
+    {
+      "id": "empty_account_build_action",
+      "mode": "fixture",
+      "status": "pass",
+      "note": "Strict browser-only complete-profile/empty-holdings state renders Build portfolio as primary action at390px; explicit click sends generate intent. No automatic model call or real paid request."
+    },
+    {
+      "id": "composer_keyboard_permission_error",
+      "mode": "actual",
+      "status": "pass",
+      "note": "Actual browser microphone denial displays recoverable error and preserves draft. Shift+Enter adds newline; empty Enter never sends. No POST requests."
+    }
+  ],
+  "model_semantics": "UI/transport passes do not establish semantic correctness; separate rubric and attempts live in ../live. Last freeform full-review narrative grade is controlled by the root validation report."
+}

@@ -1,0 +1,177 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: keycloak
+spec:
+  selector:
+    app: keycloak
+  ports:
+  - name: http
+    port: 8080
+    targetPort: 8080
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: keycloak
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: keycloak
+  template:
+    metadata:
+      labels:
+        app: keycloak
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      initContainers:
+      - name: realm
+        image: riskdesk-backend:dev
+        command:
+        - python
+        - /app/infra/bootstrap.py
+        - realm
+        - /realm
+        env:
+        - name: APP_URL
+          valueFrom:
+            configMapKeyRef:
+              name: riskdesk-config
+              key: APP_URL
+        - name: KEYCLOAK_REALM
+          valueFrom:
+            configMapKeyRef:
+              name: riskdesk-config
+              key: KEYCLOAK_REALM
+        - name: KEYCLOAK_CLIENT_ID
+          valueFrom:
+            configMapKeyRef:
+              name: riskdesk-config
+              key: KEYCLOAK_CLIENT_ID
+        - name: DEMO_USER_ID
+          valueFrom:
+            configMapKeyRef:
+              name: riskdesk-config
+              key: DEMO_USER_ID
+        - name: DEMO_EMAIL
+          valueFrom:
+            configMapKeyRef:
+              name: riskdesk-config
+              key: DEMO_EMAIL
+        - name: KEYCLOAK_CLIENT_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: riskdesk-secrets
+              key: KEYCLOAK_CLIENT_SECRET
+        - name: DEMO_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: riskdesk-secrets
+              key: DEMO_PASSWORD
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities: &id001
+            drop:
+            - ALL
+          runAsUser: 10001
+          runAsGroup: 10001
+        resources:
+          requests:
+            cpu: 100m
+            memory: 256Mi
+          limits:
+            cpu: '1'
+            memory: 512Mi
+        volumeMounts:
+        - name: realm
+          mountPath: /realm
+        - name: tmp
+          mountPath: /tmp
+      containers:
+      - name: keycloak
+        image: riskdesk-keycloak:dev
+        args:
+        - start
+        - --optimized
+        - --import-realm
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities: *id001
+          runAsUser: 1000
+          runAsGroup: 10001
+        ports:
+        - containerPort: 8080
+        - containerPort: 9000
+        env:
+        - name: KC_DB_URL
+          value: jdbc:postgresql://postgres:5432/keycloak
+        - name: KC_DB_USERNAME
+          value: keycloak
+        - name: KC_DB_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: riskdesk-secrets
+              key: KEYCLOAK_DB_PASSWORD
+        - name: KC_HTTP_ENABLED
+          value: 'true'
+        - name: KC_HTTP_RELATIVE_PATH
+          value: /auth
+        - name: KC_HTTP_MANAGEMENT_RELATIVE_PATH
+          value: /
+        - name: KC_HOSTNAME
+          valueFrom:
+            configMapKeyRef:
+              name: riskdesk-config
+              key: KEYCLOAK_PUBLIC_URL
+        - name: KC_PROXY_HEADERS
+          value: xforwarded
+        - name: KC_BOOTSTRAP_ADMIN_USERNAME
+          value: admin
+        - name: KC_BOOTSTRAP_ADMIN_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: riskdesk-secrets
+              key: KEYCLOAK_ADMIN_PASSWORD
+        resources:
+          requests:
+            cpu: 500m
+            memory: 1Gi
+          limits:
+            cpu: '1'
+            memory: 1536Mi
+        startupProbe:
+          httpGet:
+            path: /health/ready
+            port: 9000
+          periodSeconds: 10
+          failureThreshold: 60
+        readinessProbe:
+          httpGet:
+            path: /health/ready
+            port: 9000
+          periodSeconds: 10
+        volumeMounts:
+        - name: realm
+          mountPath: /opt/keycloak/data/import
+          readOnly: true
+        - name: kc-data
+          mountPath: /opt/keycloak/data
+        - name: tmp
+          mountPath: /tmp
+      volumes:
+      - name: realm
+        emptyDir: {}
+      - name: kc-data
+        emptyDir: {}
+      - name: tmp
+        emptyDir: {}

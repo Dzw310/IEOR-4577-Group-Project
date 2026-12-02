@@ -1,0 +1,226 @@
+{
+  "pages": [
+    {
+      "width": 1440,
+      "scroll": 1440,
+      "particles": 308,
+      "samples": [
+        {
+          "text": "AMZN",
+          "x": -19.154817489308442,
+          "y": 48.98788751958131,
+          "color": "rgba(80, 255, 201, 0.345)"
+        },
+        {
+          "text": "$877,399",
+          "x": 117.6826566677438,
+          "y": 8.633786118074267,
+          "color": "rgba(80, 255, 201, 0.408)"
+        },
+        {
+          "text": "SOL",
+          "x": 210.26859191238245,
+          "y": 3.547129590568664,
+          "color": "rgba(80, 255, 201, 0.486)"
+        },
+        {
+          "text": "$653,322",
+          "x": 325.8299458127239,
+          "y": 8.063277091309168,
+          "color": "rgba(80, 255, 201, 0.373)"
+        },
+        {
+          "text": "AAPL",
+          "x": 434.4377349489795,
+          "y": 18.87021133746611,
+          "color": "rgba(80, 255, 201, 0.314)"
+        }
+      ],
+      "opacity": "1",
+      "visibleControls": [
+        {
+          "label": "Sign in",
+          "family": "primary"
+        },
+        {
+          "label": "Create account",
+          "family": "secondary"
+        }
+      ],
+      "assets": [
+        "http://localhost:8080/entry/motion.js",
+        "http://localhost:8080/entry/preview.js"
+      ],
+      "surface": "landing",
+      "artifact": "landing-1440x900.png"
+    },
+    {
+      "width": 390,
+      "scroll": 390,
+      "particles": 130,
+      "samples": [
+        {
+          "text": "$52,485",
+          "x": -29.526767008959904,
+          "y": 19.69878444872696,
+          "color": "rgba(80, 255, 201, 0.353)"
+        },
+        {
+          "text": "$284,498",
+          "x": 108.89000291589014,
+          "y": 19.690033241631966,
+          "color": "rgba(80, 255, 201, 0.27)"
+        },
+        {
+          "text": "$666,885",
+          "x": 212.2023560214574,
+          "y": 4.07265026919362,
+          "color": "rgba(80, 255, 201, 0.5)"
+        },
+        {
+          "text": "BTC",
+          "x": 328.4067771996587,
+          "y": 18.97205099898987,
+          "color": "rgba(80, 255, 201, 0.325)"
+        },
+        {
+          "text": "$93,023",
+          "x": 433.0298647898662,
+          "y": 16.684527986475214,
+          "color": "rgba(80, 255, 201, 0.298)"
+        }
+      ],
+      "opacity": "1",
+      "visibleControls": [
+        {
+          "label": "Sign in",
+          "family": "primary"
+        },
+        {
+          "label": "Create account",
+          "family": "secondary"
+        }
+      ],
+      "assets": [
+        "http://localhost:8080/entry/motion.js",
+        "http://localhost:8080/entry/preview.js"
+      ],
+      "surface": "landing",
+      "artifact": "landing-390x844.png"
+    },
+    {
+      "width": 1440,
+      "scroll": 1440,
+      "particles": 308,
+      "samples": [
+        {
+          "text": "$684,611",
+          "x": -23.332566367919142,
+          "y": 48.90633050637176,
+          "color": "rgba(80, 255, 201, 0.267)"
+        },
+        {
+          "text": "AAPL",
+          "x": 120.1064520669793,
+          "y": 21.323503469718116,
+          "color": "rgba(80, 255, 201, 0.318)"
+        },
+        {
+          "text": "MSFT",
+          "x": 205.80618477310387,
+          "y": 18.55236985090874,
+          "color": "rgba(80, 255, 201, 0.44)"
+        },
+        {
+          "text": "$496,239",
+          "x": 325.416531486286,
+          "y": 24.269876543113682,
+          "color": "rgba(80, 255, 201, 0.482)"
+        },
+        {
+          "text": "$814,827",
+          "x": 431.8884986601668,
+          "y": 13.126710273264973,
+          "color": "rgba(80, 255, 201, 0.275)"
+        }
+      ],
+      "opacity": "1",
+      "visibleControls": [
+        {
+          "label": "",
+          "family": "icon"
+        },
+        {
+          "label": "Sign in",
+          "family": "primary"
+        }
+      ],
+      "assets": [
+        "http://localhost:8080/auth/resources/fz8t2/login/riskdesk/entry/motion.css?v=entry-20261202-3",
+        "http://localhost:8080/auth/resources/fz8t2/login/riskdesk/entry/layout.css?v=entry-20261202-3",
+        "http://localhost:8080/auth/resources/fz8t2/login/riskdesk/entry/motion.js?v=entry-20261202-3",
+        "http://localhost:8080/auth/resources/fz8t2/login/riskdesk/entry/preview.js?v=entry-20261202-3"
+      ],
+      "surface": "login",
+      "artifact": "login-1440x900.png"
+    },
+    {
+      "width": 390,
+      "scroll": 390,
+      "particles": 155,
+      "samples": [
+        {
+          "text": "META",
+          "x": -23.823657682138663,
+          "y": 20.336486366075082,
+          "color": "rgba(80, 255, 201, 0.3)"
+        },
+        {
+          "text": "$516,821",
+          "x": 111.77694949552989,
+          "y": 26.407652517570448,
+          "color": "rgba(80, 255, 201, 0.455)"
+        },
+        {
+          "text": "$677,178",
+          "x": 217.78805402452176,
+          "y": 14.285275198838015,
+          "color": "rgba(80, 255, 201, 0.353)"
+        },
+        {
+          "text": "AAPL",
+          "x": 327.8745837057809,
+          "y": 13.019329497618608,
+          "color": "rgba(80, 255, 201, 0.26)"
+        },
+        {
+          "text": "MSFT",
+          "x": 435.27574734544015,
+          "y": 21.043752409150468,
+          "color": "rgba(80, 255, 201, 0.353)"
+        }
+      ],
+      "opacity": "1",
+      "visibleControls": [
+        {
+          "label": "",
+          "family": "icon"
+        },
+        {
+          "label": "Sign in",
+          "family": "primary"
+        }
+      ],
+      "assets": [
+        "http://localhost:8080/auth/resources/fz8t2/login/riskdesk/entry/motion.css?v=entry-20261202-3",
+        "http://localhost:8080/auth/resources/fz8t2/login/riskdesk/entry/layout.css?v=entry-20261202-3",
+        "http://localhost:8080/auth/resources/fz8t2/login/riskdesk/entry/motion.js?v=entry-20261202-3",
+        "http://localhost:8080/auth/resources/fz8t2/login/riskdesk/entry/preview.js?v=entry-20261202-3"
+      ],
+      "surface": "login",
+      "artifact": "login-390x844.png"
+    }
+  ],
+  "errors": [],
+  "reducedMotionStatic": true
+}

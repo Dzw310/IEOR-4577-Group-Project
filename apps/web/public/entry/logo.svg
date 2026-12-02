@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" role="img" aria-label="Risk Desk: dollar with split lightning">
+  <defs>
+    <linearGradient id="neon" x1="8" y1="6" x2="55" y2="58" gradientUnits="userSpaceOnUse"><stop stop-color="#c6fff0"/><stop offset=".38" stop-color="#50ffc9"/><stop offset="1" stop-color="#55cfff"/></linearGradient>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="0" stdDeviation="1.1" flood-color="#50ffc9" flood-opacity=".55"/></filter>
+  </defs>
+  <g stroke="url(#neon)" stroke-linecap="round" stroke-linejoin="round" filter="url(#glow)">
+    <path d="M28 6 L7 24 L17 27 M47 37 L57 40 L36 58" stroke-width="3.4"/>
+    <g stroke-width="2.9"><path d="M32 19 V45"/><path d="M38 25 C36 21 26 21 26 27 C26 31 30 32 33 32 C40 32 40 41 33 42 C29 43 26 41 25 38"/></g>
+  </g>
+</svg>

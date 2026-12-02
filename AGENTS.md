@@ -1,48 +1,34 @@
-# Repository Guidelines
+# Repository guidance
 
-## Project Structure & Module Organization
+## Current application
 
-- `frontend/app.py`: Streamlit dashboard, portfolio calculations, charts, and Langflow API calls; dependencies live in `frontend/requirements.txt`.
-- `custom_components/a4/`: Langflow Price Analytics and News Headlines tools. Preserve the empty `__init__.py` required for component discovery.
-- `flows/`: exported Risk Desk coordinator and specialist workflows.
-- `workspace/a4/a4_prices.csv`: historical prices; the dashboard saves `portfolio.json` alongside it.
-- `eval/results/*.jsonl`, `screenshots/`, and `A4_walkthrough_log.md`: historical evaluation evidence.
-- `OPEN_DEMO.html`: standalone offline preview. See `README_FIRST.md` for setup and workflow imports.
+- `apps/web/`: English-only React/TypeScript workbench. Keep descriptions in the `?` help surface; no explanatory subtitles.
+- `src/riskdesk/`: API, authentication, durable state, quantitative functions, worker, A2A specialists and MCP tools.
+- `infra/`, `compose.yaml`, `Dockerfile`: local containers and Kubernetes/GKE delivery. Final cloud target is GCP.
+- `tests/`: behavioral, protocol, security and numerical checks. Course prices are a labeled offline fixture, never a live market source.
+- `docs/implementation-contract.md`: shared API/agent/data contract. `docs/discovery/` records confirmed product choices.
+- `archive/legacy-evidence/`: retired course evidence, not active startup instructions. Cleanup recovery is documented in `docs/migration/`.
 
-## Build, Test, and Development Commands
+## Development
 
-Run commands from the project root. Use Python 3.11 for local development:
+Use the locked `uv.lock` and `apps/web/package-lock.json`. Preserve the original `.venv`; current local Python development uses `UV_PROJECT_ENVIRONMENT=.venv-workbench uv sync --python 3.11`.
 
-```bash
-python3.11 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r frontend/requirements.txt
-python -m streamlit run frontend/app.py --server.port=8504 --server.address=127.0.0.1
-```
+Run `.venv-workbench/bin/pytest`, `.venv-workbench/bin/ruff check src tests`, and `npm --prefix apps/web run build` as appropriate. Prefer the Docker Compose environment for integration. Read current README before starting services. Never reset persistent volumes as a routine troubleshooting step.
 
-These commands create the environment, install pinned dependencies, and launch the dashboard.
+## Product boundaries
 
-- Copy `.env.example` to `.env` if absent, then configure credentials and the imported coordinator flow ID as described in the README.
-- `docker compose up -d --build`: build/start Langflow on port 7860 and the dashboard on 8501.
-- `docker compose restart langflow`: reload custom component edits.
-- `docker compose down`: stop the services.
+- Actual holdings, accepted targets and candidate proposals are separate. Accepting a proposal never executes trades.
+- User preferences stay editable and versioned; unknown answers are not invented. Layout changes never alter investment preferences.
+- Demo users use normal authentication and fictional holdings. OpenAI/A2A/MCP execution remains real. No replayed model replies or simulated progress.
+- Model output does not supply authoritative price points. Quantitative artifacts are validated, reproducible and tied to data snapshots.
+- Distinguish a genuine MCP call, provider-cache hit and upstream network request. Show timestamps and provenance accurately.
+- Keep graph state, business memory, durable jobs and disposable caches separate. Enforce ownership on every API read/write and lease fencing on worker commits.
+- Native LangGraph checkpoints and application stage checkpoints are different; document only the recovery actually implemented.
 
-## Coding Style & Naming Conventions
+## Safety and maintenance
 
-Use four-space indentation, double-quoted strings, `snake_case` functions/files, `PascalCase` component classes, and `UPPER_SNAKE_CASE` constants. Follow existing type hints and docstrings. No formatter or linter is configured.
+Keep credentials out of Git, images, logs, model prompts and artifacts. Local runtime secrets are in ignored `.env.local`; never overwrite the original `.env` or user databases. Do not print keys during verification. No automatic cloud provisioning or order execution.
 
-Keep Langflow module-level imports unconditional; import heavy or optional dependencies inside consuming methods. Keep tool method names and `Output(info=...)` descriptions synchronized. Preserve matching financial definitions between dashboard and Price Analytics calculations.
+Use project-local skills in `.agents/skills/`. Canonical archive sources are `~/.codex/skills-archive/`; do not install project workflows globally or modify `~/.agents/skills/`. New skill installations require the user's separate selection.
 
-## Testing Guidelines
-
-No automated test suite, CI configuration, or coverage threshold is included. The README records prior Streamlit AppTest validation. For new automated tests, use `tests/test_*.py` and document the runner.
-
-Manually check dashboard windows, weights, charts, and portfolio saving. For workflow changes, test each specialist before the coordinator; compare metrics using identical dates and weights. Record commands and results. Saved evaluation JSONL files are evidence; the walkthrough's `run_eval.py` is not included.
-
-## Commit & Pull Request Guidelines
-
-Use concise imperative commit subjects, such as `Fix portfolio date alignment`. PRs should explain changes, link relevant issues, report validation and limitations, and include screenshots for UI changes.
-
-## Security & Configuration
-
-Keep credentials in ignored `.env` or session inputs. Never commit keys, credential-bearing flow exports, or local Langflow databases. Preserve pinned dependencies and localhost port bindings.
+Use small focused modules, explicit types and meaningful tests. Follow the existing same-origin cookie/CSRF and OIDC boundaries. Update contracts and tests together when changing an interface. Report external checks that could not run rather than substituting fake success.

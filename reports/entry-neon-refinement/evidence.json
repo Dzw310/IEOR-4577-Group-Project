@@ -1,0 +1,63 @@
+{
+  "contract": "User-approved decorative refinement: brighter neon green/cyan financial ASCII, moderately denser, retain amount range, foreground readability and existing interactions. Shared React/Keycloak asset release entry-20261202-3.",
+  "targetViewports": [
+    "1440x900",
+    "390x844"
+  ],
+  "accessibility": {
+    "status": "pass",
+    "evidence": "Decorative canvas retains aria-hidden and pointer-events:none. Reduced-motion capture remained static. Foreground labels, title and teal focus border remain clearly legible in inspected desktop/mobile screenshots; shared button initialization is intact."
+  },
+  "responsive": {
+    "status": "pass",
+    "evidence": "Actual landing and native login have no horizontal overflow at1440x900 or390x844. Long money strings remain separated; mobile form precedes the preview."
+  },
+  "contentStates": {
+    "loading": {
+      "status": "not-applicable",
+      "reason": "This refinement changes only the decorative canvas color, spacing and overlay; it has no loading state or data/authentication behavior."
+    },
+    "empty": {
+      "status": "not-applicable",
+      "reason": "This refinement changes only the decorative canvas color, spacing and overlay; it has no empty state or data/authentication behavior."
+    },
+    "error": {
+      "status": "not-applicable",
+      "reason": "This refinement changes only the decorative canvas color, spacing and overlay; it has no error state or data/authentication behavior."
+    },
+    "partial": {
+      "status": "not-applicable",
+      "reason": "This refinement changes only the decorative canvas color, spacing and overlay; it has no partial state or data/authentication behavior."
+    },
+    "success": {
+      "status": "pass",
+      "evidence": "Landing and native login render the brighter financial field with intact controls and no JavaScript errors."
+    },
+    "permission": {
+      "status": "not-applicable",
+      "reason": "This refinement changes only the decorative canvas color, spacing and overlay; it has no permission state or data/authentication behavior."
+    }
+  },
+  "renderedEvidence": [
+    {
+      "viewport": "1440x900",
+      "artifact": "landing-1440x900.png",
+      "observation": "Inspected brighter neon green/cyan tickers and amounts, visibly tighter spacing; title and actions remain distinct."
+    },
+    {
+      "viewport": "390x844",
+      "artifact": "landing-390x844.png",
+      "observation": "Inspected mobile financial field and unchanged stacked composition without width overflow."
+    },
+    {
+      "viewport": "1440x900",
+      "artifact": "login-1440x900.png",
+      "observation": "Native login shares color/density; opaque form surface preserves readable labels and focused field."
+    },
+    {
+      "viewport": "390x844",
+      "artifact": "login-390x844.png",
+      "observation": "Native mobile form remains readable and scrolls above preview."
+    }
+  ]
+}

@@ -1,0 +1,242 @@
+name: riskdesk
+
+x-backend: &backend
+  image: riskdesk-backend:dev
+  build:
+    context: .
+    dockerfile: Dockerfile
+  init: true
+  restart: unless-stopped
+  read_only: true
+  tmpfs: [/tmp]
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+
+x-data: &data
+  DATABASE_URL: ${DATABASE_URL:?Run python3 infra/bootstrap.py env first}
+  REDIS_URL: redis://redis:6379/0
+  INTERNAL_TOKEN: ${INTERNAL_TOKEN:?Missing INTERNAL_TOKEN}
+  DATA_DIR: /data
+  DEMO_USER_ID: ${DEMO_USER_ID:-11111111-1111-4111-8111-111111111111}
+  DEMO_EMAIL: ${DEMO_EMAIL:-demo@portfolio.example}
+
+x-model: &model
+  OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+  OPENAI_MODEL: ${OPENAI_MODEL:-gpt-4.1-mini}
+  OPENAI_BASE_URL: ${OPENAI_BASE_URL:-https://api.openai.com/v1}
+
+services:
+  postgres:
+    image: postgres:17-alpine@sha256:f9cf3e1f0066f0eb0c48707d864f0ac5941e9ff454a072077d97a4d278d07d73
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_DB: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Missing POSTGRES_PASSWORD}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?Missing APP_DB_PASSWORD}
+      KEYCLOAK_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD:?Missing KEYCLOAK_DB_PASSWORD}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./infra/postgres/init.sql:/docker-entrypoint-initdb.d/10-riskdesk.sql:ro
+    healthcheck:
+      test: [CMD-SHELL, "PGPASSWORD=\"$${APP_DB_PASSWORD}\" psql -h 127.0.0.1 -U riskdesk -d riskdesk -c 'SELECT 1' > /dev/null"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
+    command: [redis-server, --save, "", --appendonly, "no", --maxmemory, 128mb, --maxmemory-policy, allkeys-lru]
+    healthcheck:
+      test: [CMD, redis-cli, ping]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  realm-init:
+    <<: *backend
+    restart: "no"
+    command: [python, /app/infra/bootstrap.py, realm, /realm]
+    environment:
+      APP_URL: ${APP_URL:-http://localhost:8080}
+      KEYCLOAK_REALM: ${KEYCLOAK_REALM:-riskdesk}
+      KEYCLOAK_CLIENT_ID: ${KEYCLOAK_CLIENT_ID:-riskdesk-web}
+      KEYCLOAK_CLIENT_SECRET: ${KEYCLOAK_CLIENT_SECRET:?Missing KEYCLOAK_CLIENT_SECRET}
+      DEMO_USER_ID: ${DEMO_USER_ID:-11111111-1111-4111-8111-111111111111}
+      DEMO_EMAIL: ${DEMO_EMAIL:-demo@portfolio.example}
+      DEMO_PASSWORD: ${DEMO_PASSWORD:?Missing DEMO_PASSWORD}
+    volumes: [realm-import:/realm]
+
+  keycloak:
+    image: riskdesk-keycloak:dev
+    build:
+      context: .
+      dockerfile: infra/keycloak/Dockerfile
+    command: [start, --optimized, --import-realm]
+    environment:
+      KC_DB_URL: jdbc:postgresql://postgres:5432/keycloak
+      KC_DB_USERNAME: keycloak
+      KC_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD:?Missing KEYCLOAK_DB_PASSWORD}
+      KC_HTTP_ENABLED: "true"
+      KC_HTTP_RELATIVE_PATH: /auth
+      KC_HTTP_MANAGEMENT_RELATIVE_PATH: /
+      KC_HOSTNAME: ${KEYCLOAK_PUBLIC_URL:-http://localhost:8080/auth}
+      KC_PROXY_HEADERS: xforwarded
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?Missing KEYCLOAK_ADMIN_PASSWORD}
+    group_add: ["10001"]
+    volumes: [realm-import:/opt/keycloak/data/import:ro]
+    depends_on:
+      postgres: {condition: service_healthy}
+      realm-init: {condition: service_completed_successfully}
+    healthcheck:
+      test: [CMD-SHELL, "bash -ec 'exec 3<>/dev/tcp/127.0.0.1/9000; printf \"GET /health/ready HTTP/1.0\\r\\n\\r\\n\" >&3; cat <&3 | grep -q UP'"]
+      interval: 10s
+      timeout: 5s
+      start_period: 60s
+      retries: 30
+    restart: unless-stopped
+
+  migrate:
+    <<: *backend
+    restart: "no"
+    command: [python, -m, riskdesk.seed, migrate]
+    environment: *data
+    depends_on:
+      postgres: {condition: service_healthy}
+
+  seed:
+    <<: *backend
+    restart: "no"
+    command: [python, -m, riskdesk.seed, demo]
+    environment:
+      <<: *data
+      DEMO_USER_ID: ${DEMO_USER_ID:-11111111-1111-4111-8111-111111111111}
+      DEMO_EMAIL: ${DEMO_EMAIL:-demo@portfolio.example}
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+
+  api:
+    <<: *backend
+    command: [uvicorn, riskdesk.api:app, --host, 0.0.0.0, --port, "8000", --proxy-headers, --forwarded-allow-ips, "*", --no-access-log]
+    environment:
+      <<: [*data, *model]
+      APP_URL: ${APP_URL:-http://localhost:8080}
+      KEYCLOAK_URL: http://keycloak:8080/auth
+      KEYCLOAK_PUBLIC_URL: ${KEYCLOAK_PUBLIC_URL:-http://localhost:8080/auth}
+      KEYCLOAK_REALM: ${KEYCLOAK_REALM:-riskdesk}
+      KEYCLOAK_CLIENT_ID: ${KEYCLOAK_CLIENT_ID:-riskdesk-web}
+      KEYCLOAK_CLIENT_SECRET: ${KEYCLOAK_CLIENT_SECRET:?Missing KEYCLOAK_CLIENT_SECRET}
+      SESSION_SECRET: ${SESSION_SECRET:?Missing SESSION_SECRET}
+    volumes: [uploads:/data]
+    depends_on:
+      seed: {condition: service_completed_successfully}
+      keycloak: {condition: service_healthy}
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=3)"]
+      interval: 10s
+      timeout: 4s
+      retries: 12
+
+  planner:
+    <<: *backend
+    command: [python, -m, riskdesk.agents, planner]
+    environment:
+      <<: [*data, *model]
+      MCP_URL: http://mcp:8200/mcp
+      PLANNER_URL: http://planner:8101
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+      mcp: {condition: service_healthy}
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8101/healthz', timeout=3)"]
+      interval: 10s
+      timeout: 4s
+      retries: 12
+
+  research:
+    <<: *backend
+    command: [python, -m, riskdesk.agents, research]
+    environment:
+      <<: [*data, *model]
+      MCP_URL: http://mcp:8200/mcp
+      RESEARCH_URL: http://research:8102
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+      mcp: {condition: service_healthy}
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8102/healthz', timeout=3)"]
+      interval: 10s
+      timeout: 4s
+      retries: 12
+
+  quant:
+    <<: *backend
+    command: [python, -m, riskdesk.agents, quant]
+    environment:
+      <<: [*data, *model]
+      MCP_URL: http://mcp:8200/mcp
+      QUANT_URL: http://quant:8103
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+      mcp: {condition: service_healthy}
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8103/healthz', timeout=3)"]
+      interval: 10s
+      timeout: 4s
+      retries: 12
+
+  mcp:
+    <<: *backend
+    command: [python, -m, riskdesk.mcp_server]
+    environment: *data
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+      redis: {condition: service_healthy}
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8200/healthz', timeout=3)"]
+      interval: 10s
+      timeout: 4s
+      retries: 12
+
+  worker:
+    <<: *backend
+    command: [python, -m, riskdesk.worker]
+    environment:
+      <<: [*data, *model]
+      PLANNER_URL: http://planner:8101
+      RESEARCH_URL: http://research:8102
+      QUANT_URL: http://quant:8103
+      MCP_URL: http://mcp:8200/mcp
+    volumes: [uploads:/data:ro]
+    depends_on:
+      seed: {condition: service_completed_successfully}
+      planner: {condition: service_healthy}
+      research: {condition: service_healthy}
+      quant: {condition: service_healthy}
+
+  web:
+    image: riskdesk-web:dev
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    ports: ["127.0.0.1:${WEB_PORT:-8080}:8080"]
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    depends_on:
+      api: {condition: service_healthy, restart: true}
+      keycloak: {condition: service_healthy, restart: true}
+    healthcheck:
+      test: [CMD, wget, --spider, -q, http://127.0.0.1:8080/healthz]
+      interval: 10s
+      timeout: 3s
+      retries: 12
+    restart: unless-stopped
+
+volumes:
+  postgres-data:
+  realm-import:
+  uploads:

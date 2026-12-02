@@ -1,0 +1,14 @@
+{
+  "observations": [
+    "Real Keycloak authorization-code login succeeded with the seeded demo identity; English dashboard loaded through the authenticated API.",
+    "Saving preferences persists a new profile version through reload.",
+    "Server-driven profile options and help render in keyboard-dismissable dialogs.",
+    "Keyboard-accessible card reordering persists per account after reload; Reset layout restores the default.",
+    "Right-click Ask AI attaches the actual holding reference; Shift+Enter preserves multiline draft behavior.",
+    "Missing transcription capability displays an explicit unavailable state and does not fabricate a transcript.",
+    "390\u00d7844 workbench and mobile advisor have no page overflow; table overflow is contained.",
+    "Review reached the durable backend run and displayed its actual missing-model-credential failure; no scripted answer appeared.",
+    "Sign out clears the authenticated API session."
+  ],
+  "page_errors": []
+}
