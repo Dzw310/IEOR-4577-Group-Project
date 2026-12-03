@@ -1,0 +1,238 @@
+/* Native Keycloak controls; the entry shell and effects use shared assets. */
+:root.riskdesk-auth {
+  color-scheme: dark;
+  --pf-v5-global--primary-color--100: #70ead4;
+  --pf-v5-global--primary-color--200: #a0f3e4;
+  --pf-v5-global--active-color--100: #70ead4;
+  --pf-v5-global--link--Color: #70ead4;
+  --pf-v5-global--link--Color--hover: #b0f7e9;
+  --pf-v5-global--BackgroundColor--100: #0d141e;
+  --pf-v5-global--BackgroundColor--200: #080c12;
+  --pf-v5-global--Color--100: #e6edf3;
+  --pf-v5-global--Color--200: #8b9dad;
+  --pf-v5-global--BorderColor--100: #2b3c4c;
+  --pf-v5-global--danger-color--100: #f49595;
+  --pf-v5-global--FontFamily--text: "Space Grotesk", sans-serif;
+  --pf-v5-global--FontFamily--heading: "Space Grotesk", sans-serif;
+  --pf-v5-global--FontFamily--monospace: "IBM Plex Mono", monospace;
+}
+.riskdesk-auth body {
+  margin: 0;
+  background: #080c12;
+  color: #e6edf3;
+  font-family: "Space Grotesk", sans-serif;
+}
+.riskdesk-auth *,
+.riskdesk-auth *::before,
+.riskdesk-auth *::after {
+  box-sizing: border-box;
+}
+.entry-form-header { margin-bottom: 24px; }
+.entry-form-header .entry-eyebrow { margin-bottom: 14px; }
+.entry-form-body,
+.entry-form-body form,
+.entry-form-body .pf-v5-c-form__group { min-width: 0; }
+.entry-form-body .pf-v5-c-form {
+  gap: 17px;
+  font-size: 13px;
+}
+.entry-form-body .pf-v5-c-form__group { gap: 6px; }
+.entry-form-body .pf-v5-c-form__group-label { padding: 0 !important; }
+.entry-form-body .pf-v5-c-form__label {
+  color: #c5d2dc;
+  font-size: 12px;
+  font-weight: 500;
+}
+.entry-form-body .pf-v5-c-form__label-required {
+  color: #8b9dad;
+  font-size: 12px;
+}
+.entry-form-body .pf-v5-c-form-control {
+  display: flex;
+  align-items: center;
+  min-height: 46px;
+  background: #080f17;
+  color: #e6edf3;
+  border: 1px solid #2b3c4c;
+  border-radius: 7px;
+  box-shadow: none;
+  transition: border-color 150ms, box-shadow 150ms;
+}
+.entry-form-body .pf-v5-c-form-control::before,
+.entry-form-body .pf-v5-c-form-control::after,
+.entry-form-body .pf-v5-c-button::after { display: none; }
+.entry-form-body .pf-v5-c-form-control:focus-within {
+  border-color: #70ead4;
+  box-shadow: 0 0 0 2px #70ead433;
+}
+.entry-form-body .pf-v5-c-form-control.pf-m-error { border-color: #f49595; }
+.entry-form-body .pf-v5-c-form-control > input,
+.entry-form-body .pf-v5-c-form-control > select,
+.entry-form-body .pf-v5-c-form-control > textarea {
+  min-width: 0;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: #e6edf3;
+  font: 14px "Space Grotesk", sans-serif;
+  outline: none;
+  box-shadow: none;
+}
+.entry-form-body .pf-v5-c-form-control input:-webkit-autofill {
+  -webkit-text-fill-color: #e6edf3;
+  box-shadow: 0 0 0 100px #101d27 inset;
+  caret-color: #e6edf3;
+}
+.entry-form-body .pf-v5-c-input-group {
+  display: flex;
+  gap: 0;
+  width: 100%;
+}
+.entry-form-body .pf-v5-c-input-group__item {
+  display: flex;
+  min-width: 0;
+}
+.entry-form-body .pf-v5-c-input-group__item.pf-m-fill { flex: 1; }
+.entry-form-body .pf-v5-c-input-group__item.pf-m-fill .pf-v5-c-form-control {
+  width: 100%;
+  border-radius: 7px 0 0 7px;
+}
+.entry-form-body .pf-v5-c-button {
+  min-height: 46px;
+  border: 1px solid #2b3c4c;
+  border-radius: 7px;
+  background: #13202b;
+  color: #d3e0e8;
+  font: 500 13px "Space Grotesk", sans-serif;
+  cursor: pointer;
+}
+.entry-form-body .pf-v5-c-button:hover:not(:disabled):not([aria-disabled="true"]) {
+  background: #1b2c3a;
+  border-color: #4a6276;
+}
+.entry-form-body .pf-v5-c-button.pf-m-primary {
+  min-height: 48px;
+  background: #70ead4;
+  border-color: #70ead4;
+  color: #08261f;
+  box-shadow: 0 0 22px #70ead40b;
+}
+.entry-form-body .pf-v5-c-button.pf-m-primary:hover:not(:disabled):not([aria-disabled="true"]) {
+  background: #9af5e4;
+  border-color: #9af5e4;
+  box-shadow: 0 0 24px #70ead423;
+}
+.entry-form-body .pf-v5-c-button.pf-m-control {
+  width: 46px;
+  padding: 0;
+  border-left: 0;
+  border-radius: 0 7px 7px 0;
+  background: #101c26;
+  color: #96b5bf;
+}
+.entry-form-body .pf-v5-c-button:disabled,
+.entry-form-body .pf-v5-c-button[aria-disabled="true"] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.entry-form-body :is(button, a, input[type="submit"]):focus-visible {
+  outline: 2px solid #70ead4;
+  outline-offset: 3px;
+}
+.entry-form-body a {
+  color: #70ead4;
+  text-underline-offset: 4px;
+}
+.entry-form-body a:hover { color: #b0f7e9; }
+.entry-form-body #kc-registration a,
+.entry-form-body #kc-form-options a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+}
+.entry-form-body .pf-v5-c-form__actions {
+  margin: 0;
+  padding: 3px 0 0;
+}
+.entry-form-body .pf-v5-c-form__actions > .pf-v5-c-button {
+  margin: 0;
+}
+.entry-form-body .pf-v5-c-form__helper-text,
+.entry-form-body .pf-v5-c-helper-text,
+.entry-form-body .pf-v5-c-helper-text__item-text {
+  font-size: 11px;
+  line-height: 1.5;
+}
+.entry-form-body .pf-v5-c-helper-text:empty,
+.entry-form-body .pf-v5-c-form__helper-text:has(> .pf-v5-c-helper-text:empty),
+.entry-form-body .entry-form-footer:empty { display: none; }
+.entry-form-body .pf-m-error,
+.entry-form-body .kc-feedback-text.pf-m-error { color: #f49595; }
+.entry-form-body .pf-v5-c-alert {
+  padding: 11px 12px;
+  border: 1px solid #5e3b45;
+  border-radius: 7px;
+  background: #291923;
+  color: #ffc0c3;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.entry-form-body .pf-v5-c-alert.pf-m-success {
+  border-color: #28554b;
+  background: #102b25;
+  color: #a0ead8;
+}
+.entry-form-body .pf-v5-c-alert__title,
+.entry-form-body .pf-v5-c-alert__icon { color: inherit; }
+.entry-required-fields {
+  margin-bottom: 14px;
+  color: #8b9dad;
+  font: 10px "IBM Plex Mono", monospace;
+}
+.entry-account-link,
+.entry-form-body .pf-v5-c-login__main-footer-band {
+  margin: 22px 0 0;
+  padding: 18px 0 0;
+  border-top: 1px solid #23303d;
+  background: transparent;
+  color: #8b9dad;
+  font-size: 12px;
+}
+.entry-form-body .pf-v5-c-login__main-footer-band-item {
+  margin: 0;
+  padding: 0;
+}
+.entry-form-body .pf-v5-c-check {
+  color: #b6c6d1;
+  font-size: 12px;
+}
+.entry-form-body .pf-v5-c-check__input { accent-color: #70ead4; }
+.entry-form-body .pf-v5-c-check__label {
+  color: inherit;
+  font-size: inherit;
+}
+.entry-form-body .kc-tooltip-text { display: none; }
+.entry-form-body .kc-login-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 18px 0;
+  color: #8b9dad;
+}
+.entry-form-body .kc-login-divider::before,
+.entry-form-body .kc-login-divider::after {
+  content: "";
+  flex: 1;
+  border-bottom: 1px solid #23303d;
+}
+@media (max-width: 600px) {
+  .entry-form-body .pf-v5-c-form-control > input,
+  .entry-form-body .pf-v5-c-form-control > select,
+  .entry-form-body .pf-v5-c-form-control > textarea { font-size: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .entry-form-body .pf-v5-c-form-control { transition: none; }
+}

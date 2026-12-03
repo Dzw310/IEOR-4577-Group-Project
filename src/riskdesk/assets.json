@@ -1,0 +1,23 @@
+[
+  {"symbol":"AAPL","name":"Apple","asset_class":"stock","sector":"Information Technology"},
+  {"symbol":"MSFT","name":"Microsoft","asset_class":"stock","sector":"Information Technology"},
+  {"symbol":"NVDA","name":"NVIDIA","asset_class":"stock","sector":"Information Technology"},
+  {"symbol":"JNJ","name":"Johnson & Johnson","asset_class":"stock","sector":"Health Care"},
+  {"symbol":"UNH","name":"UnitedHealth","asset_class":"stock","sector":"Health Care"},
+  {"symbol":"JPM","name":"JPMorgan Chase","asset_class":"stock","sector":"Financials"},
+  {"symbol":"V","name":"Visa","asset_class":"stock","sector":"Financials"},
+  {"symbol":"AMZN","name":"Amazon","asset_class":"stock","sector":"Consumer Discretionary"},
+  {"symbol":"GOOGL","name":"Alphabet","asset_class":"stock","sector":"Communication Services"},
+  {"symbol":"CAT","name":"Caterpillar","asset_class":"stock","sector":"Industrials"},
+  {"symbol":"PG","name":"Procter & Gamble","asset_class":"stock","sector":"Consumer Staples"},
+  {"symbol":"XOM","name":"Exxon Mobil","asset_class":"stock","sector":"Energy"},
+  {"symbol":"NEE","name":"NextEra Energy","asset_class":"stock","sector":"Utilities"},
+  {"symbol":"PLD","name":"Prologis","asset_class":"stock","sector":"Real Estate"},
+  {"symbol":"LIN","name":"Linde","asset_class":"stock","sector":"Materials"},
+  {"symbol":"SPY","name":"SPDR S&P 500 ETF","asset_class":"etf","sector":"Diversified"},
+  {"symbol":"QQQ","name":"Invesco QQQ","asset_class":"etf","sector":"Diversified"},
+  {"symbol":"BND","name":"Vanguard Total Bond Market ETF","asset_class":"etf","sector":"Fixed Income"},
+  {"symbol":"BTC-USD","name":"Bitcoin","asset_class":"crypto","sector":"Digital Assets"},
+  {"symbol":"ETH-USD","name":"Ethereum","asset_class":"crypto","sector":"Digital Assets"},
+  {"symbol":"SOL-USD","name":"Solana","asset_class":"crypto","sector":"Digital Assets"}
+]

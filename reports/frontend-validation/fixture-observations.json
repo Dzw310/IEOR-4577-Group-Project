@@ -1,0 +1,12 @@
+{
+  "scope": "Browser-only deterministic fixtures; not proof of live model or market results.",
+  "observations": [
+    "Browser-only fixtures: loading skeleton, partial quote em dashes and chart gaps; actual/proposal artifacts with the same widget ID remain separate.",
+    "Fixture streaming: model Markdown tables/images render with raw HTML inert; recovery clears old partial text, genuine event metadata labels Snapshot, and Tab accepts a follow-up without sending.",
+    "Pointer drag-to-advisor preserves layout and sends immutable artifact references; persisted-message text selection attaches context; cancellation reaches the endpoint.",
+    "Persisted advisor images support the same tactile drag-to-composer and right-click context actions as dashboard cards.",
+    "Proposal acceptance calls version-checked endpoint and switches to the accepted target without altering actual holdings.",
+    "Fixture desktop/mobile layouts contain long labels and Markdown tables with no page overflow; search empty state and recoverable API error retain safe actions."
+  ],
+  "page_errors": []
+}

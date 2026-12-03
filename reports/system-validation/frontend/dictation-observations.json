@@ -1,0 +1,7 @@
+{
+  "transcript": "Review my portfolio and explain the allocation risk.",
+  "paid_transcription_requests": 1,
+  "chat_requests": 0,
+  "page_errors": [],
+  "fixture_boundary": "Only POST audio body replaced with approved WAV; real MediaRecorder capture/discard and real backend/OpenAI transcription tested separately."
+}

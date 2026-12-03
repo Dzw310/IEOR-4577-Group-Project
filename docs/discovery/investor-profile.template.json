@@ -1,0 +1,62 @@
+{
+  "template_version": "draft-2",
+  "questionnaire_version": "draft-2",
+  "user_id": null,
+  "profile_version": 0,
+  "updated_at": null,
+  "answers": {
+    "goal": {
+      "primary": {"value": null, "status": "unknown", "source": null, "confirmed_at": null},
+      "first_withdrawal_horizon": {"value": null, "status": "unknown", "source": null, "confirmed_at": null},
+      "withdrawal_pattern": {"value": null, "status": "unknown", "source": null, "confirmed_at": null},
+      "withdrawal_duration": {"value": null, "status": "unknown", "source": null, "confirmed_at": null}
+    },
+    "funding": {
+      "scope": {"value": null, "status": "unknown", "source": null, "confirmed_at": null},
+      "planned_amount": {"value": null, "status": "unknown", "source": null, "confirmed_at": null},
+      "currency": {"value": null, "status": "unknown", "source": null, "confirmed_at": null},
+      "planned_contributions": {"value": null, "status": "unknown", "source": null, "confirmed_at": null}
+    },
+    "holdings": {
+      "status": {"value": null, "status": "unknown", "source": null, "confirmed_at": null},
+      "snapshot_id": null
+    },
+    "capacity": {
+      "loss_impact": {"value": null, "status": "unknown", "source": null, "confirmed_at": null},
+      "cash_reserves": {"value": null, "status": "unknown", "source": null, "confirmed_at": null},
+      "income_stability": {"value": null, "status": "unknown", "source": null, "confirmed_at": null},
+      "known_liquidity_needs": {"value": null, "status": "unknown", "source": null, "confirmed_at": null}
+    },
+    "experience": {
+      "level": {"value": null, "status": "unknown", "source": null, "confirmed_at": null}
+    },
+    "risk": {
+      "willingness_tradeoff": {"value": null, "status": "unknown", "source": null, "confirmed_at": null},
+      "loss_scenario_response": {"value": null, "status": "unknown", "source": null, "confirmed_at": null}
+    },
+    "preferences": {
+      "crypto_inclusion": {"value": null, "status": "unknown", "source": null, "confirmed_at": null},
+      "crypto_asset_interests": {"value": null, "status": "unknown", "source": null, "confirmed_at": null},
+      "sector_interests": {"value": null, "status": "unknown", "source": null, "confirmed_at": null},
+      "allocation_tilts": {"value": null, "status": "unknown", "source": null, "confirmed_at": null},
+      "desired_involvement": {"value": null, "status": "unknown", "source": null, "confirmed_at": null}
+    },
+    "constraints": {
+      "max_crypto_weight": {"value": null, "status": "unknown", "source": null, "confirmed_at": null},
+      "exclusions_intent": {"value": null, "status": "unknown", "source": null, "confirmed_at": null},
+      "exclusions": {"value": null, "status": "unknown", "source": null, "confirmed_at": null},
+      "must_include": {"value": null, "status": "unknown", "source": null, "confirmed_at": null}
+    },
+    "management": {
+      "review_cadence": {"value": null, "status": "unknown", "source": null, "confirmed_at": null},
+      "material_deviation_alerts": {"value": null, "status": "unknown", "source": null, "confirmed_at": null},
+      "alert_channels": {"value": null, "status": "unknown", "source": null, "confirmed_at": null},
+      "deviation_preferences": {"value": null, "status": "unknown", "source": null, "confirmed_at": null}
+    }
+  },
+  "unresolved_questions": [],
+  "pending_inferences": [],
+  "derived_assessments": [],
+  "confirmed_changes": [],
+  "current_portfolio_id": null
+}

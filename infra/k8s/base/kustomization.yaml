@@ -1,0 +1,20 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: riskdesk
+resources:
+- namespace.yaml
+- serviceaccount.yaml
+- configmap.yaml
+- storage.yaml
+- postgres.yaml
+- redis.yaml
+- keycloak.yaml
+- apps.yaml
+- initialize.yaml
+- networkpolicy.yaml
+configMapGenerator:
+- name: postgres-init
+  files:
+  - 10-riskdesk.sql=postgres-init.sql
+generatorOptions:
+  disableNameSuffixHash: true

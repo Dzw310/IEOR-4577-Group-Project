@@ -1,0 +1,82 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: riskdesk-initialize
+spec:
+  backoffLimit: 6
+  activeDeadlineSeconds: 600
+  template:
+    metadata:
+      labels:
+        app: initialize
+    spec:
+      restartPolicy: OnFailure
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: initialize
+        image: riskdesk-backend:dev
+        command:
+        - sh
+        - -ec
+        - 'python /app/infra/bootstrap.py wait-db
+
+          python -m riskdesk.seed migrate
+
+          python -m riskdesk.seed demo'
+        env:
+        - name: DATABASE_URL
+          valueFrom:
+            secretKeyRef:
+              name: riskdesk-secrets
+              key: DATABASE_URL
+        - name: REDIS_URL
+          valueFrom:
+            configMapKeyRef:
+              name: riskdesk-config
+              key: REDIS_URL
+        - name: INTERNAL_TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: riskdesk-secrets
+              key: INTERNAL_TOKEN
+        - name: DATA_DIR
+          valueFrom:
+            configMapKeyRef:
+              name: riskdesk-config
+              key: DATA_DIR
+        - name: DEMO_USER_ID
+          valueFrom:
+            configMapKeyRef:
+              name: riskdesk-config
+              key: DEMO_USER_ID
+        - name: DEMO_EMAIL
+          valueFrom:
+            configMapKeyRef:
+              name: riskdesk-config
+              key: DEMO_EMAIL
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+            - ALL
+        resources:
+          requests:
+            cpu: 250m
+            memory: 512Mi
+          limits:
+            cpu: '1'
+            memory: 1Gi
+        volumeMounts:
+        - name: tmp
+          mountPath: /tmp
+      volumes:
+      - name: tmp
+        emptyDir: {}

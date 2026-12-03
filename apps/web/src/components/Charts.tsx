@@ -1,0 +1,315 @@
+import { useMemo, useState } from "react";
+import type { Artifact } from "../types";
+import { Empty, number, dateLabel } from "./ui";
+
+const colors = ["#70ead4", "#7e9bea", "#d6af77", "#b3c1ce", "#ba8be6"];
+export function ArtifactChart({ artifact }: { artifact: Artifact }) {
+  if (artifact.kind === "allocation")
+    return <AllocationChart artifact={artifact} />;
+  if (artifact.kind === "risk" && artifact.data.rows)
+    return <AllocationChart artifact={artifact} />;
+  return <LineChart artifact={artifact} />;
+}
+function AllocationChart({ artifact }: { artifact: Artifact }) {
+  const rows = artifact.data.rows ?? [];
+  if (!rows.length) return <Empty title="No allocation data" />;
+  const keys = (["actual", "target", "proposal"] as const).filter((key) =>
+    rows.some((row) => typeof row[key] === "number"),
+  );
+  const values = rows.flatMap((row) =>
+    keys
+      .map((key) => row[key])
+      .filter(
+        (value): value is number =>
+          typeof value === "number" && Number.isFinite(value),
+      ),
+  );
+  if (!values.length) return <Empty title="Awaiting prices" />;
+  const low = Math.min(0, ...values),
+    high = Math.max(0.05, ...values);
+  const minimum = low < 0 ? Math.floor(low / 0.05) * 0.05 : 0;
+  const maximum = Math.ceil(high / 0.05) * 0.05,
+    range = maximum - minimum;
+  const zero = ((0 - minimum) / range) * 100;
+  return (
+    <div className="allocation-chart">
+      <div className="chart-legend">
+        {keys.map((key, i) => (
+          <span key={key}>
+            <i style={{ background: colors[i] }} />
+            {artifact.kind === "risk" ? artifact.unit : key}
+          </span>
+        ))}
+        <span className="bar-scale">
+          {number(minimum, "percent")} — {number(maximum, "percent")}
+        </span>
+      </div>
+      {rows.map((row) => (
+        <div className="allocation-row" key={row.symbol}>
+          <span className="ticker">{row.symbol}</span>
+          <div className="allocation-bars">
+            {keys.map((key, i) => {
+              const value = row[key],
+                valid = typeof value === "number" && Number.isFinite(value);
+              return (
+                <div className="allocation-track" key={key}>
+                  {minimum < 0 && (
+                    <i className="bar-zero" style={{ left: `${zero}%` }} />
+                  )}
+                  <span
+                    style={{
+                      position: "absolute",
+                      left: `${valid ? Math.min(zero, ((value - minimum) / range) * 100) : zero}%`,
+                      width: `${valid ? (Math.abs(value) / range) * 100 : 0}%`,
+                      background: valid && value < 0 ? "#dfb982" : colors[i],
+                    }}
+                  />
+                  <output>{valid ? number(value, "percent") : "—"}</output>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+function LineChart({ artifact }: { artifact: Artifact }) {
+  const [hover, setHover] = useState<number | null>(null);
+  const { dates = [], series = [] } = artifact.data;
+  const values = useMemo(
+    () =>
+      series.flatMap((s) =>
+        s.values.filter((v): v is number => v !== null && Number.isFinite(v)),
+      ),
+    [series],
+  );
+  if (!dates.length || !values.length) return <Empty title="No chart data" />;
+  const width = 720,
+    height = 280,
+    left = 52,
+    right = 18,
+    top = 20,
+    bottom = 36;
+  let min = Math.min(...values),
+    max = Math.max(...values);
+  const pad = (max - min || Math.max(1, Math.abs(max) * 0.05)) * 0.12;
+  min -= pad;
+  max += pad;
+  const x = (index: number) =>
+    left + (index / Math.max(1, dates.length - 1)) * (width - left - right);
+  const y = (v: number) =>
+    top + ((max - v) / (max - min)) * (height - top - bottom);
+  const ticks = Array.from(
+    { length: 5 },
+    (_, i) => min + ((max - min) * i) / 4,
+  );
+  const history = artifact.data.historical_count;
+  const spansYears = dates[0].slice(0, 4) !== dates.at(-1)?.slice(0, 4);
+  const tickDate = (value: string) =>
+    spansYears
+      ? new Intl.DateTimeFormat("en-US", {
+          month: "short",
+          year: "numeric",
+          timeZone: "UTC",
+        }).format(new Date(value))
+      : dateLabel(value).replace(/, \d{4}/, "");
+  const lower = series.find((s) => s.id === "p10"),
+    upper = series.find((s) => s.id === "p90");
+  const bandSegments: number[][] = [];
+  if (lower && upper) {
+    let segment: number[] = [];
+    dates.forEach((_, i) => {
+      if (lower.values[i] != null && upper.values[i] != null) segment.push(i);
+      else if (segment.length) {
+        bandSegments.push(segment);
+        segment = [];
+      }
+    });
+    if (segment.length) bandSegments.push(segment);
+  }
+  function path(v: (number | null)[]) {
+    let started = false;
+    return v
+      .map((n, i) => {
+        if (n === null || !Number.isFinite(n)) {
+          started = false;
+          return "";
+        }
+        const p = `${started ? "L" : "M"}${x(i).toFixed(2)},${y(n).toFixed(2)}`;
+        started = true;
+        return p;
+      })
+      .join(" ");
+  }
+  const indices = [
+    0,
+    Math.floor((dates.length - 1) / 3),
+    Math.floor(((dates.length - 1) * 2) / 3),
+    dates.length - 1,
+  ];
+  return (
+    <div className="line-chart">
+      <div className="chart-legend">
+        {series.map((s, i) => (
+          <span key={s.id}>
+            <i style={{ background: s.color ?? colors[i % colors.length] }} />
+            {s.label}
+          </span>
+        ))}
+      </div>
+      <svg
+        viewBox={`0 0 ${width} ${height}`}
+        role="img"
+        tabIndex={0}
+        onFocus={() => setHover(0)}
+        onBlur={() => setHover(null)}
+        onKeyDown={(e) => {
+          if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+            e.preventDefault();
+            setHover((previous) =>
+              Math.max(
+                0,
+                Math.min(
+                  dates.length - 1,
+                  (previous ?? 0) + (e.key === "ArrowRight" ? 1 : -1),
+                ),
+              ),
+            );
+          }
+        }}
+        aria-label={`${artifact.title}, ${artifact.analysis_kind}, ${artifact.unit}, ${dateLabel(dates[0])} to ${dateLabel(dates.at(-1))}`}
+        onPointerMove={(e) => {
+          const r = e.currentTarget.getBoundingClientRect();
+          const index = Math.round(
+            ((((e.clientX - r.left) / r.width) * width - left) /
+              (width - left - right)) *
+              (dates.length - 1),
+          );
+          setHover(Math.max(0, Math.min(dates.length - 1, index)));
+        }}
+        onPointerLeave={() => setHover(null)}
+      >
+        <defs>
+          <linearGradient
+            id={`fill-${artifact.id.replace(/[^a-zA-Z0-9]/g, "")}`}
+            x1="0"
+            y1="0"
+            x2="0"
+            y2="1"
+          >
+            <stop offset="0%" stopColor={colors[0]} stopOpacity=".12" />
+            <stop offset="100%" stopColor={colors[0]} stopOpacity="0" />
+          </linearGradient>
+        </defs>
+        {ticks.map((t) => (
+          <g key={t}>
+            <line
+              className="chart-grid"
+              x1={left}
+              x2={width - right}
+              y1={y(t)}
+              y2={y(t)}
+            />
+            <text
+              className="axis-label"
+              x={left - 10}
+              y={y(t) + 4}
+              textAnchor="end"
+            >
+              {Math.abs(t) >= 1000
+                ? `${(t / 1000).toFixed(1)}k`
+                : t.toFixed(Math.abs(t) < 1 ? 2 : 0)}
+            </text>
+          </g>
+        ))}
+        {indices.map((index, i) => (
+          <text
+            className="axis-label"
+            x={x(index)}
+            y={height - 9}
+            textAnchor={i === 0 ? "start" : i === 3 ? "end" : "middle"}
+            key={`${index}-${i}`}
+          >
+            {tickDate(dates[index])}
+          </text>
+        ))}
+        {history !== undefined && history > 0 && history < dates.length && (
+          <g>
+            <line
+              className="cutoff-line"
+              x1={x(history - 1)}
+              x2={x(history - 1)}
+              y1={top}
+              y2={height - bottom}
+            />
+            <text className="axis-label" x={x(history - 1) + 6} y={top + 10}>
+              Scenario
+            </text>
+          </g>
+        )}
+        {lower &&
+          upper &&
+          bandSegments.map((segment, index) => (
+            <path
+              key={`band-${index}`}
+              d={`${segment.map((i, j) => `${j === 0 ? "M" : "L"}${x(i)},${y(upper.values[i]!)}`).join(" ")} ${[
+                ...segment,
+              ]
+                .reverse()
+                .map((i) => `L${x(i)},${y(lower.values[i]!)}`)
+                .join(" ")} Z`}
+              fill="#70ead4"
+              fillOpacity=".09"
+            />
+          ))}
+        {series.map((s, i) => (
+          <path
+            key={s.id}
+            d={path(s.values)}
+            fill="none"
+            stroke={s.color ?? colors[i % colors.length]}
+            strokeWidth={i === 0 ? 2.5 : 1.5}
+            strokeDasharray={
+              artifact.kind === "scenario" && i > 0 ? "5 5" : undefined
+            }
+            strokeLinejoin="round"
+            strokeLinecap="round"
+          />
+        ))}
+        {hover !== null && (
+          <g>
+            <line
+              className="hover-line"
+              x1={x(hover)}
+              x2={x(hover)}
+              y1={top}
+              y2={height - bottom}
+            />
+            {series.map((s, i) =>
+              s.values[hover] != null ? (
+                <circle
+                  key={s.id}
+                  cx={x(hover)}
+                  cy={y(s.values[hover]!)}
+                  r="4"
+                  fill={s.color ?? colors[i % colors.length]}
+                  stroke="#0c121a"
+                  strokeWidth="2"
+                />
+              ) : null,
+            )}
+          </g>
+        )}
+      </svg>
+      <div className="chart-footer" aria-live="polite">
+        <span>{artifact.unit}</span>
+        <span>
+          {hover === null
+            ? dateLabel(artifact.data_as_of)
+            : `${dateLabel(dates[hover])} · ${series.map((s) => `${s.label} ${number(s.values[hover])}`).join(" · ")}`}
+        </span>
+      </div>
+    </div>
+  );
+}

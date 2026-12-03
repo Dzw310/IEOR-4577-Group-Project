@@ -1,0 +1,36 @@
+{
+  "run_id": "f0ed1466-8580-4e5b-9be2-06438d72352c",
+  "text_sources": [
+    "",
+    "validated_review"
+  ],
+  "target_profile_version": 10,
+  "actual_profile_version": 17,
+  "table_measurements": [
+    {
+      "viewport": "desktop",
+      "width": 329,
+      "scrollWidth": 329,
+      "headers": [
+        "Asset",
+        "Actual",
+        "Accepted target",
+        "\u0394 pp"
+      ]
+    },
+    {
+      "viewport": "mobile",
+      "width": 350,
+      "scrollWidth": 350,
+      "headers": [
+        "Asset",
+        "Actual",
+        "Accepted target",
+        "\u0394 pp"
+      ]
+    }
+  ],
+  "semantic_verdict_separate": "pass; see ../live/full_review.json",
+  "mutations": [],
+  "page_errors": []
+}

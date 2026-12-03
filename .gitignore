@@ -151,6 +151,10 @@ activemq-data/
 
 # Environments
 .env
+.env.*
+!.env.example
+.deploy/
+.local/
 .envrc
 .venv
 env/
@@ -224,9 +228,15 @@ __marimo__/
 
 # Risk Desk local environment and runtime state
 .venv/
+.venv-workbench/
+.venv-browser/
+node_modules/
+*.tsbuildinfo
+.playwright-mcp/
 .team-venv/
 *.py[cod]
-.agents
+.agents/*
+!.agents/skills/
 .DS_Store
 /a4_langflow_data/
 /knowledge/

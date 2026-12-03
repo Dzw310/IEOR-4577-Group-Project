@@ -1,0 +1,7 @@
+{
+  "source": "legacy course CSV; external market authenticity not verified",
+  "source_commit": "b969143643218a3c6374f8a9947c249eab29777c",
+  "original_path": "workspace/a4/a4_prices.csv",
+  "sha256": "20f0780c3472e8892167b86950a74d0f17e9ba247af25b20006310e3475e6ba8",
+  "usage": "offline regression fixture only"
+}

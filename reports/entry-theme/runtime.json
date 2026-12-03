@@ -1,0 +1,52 @@
+[
+  {
+    "service": "api",
+    "state": "running",
+    "health": "healthy"
+  },
+  {
+    "service": "keycloak",
+    "state": "running",
+    "health": "healthy"
+  },
+  {
+    "service": "mcp",
+    "state": "running",
+    "health": "healthy"
+  },
+  {
+    "service": "planner",
+    "state": "running",
+    "health": "healthy"
+  },
+  {
+    "service": "postgres",
+    "state": "running",
+    "health": "healthy"
+  },
+  {
+    "service": "quant",
+    "state": "running",
+    "health": "healthy"
+  },
+  {
+    "service": "redis",
+    "state": "running",
+    "health": "healthy"
+  },
+  {
+    "service": "research",
+    "state": "running",
+    "health": "healthy"
+  },
+  {
+    "service": "web",
+    "state": "running",
+    "health": "healthy"
+  },
+  {
+    "service": "worker",
+    "state": "running",
+    "health": ""
+  }
+]

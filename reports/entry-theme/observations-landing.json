@@ -1,0 +1,521 @@
+{
+  "checks": [
+    {
+      "check": "intro does not defer CTA accessibility",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "intro remains scrambled before five seconds",
+      "passed": true,
+      "detail": {
+        "targets": [
+          "Clarity in",
+          "every position."
+        ],
+        "sample": [
+          "TFWKD2R 2K",
+          "TUOAR G808HTVZU"
+        ]
+      }
+    },
+    {
+      "check": "intro still active after four seconds",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "intro resolves after five seconds",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "measured initial title animation is five seconds",
+      "passed": true,
+      "detail": {
+        "observed_ms": 4989,
+        "first_visual": [
+          "P2WMCGD FP",
+          "FSTZG ERST93EM2"
+        ]
+      }
+    },
+    {
+      "check": "headline hover re-enters scramble",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "headline restores within one second after leave",
+      "passed": true,
+      "detail": {
+        "observed_ms": 895
+      }
+    },
+    {
+      "check": "rapid headline re-entry does not leave stuck text",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "window blur signal clears stale headline hover",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "financial ASCII amounts formatted within $1,000\u2013$999,999",
+      "passed": true,
+      "detail": {
+        "amount_count": 254,
+        "samples": [
+          "$411,859",
+          "$781,774",
+          "$454,879",
+          "$851,605",
+          "$840,139",
+          "$97,472",
+          "$795,065",
+          "$97,369",
+          "$979,958",
+          "$933,847",
+          "$931,353",
+          "$752,696",
+          "$905,176",
+          "$164,675"
+        ]
+      }
+    },
+    {
+      "check": "financial ASCII keeps ticker labels without lone symbols/digits",
+      "passed": true,
+      "detail": {
+        "ticker_samples": [
+          "AAPL",
+          "NVDA",
+          "SPY",
+          "SOL",
+          "ETH",
+          "MSFT",
+          "META",
+          "BTC",
+          "GOOGL",
+          "AMZN"
+        ]
+      }
+    },
+    {
+      "check": "financial particles repel from pointer and spring back",
+      "passed": true,
+      "detail": {
+        "horizontal_displacement": 25.69,
+        "return_difference": -2.91
+      }
+    },
+    {
+      "check": "synthetic hidden visibility signal stops canvas work",
+      "passed": true,
+      "detail": {
+        "before": 79781,
+        "after": 79781,
+        "mode": "synthetic browser visibility signal"
+      }
+    },
+    {
+      "check": "visibility restoration resumes canvas work",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "visibility restoration clears stale headline hover without pointerleave",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "portfolio preview populated without Demo badge or live claim",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "landing: every rendered button uses shared motion",
+      "passed": true,
+      "detail": [
+        {
+          "name": "Sign in",
+          "tag": "A",
+          "family": "primary",
+          "disabled": false,
+          "width": 137,
+          "height": 48,
+          "translate": "0px",
+          "scale": "1",
+          "transition": "translate, scale, color, background-color, border-color, box-shadow, opacity",
+          "duration": "0.28s, 0.15s, 0.18s, 0.18s, 0.18s, 0.18s, 0.18s",
+          "color": "rgb(112, 234, 212)"
+        },
+        {
+          "name": "Create account",
+          "tag": "A",
+          "family": "secondary",
+          "disabled": false,
+          "width": 171,
+          "height": 48,
+          "translate": "0px",
+          "scale": "1",
+          "transition": "translate, scale, color, background-color, border-color, box-shadow, opacity",
+          "duration": "0.28s, 0.15s, 0.18s, 0.18s, 0.18s, 0.18s, 0.18s",
+          "color": "rgb(19, 32, 43)"
+        }
+      ]
+    },
+    {
+      "check": "both entry buttons have matching visible perimeter beams",
+      "passed": true,
+      "detail": [
+        {
+          "animation": "rd-perimeter",
+          "duration": "5s",
+          "opacity": "0.6"
+        },
+        {
+          "animation": "rd-perimeter",
+          "duration": "5s",
+          "opacity": "0.6"
+        }
+      ]
+    },
+    {
+      "check": "landing Sign in: magnetic motion",
+      "passed": true,
+      "detail": {
+        "base": {
+          "translate": "0px",
+          "scale": "1",
+          "transform": "none",
+          "outline": "none",
+          "outlineWidth": "3px",
+          "family": "primary",
+          "vars": [
+            [
+              "--rd-magnet-x",
+              "0px"
+            ],
+            [
+              "--rd-magnet-y",
+              "0px"
+            ]
+          ]
+        },
+        "hover": {
+          "translate": "3.26px -1.15px",
+          "scale": "1",
+          "transform": "none",
+          "outline": "none",
+          "outlineWidth": "3px",
+          "family": "primary",
+          "vars": [
+            [
+              "--rd-magnet-x",
+              "3.26px"
+            ],
+            [
+              "--rd-magnet-y",
+              "-1.15px"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "check": "landing Sign in: press feedback",
+      "passed": true,
+      "detail": {
+        "translate": "3.26px -1.15px",
+        "scale": "0.977738",
+        "transform": "none",
+        "outline": "none",
+        "outlineWidth": "3px",
+        "family": "primary",
+        "vars": [
+          [
+            "--rd-magnet-x",
+            "3.26px"
+          ],
+          [
+            "--rd-magnet-y",
+            "-1.15px"
+          ]
+        ]
+      }
+    },
+    {
+      "check": "landing Sign in: returns to rest",
+      "passed": true,
+      "detail": {
+        "translate": "0px",
+        "scale": "1",
+        "transform": "none",
+        "outline": "none",
+        "outlineWidth": "3px",
+        "family": "primary",
+        "vars": [
+          [
+            "--rd-magnet-x",
+            "0px"
+          ],
+          [
+            "--rd-magnet-y",
+            "0px"
+          ]
+        ]
+      }
+    },
+    {
+      "check": "landing Sign in: keyboard focus visible",
+      "passed": true,
+      "detail": {
+        "translate": "0px",
+        "scale": "1",
+        "transform": "none",
+        "outline": "solid",
+        "outlineWidth": "2px",
+        "family": "primary",
+        "vars": [
+          [
+            "--rd-magnet-x",
+            "0px"
+          ],
+          [
+            "--rd-magnet-y",
+            "0px"
+          ]
+        ]
+      }
+    },
+    {
+      "check": "landing Create account: magnetic motion",
+      "passed": true,
+      "detail": {
+        "base": {
+          "translate": "0px",
+          "scale": "1",
+          "transform": "none",
+          "outline": "none",
+          "outlineWidth": "3px",
+          "family": "secondary",
+          "vars": [
+            [
+              "--rd-magnet-x",
+              "0px"
+            ],
+            [
+              "--rd-magnet-y",
+              "0px"
+            ]
+          ]
+        },
+        "hover": {
+          "translate": "4.07px -1.15px",
+          "scale": "1",
+          "transform": "none",
+          "outline": "none",
+          "outlineWidth": "3px",
+          "family": "secondary",
+          "vars": [
+            [
+              "--rd-magnet-x",
+              "4.07px"
+            ],
+            [
+              "--rd-magnet-y",
+              "-1.15px"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "check": "landing Create account: press feedback",
+      "passed": true,
+      "detail": {
+        "translate": "4.07px -1.15px",
+        "scale": "0.981317",
+        "transform": "none",
+        "outline": "none",
+        "outlineWidth": "3px",
+        "family": "secondary",
+        "vars": [
+          [
+            "--rd-magnet-x",
+            "4.07px"
+          ],
+          [
+            "--rd-magnet-y",
+            "-1.15px"
+          ]
+        ]
+      }
+    },
+    {
+      "check": "landing Create account: returns to rest",
+      "passed": true,
+      "detail": {
+        "translate": "0px",
+        "scale": "1",
+        "transform": "none",
+        "outline": "none",
+        "outlineWidth": "3px",
+        "family": "secondary",
+        "vars": [
+          [
+            "--rd-magnet-x",
+            "0px"
+          ],
+          [
+            "--rd-magnet-y",
+            "0px"
+          ]
+        ]
+      }
+    },
+    {
+      "check": "landing Create account: keyboard focus visible",
+      "passed": true,
+      "detail": {
+        "translate": "0px",
+        "scale": "1",
+        "transform": "none",
+        "outline": "solid",
+        "outlineWidth": "2px",
+        "family": "secondary",
+        "vars": [
+          [
+            "--rd-magnet-x",
+            "0px"
+          ],
+          [
+            "--rd-magnet-y",
+            "0px"
+          ]
+        ]
+      }
+    },
+    {
+      "check": "landing 1440\u00d7900: English and contained page width",
+      "passed": true,
+      "detail": {
+        "width": 1440,
+        "scroll": 1440,
+        "cjk": false
+      }
+    },
+    {
+      "check": "landing 1280\u00d7720: English and contained page width",
+      "passed": true,
+      "detail": {
+        "width": 1280,
+        "scroll": 1280,
+        "cjk": false
+      }
+    },
+    {
+      "check": "landing 390\u00d7844: English and contained page width",
+      "passed": true,
+      "detail": {
+        "width": 390,
+        "scroll": 390,
+        "cjk": false
+      }
+    },
+    {
+      "check": "landing 390: operation before preview",
+      "passed": true,
+      "detail": [
+        {
+          "y": 112,
+          "b": 325.34375
+        },
+        {
+          "y": 368.34375,
+          "b": 1016.265625
+        }
+      ]
+    },
+    {
+      "check": "landing 320\u00d7740: English and contained page width",
+      "passed": true,
+      "detail": {
+        "width": 320,
+        "scroll": 320,
+        "cjk": false
+      }
+    },
+    {
+      "check": "landing 320: operation before preview",
+      "passed": true,
+      "detail": [
+        {
+          "y": 112,
+          "b": 316.65625
+        },
+        {
+          "y": 359.65625,
+          "b": 979.484375
+        }
+      ]
+    },
+    {
+      "check": "landing 200%-equivalent layout viewport: English and contained page width",
+      "passed": true,
+      "detail": {
+        "width": 720,
+        "scroll": 720,
+        "cjk": false
+      }
+    },
+    {
+      "check": "no browser JavaScript errors",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "check": "no model-start or transcription requests",
+      "passed": true,
+      "detail": null
+    }
+  ],
+  "button_inventory": [
+    {
+      "surface": "landing",
+      "controls": [
+        {
+          "name": "Sign in",
+          "tag": "A",
+          "family": "primary",
+          "disabled": false,
+          "width": 137,
+          "height": 48,
+          "translate": "0px",
+          "scale": "1",
+          "transition": "translate, scale, color, background-color, border-color, box-shadow, opacity",
+          "duration": "0.28s, 0.15s, 0.18s, 0.18s, 0.18s, 0.18s, 0.18s",
+          "color": "rgb(112, 234, 212)"
+        },
+        {
+          "name": "Create account",
+          "tag": "A",
+          "family": "secondary",
+          "disabled": false,
+          "width": 171,
+          "height": 48,
+          "translate": "0px",
+          "scale": "1",
+          "transition": "translate, scale, color, background-color, border-color, box-shadow, opacity",
+          "duration": "0.28s, 0.15s, 0.18s, 0.18s, 0.18s, 0.18s, 0.18s",
+          "color": "rgb(19, 32, 43)"
+        }
+      ]
+    }
+  ],
+  "page_errors": [],
+  "model_requests": []
+}

@@ -1,0 +1,51 @@
+{
+  "checked_on": "2026-12-02",
+  "scope": "Isolated existing pure functions via AST; no app launch, network request or provider credential access. Diagnostics reproduce legacy behavior, not acceptance tests for the new product.",
+  "checks": [
+    {
+      "name": "percent_unit_is_lost",
+      "observed": {
+        "NVDA": 0.013157894736842106,
+        "MSFT": 0.986842105263158
+      },
+      "finding": "Parser treats 0.4 and 30% as raw weights 0.4 and 30 before normalization."
+    },
+    {
+      "name": "negative_weight_accepted",
+      "observed": {
+        "NVDA": -0.2,
+        "MSFT": 1.2
+      },
+      "finding": "Legacy parser does not enforce any short/leverage policy; must not define new product constraints."
+    },
+    {
+      "name": "weight_precision_lost_in_prompt",
+      "observed": "[Portfolio] NVDA 0%, MSFT 100%",
+      "finding": "Structured exact weights are needed instead of rounded prompt text."
+    },
+    {
+      "name": "return_metric_semantics_differ",
+      "input": "127 value observations, initial 1.0, final 1.1; 126 return intervals",
+      "legacy_return": 0.2100000000000002,
+      "pr1_return": 0.10000000000000009,
+      "finding": "Legacy return is annualized; PR1 return is cumulative."
+    }
+  ],
+  "fixture": {
+    "path": "workspace/a4/a4_prices.csv",
+    "rows": 2735,
+    "assets": [
+      "NVDA",
+      "AMD",
+      "INTC",
+      "AAPL",
+      "MSFT",
+      "SPY"
+    ],
+    "first_date": "2016-01-04",
+    "last_date": "2026-11-17",
+    "missing_cells": 0,
+    "sha256": "20f0780c3472e8892167b86950a74d0f17e9ba247af25b20006310e3475e6ba8",
+    "market_truth_verified": false
+  }
+}

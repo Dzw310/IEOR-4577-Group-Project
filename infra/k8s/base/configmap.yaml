@@ -1,0 +1,19 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: riskdesk-config
+data:
+  APP_URL: http://localhost:8080
+  KEYCLOAK_URL: http://keycloak:8080/auth
+  KEYCLOAK_PUBLIC_URL: http://localhost:8080/auth
+  KEYCLOAK_REALM: riskdesk
+  KEYCLOAK_CLIENT_ID: riskdesk-web
+  REDIS_URL: redis://redis:6379/0
+  DATA_DIR: /data
+  PLANNER_URL: http://planner:8101
+  RESEARCH_URL: http://research:8102
+  QUANT_URL: http://quant:8103
+  MCP_URL: http://mcp:8200/mcp
+  OPENAI_MODEL: gpt-4.1-mini
+  DEMO_USER_ID: 11111111-1111-4111-8111-111111111111
+  DEMO_EMAIL: demo@portfolio.example

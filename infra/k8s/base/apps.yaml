@@ -1,0 +1,831 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: api
+spec:
+  selector:
+    app: api
+  ports:
+  - name: http
+    port: 8000
+    targetPort: 8000
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: api
+  template:
+    metadata:
+      labels:
+        app: api
+    spec:
+      serviceAccountName: riskdesk
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: api
+        image: riskdesk-backend:dev
+        command:
+        - uvicorn
+        - riskdesk.api:app
+        - --host
+        - 0.0.0.0
+        - --port
+        - '8000'
+        - --proxy-headers
+        - --no-access-log
+        - --forwarded-allow-ips
+        - '*'
+        env:
+        - name: DATABASE_URL
+          valueFrom:
+            secretKeyRef:
+              name: riskdesk-secrets
+              key: DATABASE_URL
+        - name: REDIS_URL
+          valueFrom:
+            configMapKeyRef:
+              name: riskdesk-config
+              key: REDIS_URL
+        - name: INTERNAL_TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: riskdesk-secrets
+              key: INTERNAL_TOKEN
+        - name: DATA_DIR
+          valueFrom:
+            configMapKeyRef:
+              name: riskdesk-config
+              key: DATA_DIR
+        - name: OPENAI_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: riskdesk-secrets
+              key: OPENAI_API_KEY
+        - name: OPENAI_MODEL
+          valueFrom:
+            configMapKeyRef:
+              name: riskdesk-config
+              key: OPENAI_MODEL
+        - name: OPENAI_BASE_URL
+          valueFrom:
+            secretKeyRef:
+              name: riskdesk-secrets
+              key: OPENAI_BASE_URL
+        - name: APP_URL
+          valueFrom:
+            configMapKeyRef:
+              name: riskdesk-config
+              key: APP_URL
+        - name: KEYCLOAK_URL
+          valueFrom:
+            configMapKeyRef:
+              name: riskdesk-config
+              key: KEYCLOAK_URL
+        - name: KEYCLOAK_PUBLIC_URL
+          valueFrom:
+            configMapKeyRef:
+              name: riskdesk-config
+              key: KEYCLOAK_PUBLIC_URL
+        - name: KEYCLOAK_REALM
+          valueFrom:
+            configMapKeyRef:
+              name: riskdesk-config
+              key: KEYCLOAK_REALM
+        - name: KEYCLOAK_CLIENT_ID
+          valueFrom:
+            configMapKeyRef:
+              name: riskdesk-config
+              key: KEYCLOAK_CLIENT_ID
+        - name: KEYCLOAK_CLIENT_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: riskdesk-secrets
+              key: KEYCLOAK_CLIENT_SECRET
+        - name: SESSION_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: riskdesk-secrets
+              key: SESSION_SECRET
+        - name: DEMO_USER_ID
+          valueFrom:
+            configMapKeyRef:
+              name: riskdesk-config
+              key: DEMO_USER_ID
+        - name: DEMO_EMAIL
+          valueFrom:
+            configMapKeyRef:
+              name: riskdesk-config
+              key: DEMO_EMAIL
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+            - ALL
+        resources:
+          requests:
+            cpu: 250m
+            memory: 512Mi
+          limits:
+            cpu: '1'
+            memory: 1Gi
+        volumeMounts:
+        - name: tmp
+          mountPath: /tmp
+        - name: uploads
+          mountPath: /data
+        ports:
+        - containerPort: 8000
+          name: http
+        readinessProbe:
+          httpGet:
+            path: /healthz
+            port: 8000
+          periodSeconds: 10
+          timeoutSeconds: 3
+          failureThreshold: 12
+        startupProbe:
+          httpGet:
+            path: /healthz
+            port: 8000
+          periodSeconds: 10
+          timeoutSeconds: 3
+          failureThreshold: 60
+      - name: worker
+        image: riskdesk-backend:dev
+        command:
+        - python
+        - -m
+        - riskdesk.worker
+        env:
+        - name: DATABASE_URL
+          valueFrom:
+            secretKeyRef:
+              name: riskdesk-secrets
+              key: DATABASE_URL
+        - name: REDIS_URL
+          valueFrom:
+            configMapKeyRef:
+              name: riskdesk-config
+              key: REDIS_URL
+        - name: INTERNAL_TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: riskdesk-secrets
+              key: INTERNAL_TOKEN
+        - name: DATA_DIR
+          valueFrom:
+            configMapKeyRef:
+              name: riskdesk-config
+              key: DATA_DIR
+        - name: OPENAI_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: riskdesk-secrets
+              key: OPENAI_API_KEY
+        - name: OPENAI_MODEL
+          valueFrom:
+            configMapKeyRef:
+              name: riskdesk-config
+              key: OPENAI_MODEL
+        - name: OPENAI_BASE_URL
+          valueFrom:
+            secretKeyRef:
+              name: riskdesk-secrets
+              key: OPENAI_BASE_URL
+        - name: PLANNER_URL
+          valueFrom:
+            configMapKeyRef:
+              name: riskdesk-config
+              key: PLANNER_URL
+        - name: RESEARCH_URL
+          valueFrom:
+            configMapKeyRef:
+              name: riskdesk-config
+              key: RESEARCH_URL
+        - name: QUANT_URL
+          valueFrom:
+            configMapKeyRef:
+              name: riskdesk-config
+              key: QUANT_URL
+        - name: MCP_URL
+          valueFrom:
+            configMapKeyRef:
+              name: riskdesk-config
+              key: MCP_URL
+        - name: DEMO_USER_ID
+          valueFrom:
+            configMapKeyRef:
+              name: riskdesk-config
+              key: DEMO_USER_ID
+        - name: DEMO_EMAIL
+          valueFrom:
+            configMapKeyRef:
+              name: riskdesk-config
+              key: DEMO_EMAIL
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+            - ALL
+        resources:
+          requests:
+            cpu: 250m
+            memory: 512Mi
+          limits:
+            cpu: '1'
+            memory: 1Gi
+        volumeMounts:
+        - name: tmp
+          mountPath: /tmp
+        - name: uploads
+          mountPath: /data
+          readOnly: true
+      volumes:
+      - name: tmp
+        emptyDir:
+          sizeLimit: 256Mi
+      - name: uploads
+        persistentVolumeClaim:
+          claimName: uploads
+      terminationGracePeriodSeconds: 60
+  strategy:
+    type: Recreate
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: planner
+spec:
+  selector:
+    app: planner
+  ports:
+  - name: http
+    port: 8101
+    targetPort: 8101
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: planner
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: planner
+  template:
+    metadata:
+      labels:
+        app: planner
+    spec:
+      serviceAccountName: riskdesk
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: planner
+        image: riskdesk-backend:dev
+        command:
+        - python
+        - -m
+        - riskdesk.agents
+        - planner
+        env:
+        - name: DATABASE_URL
+          valueFrom:
+            secretKeyRef:
+              name: riskdesk-secrets
+              key: DATABASE_URL
+        - name: REDIS_URL
+          valueFrom:
+            configMapKeyRef:
+              name: riskdesk-config
+              key: REDIS_URL
+        - name: INTERNAL_TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: riskdesk-secrets
+              key: INTERNAL_TOKEN
+        - name: DATA_DIR
+          valueFrom:
+            configMapKeyRef:
+              name: riskdesk-config
+              key: DATA_DIR
+        - name: OPENAI_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: riskdesk-secrets
+              key: OPENAI_API_KEY
+        - name: OPENAI_MODEL
+          valueFrom:
+            configMapKeyRef:
+              name: riskdesk-config
+              key: OPENAI_MODEL
+        - name: OPENAI_BASE_URL
+          valueFrom:
+            secretKeyRef:
+              name: riskdesk-secrets
+              key: OPENAI_BASE_URL
+        - name: MCP_URL
+          valueFrom:
+            configMapKeyRef:
+              name: riskdesk-config
+              key: MCP_URL
+        - name: PLANNER_URL
+          valueFrom:
+            configMapKeyRef:
+              name: riskdesk-config
+              key: PLANNER_URL
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+            - ALL
+        resources:
+          requests:
+            cpu: 100m
+            memory: 256Mi
+          limits:
+            cpu: '1'
+            memory: 1Gi
+        volumeMounts:
+        - name: tmp
+          mountPath: /tmp
+        ports:
+        - containerPort: 8101
+          name: http
+        readinessProbe:
+          httpGet:
+            path: /healthz
+            port: 8101
+          periodSeconds: 10
+          timeoutSeconds: 3
+          failureThreshold: 12
+        startupProbe:
+          httpGet:
+            path: /healthz
+            port: 8101
+          periodSeconds: 10
+          timeoutSeconds: 3
+          failureThreshold: 60
+      volumes:
+      - name: tmp
+        emptyDir:
+          sizeLimit: 256Mi
+      terminationGracePeriodSeconds: 60
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: research
+spec:
+  selector:
+    app: research
+  ports:
+  - name: http
+    port: 8102
+    targetPort: 8102
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: research
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: research
+  template:
+    metadata:
+      labels:
+        app: research
+    spec:
+      serviceAccountName: riskdesk
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: research
+        image: riskdesk-backend:dev
+        command:
+        - python
+        - -m
+        - riskdesk.agents
+        - research
+        env:
+        - name: DATABASE_URL
+          valueFrom:
+            secretKeyRef:
+              name: riskdesk-secrets
+              key: DATABASE_URL
+        - name: REDIS_URL
+          valueFrom:
+            configMapKeyRef:
+              name: riskdesk-config
+              key: REDIS_URL
+        - name: INTERNAL_TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: riskdesk-secrets
+              key: INTERNAL_TOKEN
+        - name: DATA_DIR
+          valueFrom:
+            configMapKeyRef:
+              name: riskdesk-config
+              key: DATA_DIR
+        - name: OPENAI_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: riskdesk-secrets
+              key: OPENAI_API_KEY
+        - name: OPENAI_MODEL
+          valueFrom:
+            configMapKeyRef:
+              name: riskdesk-config
+              key: OPENAI_MODEL
+        - name: OPENAI_BASE_URL
+          valueFrom:
+            secretKeyRef:
+              name: riskdesk-secrets
+              key: OPENAI_BASE_URL
+        - name: MCP_URL
+          valueFrom:
+            configMapKeyRef:
+              name: riskdesk-config
+              key: MCP_URL
+        - name: RESEARCH_URL
+          valueFrom:
+            configMapKeyRef:
+              name: riskdesk-config
+              key: RESEARCH_URL
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+            - ALL
+        resources:
+          requests:
+            cpu: 100m
+            memory: 256Mi
+          limits:
+            cpu: '1'
+            memory: 1Gi
+        volumeMounts:
+        - name: tmp
+          mountPath: /tmp
+        ports:
+        - containerPort: 8102
+          name: http
+        readinessProbe:
+          httpGet:
+            path: /healthz
+            port: 8102
+          periodSeconds: 10
+          timeoutSeconds: 3
+          failureThreshold: 12
+        startupProbe:
+          httpGet:
+            path: /healthz
+            port: 8102
+          periodSeconds: 10
+          timeoutSeconds: 3
+          failureThreshold: 60
+      volumes:
+      - name: tmp
+        emptyDir:
+          sizeLimit: 256Mi
+      terminationGracePeriodSeconds: 60
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: quant
+spec:
+  selector:
+    app: quant
+  ports:
+  - name: http
+    port: 8103
+    targetPort: 8103
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: quant
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: quant
+  template:
+    metadata:
+      labels:
+        app: quant
+    spec:
+      serviceAccountName: riskdesk
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: quant
+        image: riskdesk-backend:dev
+        command:
+        - python
+        - -m
+        - riskdesk.agents
+        - quant
+        env:
+        - name: DATABASE_URL
+          valueFrom:
+            secretKeyRef:
+              name: riskdesk-secrets
+              key: DATABASE_URL
+        - name: REDIS_URL
+          valueFrom:
+            configMapKeyRef:
+              name: riskdesk-config
+              key: REDIS_URL
+        - name: INTERNAL_TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: riskdesk-secrets
+              key: INTERNAL_TOKEN
+        - name: DATA_DIR
+          valueFrom:
+            configMapKeyRef:
+              name: riskdesk-config
+              key: DATA_DIR
+        - name: OPENAI_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: riskdesk-secrets
+              key: OPENAI_API_KEY
+        - name: OPENAI_MODEL
+          valueFrom:
+            configMapKeyRef:
+              name: riskdesk-config
+              key: OPENAI_MODEL
+        - name: OPENAI_BASE_URL
+          valueFrom:
+            secretKeyRef:
+              name: riskdesk-secrets
+              key: OPENAI_BASE_URL
+        - name: MCP_URL
+          valueFrom:
+            configMapKeyRef:
+              name: riskdesk-config
+              key: MCP_URL
+        - name: QUANT_URL
+          valueFrom:
+            configMapKeyRef:
+              name: riskdesk-config
+              key: QUANT_URL
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+            - ALL
+        resources:
+          requests:
+            cpu: 100m
+            memory: 256Mi
+          limits:
+            cpu: '1'
+            memory: 1Gi
+        volumeMounts:
+        - name: tmp
+          mountPath: /tmp
+        ports:
+        - containerPort: 8103
+          name: http
+        readinessProbe:
+          httpGet:
+            path: /healthz
+            port: 8103
+          periodSeconds: 10
+          timeoutSeconds: 3
+          failureThreshold: 12
+        startupProbe:
+          httpGet:
+            path: /healthz
+            port: 8103
+          periodSeconds: 10
+          timeoutSeconds: 3
+          failureThreshold: 60
+      volumes:
+      - name: tmp
+        emptyDir:
+          sizeLimit: 256Mi
+      terminationGracePeriodSeconds: 60
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mcp
+spec:
+  selector:
+    app: mcp
+  ports:
+  - name: http
+    port: 8200
+    targetPort: 8200
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mcp
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mcp
+  template:
+    metadata:
+      labels:
+        app: mcp
+    spec:
+      serviceAccountName: riskdesk
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: mcp
+        image: riskdesk-backend:dev
+        command:
+        - python
+        - -m
+        - riskdesk.mcp_server
+        env:
+        - name: DATABASE_URL
+          valueFrom:
+            secretKeyRef:
+              name: riskdesk-secrets
+              key: DATABASE_URL
+        - name: REDIS_URL
+          valueFrom:
+            configMapKeyRef:
+              name: riskdesk-config
+              key: REDIS_URL
+        - name: INTERNAL_TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: riskdesk-secrets
+              key: INTERNAL_TOKEN
+        - name: DATA_DIR
+          valueFrom:
+            configMapKeyRef:
+              name: riskdesk-config
+              key: DATA_DIR
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+            - ALL
+        resources:
+          requests:
+            cpu: 100m
+            memory: 256Mi
+          limits:
+            cpu: '1'
+            memory: 1Gi
+        volumeMounts:
+        - name: tmp
+          mountPath: /tmp
+        ports:
+        - containerPort: 8200
+          name: http
+        readinessProbe:
+          httpGet:
+            path: /healthz
+            port: 8200
+          periodSeconds: 10
+          timeoutSeconds: 3
+          failureThreshold: 12
+        startupProbe:
+          httpGet:
+            path: /healthz
+            port: 8200
+          periodSeconds: 10
+          timeoutSeconds: 3
+          failureThreshold: 60
+      volumes:
+      - name: tmp
+        emptyDir:
+          sizeLimit: 256Mi
+      terminationGracePeriodSeconds: 60
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: web
+spec:
+  selector:
+    app: web
+  ports:
+  - name: http
+    port: 80
+    targetPort: 8080
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: web
+  template:
+    metadata:
+      labels:
+        app: web
+    spec:
+      serviceAccountName: riskdesk
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 101
+        runAsGroup: 101
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: web
+        image: riskdesk-web:dev
+        command:
+        - /opt/riskdesk/start-nginx.sh
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+            - ALL
+        resources:
+          requests:
+            cpu: 100m
+            memory: 128Mi
+          limits:
+            cpu: '1'
+            memory: 256Mi
+        volumeMounts:
+        - name: tmp
+          mountPath: /tmp
+        ports:
+        - containerPort: 8080
+          name: http
+        readinessProbe:
+          httpGet:
+            path: /healthz
+            port: 8080
+          periodSeconds: 10
+          timeoutSeconds: 3
+          failureThreshold: 12
+        startupProbe:
+          httpGet:
+            path: /healthz
+            port: 8080
+          periodSeconds: 10
+          timeoutSeconds: 3
+          failureThreshold: 60
+      volumes:
+      - name: tmp
+        emptyDir:
+          sizeLimit: 256Mi
+      terminationGracePeriodSeconds: 60

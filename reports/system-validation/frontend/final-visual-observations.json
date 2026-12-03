@@ -1,0 +1,101 @@
+{
+  "profile_version": 17,
+  "accepted_target_profile_version": 10,
+  "target_artifacts": [
+    {
+      "widget": "performance",
+      "profile_version": 10.0,
+      "status": "ready"
+    },
+    {
+      "widget": "scenario",
+      "profile_version": 10.0,
+      "status": "ready"
+    },
+    {
+      "widget": "risk",
+      "profile_version": 10.0,
+      "status": "ready"
+    }
+  ],
+  "notices": [
+    {
+      "id": "allocation-drift",
+      "kind": "allocation_drift",
+      "basis": "invested_assets_excluding_cash",
+      "title": "Allocation drift \u00b7 42.5 pp",
+      "max_drift": 0.42515761976151495,
+      "symbols": [
+        "BTC-USD",
+        "JNJ",
+        "SPY",
+        "UNH"
+      ],
+      "changes": [
+        {
+          "symbol": "BTC-USD",
+          "actual": 0.025213430170113425,
+          "target": 0.1,
+          "drift": 0.07478656982988657
+        },
+        {
+          "symbol": "JNJ",
+          "actual": 0,
+          "target": 0.17,
+          "drift": 0.17
+        },
+        {
+          "symbol": "SPY",
+          "actual": 0.625157619761515,
+          "target": 0.2,
+          "drift": 0.42515761976151495
+        },
+        {
+          "symbol": "UNH",
+          "actual": 0,
+          "target": 0.15,
+          "drift": 0.15
+        }
+      ],
+      "data_as_of": "2026-12-01"
+    }
+  ],
+  "independent_invested_basis_max_drift": 0.42515761976151495,
+  "remote_image_gestures": true,
+  "mutations": [],
+  "page_errors": [],
+  "visible_image_decode_checks": [
+    {
+      "initial": {
+        "complete": false,
+        "naturalWidth": 0
+      },
+      "decoded": {
+        "src": "/api/uploads/f3772009-128a-4224-8852-71fba964cd99",
+        "complete": true,
+        "naturalWidth": 856,
+        "naturalHeight": 323,
+        "objectFit": "cover"
+      }
+    },
+    {
+      "initial": {
+        "complete": true,
+        "naturalWidth": 856
+      },
+      "decoded": {
+        "src": "/api/uploads/f3772009-128a-4224-8852-71fba964cd99",
+        "complete": true,
+        "naturalWidth": 856,
+        "naturalHeight": 323,
+        "objectFit": "cover"
+      }
+    }
+  ],
+  "authenticated_image_responses": [
+    {
+      "path": "/api/uploads/f3772009-128a-4224-8852-71fba964cd99",
+      "status": 200
+    }
+  ]
+}

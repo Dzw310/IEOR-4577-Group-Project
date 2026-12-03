@@ -1,0 +1,45 @@
+{
+  "contract": "Shared decorative brand mark per docs/superpowers/specs/2026-12-02-neon-logo-design.md: central dollar rotates independently of upper-left and lower-right fragments; teal/cyan neon treatment; unchanged wordmark and primary actions; 44px desktop, 38px mobile, 24px preview. Scope is logo identity and motion, not full application functionality.",
+  "targetViewports": ["1440x900", "390x844"],
+  "accessibility": {
+    "status": "pass",
+    "evidence": "Reduced-motion browser capture and hover test show a static visible SVG. Touch suppresses hover rotation. Mark is decorative beside the existing wordmark and introduces no extra focusable control. Bright contours remain identifiable at normal sizes. This focused pass does not claim a new full-page accessibility audit."
+  },
+  "responsive": {
+    "status": "pass",
+    "evidence": "Landing, native login/registration and existing workspace were captured at 1440x900 and 390x844; no horizontal overflow. Header logo uses 44px desktop / 38px mobile, preview 24px. Retina 44px host has 88px canvas backing. Wordmark remains legible and does not overlap."
+  },
+  "contentStates": {
+    "loading": {
+      "status": "not-applicable",
+      "reason": "Fixed local logo geometry has no user-requested asynchronous content or loading action; canvas readiness is an enhancement over the SVG fallback."
+    },
+    "empty": {
+      "status": "not-applicable",
+      "reason": "Brand geometry is fixed and cannot have an empty account-data state. The workspace empty holdings state is outside this logo change."
+    },
+    "error": {
+      "status": "pass",
+      "evidence": "Forced WebGL unavailability and actual WEBGL_lose_context both leave the same vector mark visible. Existing navigation remains available, with no recovery action required for the decorative renderer."
+    },
+    "partial": {
+      "status": "not-applicable",
+      "reason": "The complete logo is rendered from fixed geometry, without independently fetched content. The complete SVG covers unavailable WebGL."
+    },
+    "success": {
+      "status": "pass",
+      "evidence": "Actual WebGL dollar uniform progressed through a full turn and settled upright; fixed bolt matrices stayed unchanged. Re-entry during a turn did not stack rotations. Normal and enlarged screenshots were visually inspected."
+    },
+    "permission": {
+      "status": "not-applicable",
+      "reason": "The decorative local logo requires no permissions or account access; it is visible on public and authenticated surfaces."
+    }
+  },
+  "renderedEvidence": [
+    {"viewport": "1440x900", "artifact": "landing-desktop.png", "observation": "Shared teal/cyan mark next to unchanged wordmark; preview instance matches."},
+    {"viewport": "390x844", "artifact": "login-mobile.png", "observation": "Mobile native authentication preserves the same mark and wordmark without overflow."},
+    {"viewport": "1440x900", "artifact": "workspace-desktop.png", "observation": "Authenticated workspace uses the same geometry and neon palette."},
+    {"viewport": "1440x900", "artifact": "logo-webgl-enlarged-hover.png", "observation": "Test-only enlarged view exposes neon contours and independent dollar rotation; normal production size is unchanged."}
+  ],
+  "limitations": "Chromium WebGL2 via SwiftShader; no Safari, Firefox or hardware GPU validation. No full backend retest, model calls or account mutations. Existing two-second intro and ASCII behavior were outside this focused revalidation."
+}

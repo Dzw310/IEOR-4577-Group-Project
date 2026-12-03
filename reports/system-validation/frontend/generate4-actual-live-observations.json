@@ -1,0 +1,13 @@
+{
+  "run_id": "9354f003-bb4c-4311-9aed-98b60dcd2f01",
+  "status": "completed",
+  "reconnect_attempted": true,
+  "stream_capture": true,
+  "followup_tab_accepted": true,
+  "terminal_error": null,
+  "proposal_present": true,
+  "artifact_count": 4,
+  "activities_seen": "Analysis in progress\nResearch\nAnalysis complete\nPlanner\nAnalysis complete\nQuant\nAnalysis complete\nmarket_get_research\nCached\nportfolio_get_context\nPortfolio database\nquant.validate_allocation\nConstraint validator\nmarket_get_prices\nLive\nmarket_read_snapshot\nYahoo Finance",
+  "page_errors": [],
+  "scope": "Observed root-started run only. No send/cancel/accept mutation from watcher."
+}

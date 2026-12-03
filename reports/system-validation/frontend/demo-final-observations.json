@@ -1,0 +1,47 @@
+{
+  "is_demo": true,
+  "profile_complete": true,
+  "profile_version": 8,
+  "holdings_count": 7,
+  "holding_sources": [
+    "Yahoo Finance"
+  ],
+  "target_present": true,
+  "proposal_present": false,
+  "active_run": false,
+  "artifacts": [
+    {
+      "widget": "performance",
+      "state": "actual",
+      "status": "ready",
+      "profile_version": 8.0,
+      "source": "Yahoo Finance",
+      "method_version": "1"
+    },
+    {
+      "widget": "scenario",
+      "state": "actual",
+      "status": "ready",
+      "profile_version": 8.0,
+      "source": "Yahoo Finance",
+      "method_version": "1"
+    },
+    {
+      "widget": "risk",
+      "state": "actual",
+      "status": "ready",
+      "profile_version": 8.0,
+      "source": "Yahoo Finance",
+      "method_version": "1"
+    },
+    {
+      "widget": "allocation",
+      "state": "actual",
+      "status": "ready",
+      "profile_version": 8,
+      "source": "Demo",
+      "method_version": "2"
+    }
+  ],
+  "mutations": 0
+}

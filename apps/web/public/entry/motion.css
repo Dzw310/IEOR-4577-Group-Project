@@ -1,0 +1,97 @@
+@font-face { font-family: 'Space Grotesk'; font-style: normal; font-weight: 400; font-display: swap; src: url('./fonts/space-grotesk-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Space Grotesk'; font-style: normal; font-weight: 500; font-display: swap; src: url('./fonts/space-grotesk-latin-500-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Space Grotesk'; font-style: normal; font-weight: 600; font-display: swap; src: url('./fonts/space-grotesk-latin-600-normal.woff2') format('woff2'); }
+@font-face { font-family: 'IBM Plex Mono'; font-style: normal; font-weight: 400; font-display: swap; src: url('./fonts/ibm-plex-mono-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'IBM Plex Mono'; font-style: normal; font-weight: 500; font-display: swap; src: url('./fonts/ibm-plex-mono-latin-500-normal.woff2') format('woff2'); }
+:root {
+  --rd-bg: #080d12;
+  --rd-surface: #0d1720;
+  --rd-border: #29404a;
+  --rd-muted: #8b9dad;
+  --rd-accent: #70ead4;
+  --rd-font: 'Space Grotesk', sans-serif;
+  --rd-mono: 'IBM Plex Mono', monospace;
+  --rd-spring: cubic-bezier(.2, .8, .2, 1.18);
+}
+html { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+/* Independent transforms do not overwrite the dashboard's physics drag. */
+:is(button, input, a)[data-motion-control] {
+  translate: var(--rd-magnet-x, 0px) var(--rd-magnet-y, 0px);
+  scale: 1;
+  transition-property: translate, scale, color, background-color, border-color, box-shadow, opacity;
+  transition-duration: 280ms, 150ms, 180ms, 180ms, 180ms, 180ms, 180ms;
+  transition-timing-function: var(--rd-spring), ease-out, ease, ease, ease, ease, ease;
+  -webkit-tap-highlight-color: transparent;
+}
+:is(button, input, a)[data-motion-control][data-motion-hover] { transition-duration: 150ms, 150ms, 180ms, 180ms, 180ms, 180ms, 180ms; }
+:is(button, input, a)[data-motion-control]:active:not(:disabled):not([aria-disabled='true']) { scale: .97; }
+:is(button, input, a)[data-motion-control]:focus-visible {
+  outline: 2px solid var(--rd-accent);
+  outline-offset: 4px;
+}
+:is(button, input, a)[data-motion-control]:is(:disabled, [aria-disabled='true']) {
+  translate: 0px 0px;
+  scale: 1;
+  cursor: not-allowed;
+}
+@media (hover: hover) and (pointer: fine) {
+  :is(button, input, a)[data-motion-control]:hover:not(:disabled):not([aria-disabled='true']) {
+    box-shadow: 0 0 0 1px #70ead415, 0 5px 22px #70ead40b;
+  }
+}
+.rd-surface {
+  position: relative;
+  isolation: isolate;
+  border: 1px solid var(--rd-border);
+  background: var(--rd-surface);
+}
+.rd-surface[data-spotlight]::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(450px circle at var(--spot-x, 65%) var(--spot-y, 25%), #70ead412, transparent 65%);
+  opacity: 0;
+  transition: opacity 240ms ease;
+}
+.rd-surface[data-spotlight]:hover::before { opacity: 1; }
+@property --rd-beam-angle { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
+.rd-beam::after, .rd-button-beam::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  padding: 1px;
+  border-radius: inherit;
+  pointer-events: none;
+  background: conic-gradient(from var(--rd-beam-angle), transparent 0deg 285deg, #70ead43b 310deg, #bdfff2 345deg, transparent 360deg);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  animation: rd-perimeter 8s linear infinite;
+  opacity: .7;
+}
+.rd-button-beam { position: relative; isolation: isolate; }
+.rd-beam::after { inset: 0; }
+.rd-button-beam::after { animation-duration: 5s; opacity: 0; transition: opacity 200ms ease; }
+.entry-page .rd-button-beam::after { opacity: .6; }
+.rd-button-beam:is(:hover, :focus-visible)::after { opacity: 1; }
+.rd-button-beam:is(:disabled, [aria-disabled='true'])::after { opacity: 0; animation: none; }
+@keyframes rd-perimeter { to { --rd-beam-angle: 360deg; } }
+[data-scramble-text] { position: relative; }
+.rd-scramble-visual { white-space: pre; }
+.rd-scramble-cell { display: inline-block; position: relative; white-space: pre; }
+.rd-scramble-measure { visibility: hidden; }
+.rd-scramble-glyph { position: absolute; top: 0; left: 0; width: max-content; white-space: pre; transform-origin: left center; }
+@media (prefers-reduced-motion: reduce), (pointer: coarse) {
+  :is(button, input, a)[data-motion-control],
+  :is(button, input, a)[data-motion-control]:active:not(:disabled):not([aria-disabled='true']) {
+    translate: 0px 0px;
+    scale: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rd-beam::after, .rd-button-beam::after { animation: none; }
+  :is(button, input, a)[data-motion-control], .rd-surface[data-spotlight]::before { transition: none; }
+}

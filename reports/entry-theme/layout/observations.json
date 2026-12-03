@@ -1,0 +1,256 @@
+[
+  {
+    "state": "landing",
+    "viewport": "1440x900",
+    "artifact": "landing-1440x900.png",
+    "overflow": {
+      "width": 1440,
+      "scroll": 1440,
+      "body": 1440
+    }
+  },
+  {
+    "state": "landing",
+    "viewport": "1280x720",
+    "artifact": "landing-1280x720.png",
+    "overflow": {
+      "width": 1280,
+      "scroll": 1280,
+      "body": 1280
+    }
+  },
+  {
+    "state": "landing",
+    "viewport": "390x844",
+    "artifact": "landing-390x844.png",
+    "overflow": {
+      "width": 390,
+      "scroll": 390,
+      "body": 390
+    }
+  },
+  {
+    "state": "landing",
+    "viewport": "320x740",
+    "artifact": "landing-320x740.png",
+    "overflow": {
+      "width": 320,
+      "scroll": 320,
+      "body": 320
+    }
+  },
+  {
+    "state": "landing",
+    "pageErrors": [],
+    "calls": [
+      {
+        "path": "/api/me",
+        "method": "GET"
+      },
+      {
+        "path": "/api/me",
+        "method": "GET"
+      },
+      {
+        "path": "/api/me",
+        "method": "GET"
+      },
+      {
+        "path": "/api/me",
+        "method": "GET"
+      },
+      {
+        "path": "/api/me",
+        "method": "GET"
+      },
+      {
+        "path": "/api/me",
+        "method": "GET"
+      },
+      {
+        "path": "/api/me",
+        "method": "GET"
+      },
+      {
+        "path": "/api/me",
+        "method": "GET"
+      }
+    ],
+    "validation": "anonymous route and both CTAs present"
+  },
+  {
+    "state": "onboarding",
+    "viewport": "1440x900",
+    "artifact": "onboarding-1440x900.png",
+    "overflow": {
+      "width": 1440,
+      "scroll": 1440,
+      "body": 1440
+    }
+  },
+  {
+    "state": "onboarding",
+    "viewport": "1280x720",
+    "artifact": "onboarding-1280x720.png",
+    "overflow": {
+      "width": 1280,
+      "scroll": 1280,
+      "body": 1280
+    }
+  },
+  {
+    "state": "onboarding",
+    "viewport": "390x844",
+    "artifact": "onboarding-390x844.png",
+    "overflow": {
+      "width": 390,
+      "scroll": 390,
+      "body": 390
+    }
+  },
+  {
+    "state": "onboarding",
+    "viewport": "320x740",
+    "artifact": "onboarding-320x740.png",
+    "overflow": {
+      "width": 320,
+      "scroll": 320,
+      "body": 320
+    }
+  },
+  {
+    "state": "onboarding",
+    "pageErrors": [],
+    "calls": [
+      {
+        "path": "/api/me",
+        "method": "GET"
+      },
+      {
+        "path": "/api/me",
+        "method": "GET"
+      },
+      {
+        "path": "/api/dashboard",
+        "method": "GET"
+      },
+      {
+        "path": "/api/profile",
+        "method": "GET"
+      },
+      {
+        "path": "/api/questionnaire",
+        "method": "GET"
+      },
+      {
+        "path": "/api/dashboard",
+        "method": "GET"
+      },
+      {
+        "path": "/api/profile",
+        "method": "GET"
+      },
+      {
+        "path": "/api/questionnaire",
+        "method": "GET"
+      },
+      {
+        "path": "/api/me",
+        "method": "GET"
+      },
+      {
+        "path": "/api/me",
+        "method": "GET"
+      },
+      {
+        "path": "/api/dashboard",
+        "method": "GET"
+      },
+      {
+        "path": "/api/profile",
+        "method": "GET"
+      },
+      {
+        "path": "/api/questionnaire",
+        "method": "GET"
+      },
+      {
+        "path": "/api/dashboard",
+        "method": "GET"
+      },
+      {
+        "path": "/api/profile",
+        "method": "GET"
+      },
+      {
+        "path": "/api/questionnaire",
+        "method": "GET"
+      },
+      {
+        "path": "/api/me",
+        "method": "GET"
+      },
+      {
+        "path": "/api/me",
+        "method": "GET"
+      },
+      {
+        "path": "/api/dashboard",
+        "method": "GET"
+      },
+      {
+        "path": "/api/profile",
+        "method": "GET"
+      },
+      {
+        "path": "/api/questionnaire",
+        "method": "GET"
+      },
+      {
+        "path": "/api/dashboard",
+        "method": "GET"
+      },
+      {
+        "path": "/api/profile",
+        "method": "GET"
+      },
+      {
+        "path": "/api/questionnaire",
+        "method": "GET"
+      },
+      {
+        "path": "/api/me",
+        "method": "GET"
+      },
+      {
+        "path": "/api/me",
+        "method": "GET"
+      },
+      {
+        "path": "/api/dashboard",
+        "method": "GET"
+      },
+      {
+        "path": "/api/profile",
+        "method": "GET"
+      },
+      {
+        "path": "/api/questionnaire",
+        "method": "GET"
+      },
+      {
+        "path": "/api/dashboard",
+        "method": "GET"
+      },
+      {
+        "path": "/api/profile",
+        "method": "GET"
+      },
+      {
+        "path": "/api/questionnaire",
+        "method": "GET"
+      }
+    ],
+    "validation": "missing choice, section focus and back-navigation preserved"
+  }
+]
