@@ -11,7 +11,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from PIL import Image, UnidentifiedImageError
 from sqlalchemy import text
 from openai import AsyncOpenAI, OpenAIError
-from riskdesk import store, auth
+from riskdesk import store, auth, providers, quant
 from riskdesk.config import settings
 from riskdesk.profiles import questionnaire, asset_catalog
 
@@ -114,6 +114,32 @@ def profile(user: User):
 @app.patch("/api/profile")
 def edit_profile(body: ProfileEdit, user: User):
     return store.update_profile(user["id"], body.expected_version, body.answers)
+
+
+@app.get("/api/artifacts/{artifact_id}/benchmark")
+def benchmark(artifact_id: str, symbol: str, user: User):
+    artifact = store.read_artifact(user["id"], artifact_id)
+    if artifact["analysis_kind"] != "backtest":
+        raise ValueError("Choose a backtest to compare.")
+    if symbol not in {asset["symbol"] for asset in asset_catalog()}:
+        raise ValueError("Choose a supported benchmark ticker.")
+    dates = artifact["data"]["dates"]
+    market = providers.snapshot_by_id(artifact["snapshot_id"])
+    if symbol not in market["prices"]:
+        coverage = market.get("coverage") or {}
+        market = providers.market_prices(
+            [symbol], coverage.get("requested_start", dates[0]), coverage.get("requested_end", dates[-1])
+        )
+    return {
+        "series": {
+            "id": f"benchmark-{symbol}",
+            "label": symbol,
+            "values": quant.benchmark_index(market, symbol, dates),
+        },
+        "snapshot_id": market["snapshot_id"],
+        "source": market["source"],
+        "delivery_source": market.get("delivery_source", "backtest_snapshot"),
+    }
 
 
 @app.get("/api/dashboard")

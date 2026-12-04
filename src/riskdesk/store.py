@@ -472,6 +472,14 @@ def dashboard(user_id):
         }
 
 
+def read_artifact(user_id: str, artifact_id: str) -> dict:
+    with transaction() as s:
+        artifact = s.get(Artifact, artifact_id)
+        if artifact is None or artifact.user_id != user_id:
+            raise KeyError(artifact_id)
+        return artifact.payload
+
+
 def create_run(user_id, payload):
     with transaction() as s:
         a = account(s, user_id, True)

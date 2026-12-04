@@ -1,14 +1,182 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
+import { api } from "../api";
 import type { Artifact } from "../types";
 import { Empty, number, dateLabel } from "./ui";
 
 const colors = ["#70ead4", "#7e9bea", "#d6af77", "#b3c1ce", "#ba8be6"];
+type Benchmark = {
+  series: NonNullable<Artifact["data"]["series"]>[number];
+  source: string;
+  delivery_source: string;
+};
+
+type BenchmarkOption = { symbol: string; name: string };
+type BenchmarkSelection = {
+  data?: Benchmark;
+  pending?: boolean;
+  error?: string;
+};
+
+export function BacktestChart({
+  artifact,
+  renderHeader,
+}: {
+  artifact: Artifact;
+  renderHeader: (action: ReactNode) => ReactNode;
+}) {
+  const [open, setOpen] = useState(false);
+  const [assets, setAssets] = useState<BenchmarkOption[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [selections, setSelections] = useState<
+    Record<string, BenchmarkSelection>
+  >({});
+
+  async function togglePicker() {
+    setOpen(!open);
+    if (open || assets.length || loading) return;
+    setLoading(true);
+    setError("");
+    try {
+      const result = await api<{ assets: BenchmarkOption[] }>("/assets");
+      setAssets(result.assets);
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Could not load benchmarks.",
+      );
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function toggleBenchmark(
+    symbol: string,
+    color: string,
+    checked: boolean,
+  ) {
+    function update(selection: BenchmarkSelection) {
+      setSelections((previous) => ({ ...previous, [symbol]: selection }));
+    }
+    if (!checked) {
+      update({});
+      return;
+    }
+    update({ pending: true });
+    try {
+      const data = await api<Benchmark>(
+        `/artifacts/${encodeURIComponent(artifact.id)}/benchmark?symbol=${encodeURIComponent(symbol)}`,
+      );
+      update({ data: { ...data, series: { ...data.series, color } } });
+    } catch (err) {
+      update({
+        error:
+          err instanceof Error
+            ? err.message
+            : "Could not load benchmark prices.",
+      });
+    }
+  }
+
+  const benchmarks = Object.values(selections).flatMap(({ data }) =>
+    data ? [data] : [],
+  );
+  return (
+    <>
+      {renderHeader(
+        <button
+          type="button"
+          className="button"
+          aria-expanded={open}
+          onClick={togglePicker}
+        >
+          Add benchmark
+        </button>,
+      )}
+      {open && (
+        <fieldset className="benchmark-picker">
+          <legend>Benchmarks</legend>
+          {loading && <span role="status">Loading benchmarks…</span>}
+          {error && <span role="alert">{error}</span>}
+          <div className="benchmark-options">
+            {assets.map(({ symbol, name }, index) => {
+              const selection = selections[symbol];
+              return (
+                <div key={symbol}>
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={Boolean(selection?.data || selection?.pending)}
+                      disabled={selection?.pending}
+                      onChange={(event) =>
+                        void toggleBenchmark(
+                          symbol,
+                          `hsl(${(index * 137.508 + 35) % 360} 78% 70%)`,
+                          event.target.checked,
+                        )
+                      }
+                    />
+                    {symbol} · {name}
+                  </label>
+                  {selection?.pending && (
+                    <span role="status">Loading {symbol}…</span>
+                  )}
+                  {selection?.error && (
+                    <span role="alert">
+                      {symbol} · {selection.error}
+                    </span>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </fieldset>
+      )}
+      <LineChart
+        artifact={artifact}
+        benchmarks={benchmarks}
+        onRemoveBenchmark={(symbol) => void toggleBenchmark(symbol, "", false)}
+      />
+      <PortfolioDrawdown artifact={artifact} />
+    </>
+  );
+}
+
+function PortfolioDrawdown({ artifact }: { artifact: Artifact }) {
+  const portfolio = artifact.data.series?.find(({ id }) => id === "portfolio");
+  if (!portfolio) return null;
+
+  let peak = 0;
+  const values = portfolio.values.map((value) => {
+    if (value === null || !Number.isFinite(value) || value < 0) return null;
+    peak = Math.max(peak, value);
+    return peak > 0 ? value / peak - 1 : null;
+  });
+  return (
+    <section className="backtest-drawdown" aria-label="Portfolio drawdown">
+      <h3>Drawdown</h3>
+      <LineChart
+        artifact={{
+          ...artifact,
+          id: `${artifact.id}-drawdown`,
+          title: "Portfolio drawdown",
+          unit: "Percent",
+          data: {
+            dates: artifact.data.dates,
+            series: [{ ...portfolio, values, color: "#dfb982" }],
+          },
+        }}
+        drawdown
+      />
+    </section>
+  );
+}
+
 export function ArtifactChart({ artifact }: { artifact: Artifact }) {
   if (artifact.kind === "allocation")
     return <AllocationChart artifact={artifact} />;
   if (artifact.kind === "risk" && artifact.data.rows)
     return <AllocationChart artifact={artifact} />;
-  return <LineChart artifact={artifact} />;
+  return <LineChart key={artifact.id} artifact={artifact} />;
 }
 function AllocationChart({ artifact }: { artifact: Artifact }) {
   const rows = artifact.data.rows ?? [];
@@ -74,9 +242,26 @@ function AllocationChart({ artifact }: { artifact: Artifact }) {
     </div>
   );
 }
-function LineChart({ artifact }: { artifact: Artifact }) {
+function LineChart({
+  artifact,
+  benchmarks = [],
+  onRemoveBenchmark,
+  drawdown = false,
+}: {
+  artifact: Artifact;
+  benchmarks?: Benchmark[];
+  onRemoveBenchmark?: (symbol: string) => void;
+  drawdown?: boolean;
+}) {
   const [hover, setHover] = useState<number | null>(null);
-  const { dates = [], series = [] } = artifact.data;
+  const { dates = [], series: artifactSeries } = artifact.data;
+  const series = useMemo(
+    () => [
+      ...(artifactSeries ?? []),
+      ...benchmarks.map(({ series }) => series),
+    ],
+    [artifactSeries, benchmarks],
+  );
   const values = useMemo(
     () =>
       series.flatMap((s) =>
@@ -91,11 +276,15 @@ function LineChart({ artifact }: { artifact: Artifact }) {
     right = 18,
     top = 20,
     bottom = 36;
-  let min = Math.min(...values),
-    max = Math.max(...values);
+  let min = values[0],
+    max = values[0];
+  for (const value of values) {
+    min = Math.min(min, value);
+    max = Math.max(max, value);
+  }
   const pad = (max - min || Math.max(1, Math.abs(max) * 0.05)) * 0.12;
-  min -= pad;
-  max += pad;
+  min = drawdown ? Math.min(-0.01, min) : min - pad;
+  max = drawdown ? 0 : max + pad;
   const x = (index: number) =>
     left + (index / Math.max(1, dates.length - 1)) * (width - left - right);
   const y = (v: number) =>
@@ -151,10 +340,28 @@ function LineChart({ artifact }: { artifact: Artifact }) {
   return (
     <div className="line-chart">
       <div className="chart-legend">
-        {series.map((s, i) => (
+        {artifactSeries?.map((s, i) => (
           <span key={s.id}>
             <i style={{ background: s.color ?? colors[i % colors.length] }} />
             {s.label}
+          </span>
+        ))}
+        {benchmarks.map(({ series, source, delivery_source }) => (
+          <span key={series.id}>
+            <button
+              className="benchmark-remove"
+              type="button"
+              aria-label={`Remove ${series.label} benchmark`}
+              onClick={() => onRemoveBenchmark?.(series.label)}
+              title={
+                delivery_source === "stale_snapshot"
+                  ? `${source} · Stored snapshot`
+                  : source
+              }
+            >
+              <i style={{ background: series.color }} />
+              {series.label} ×
+            </button>
           </span>
         ))}
       </div>
@@ -217,9 +424,11 @@ function LineChart({ artifact }: { artifact: Artifact }) {
               y={y(t) + 4}
               textAnchor="end"
             >
-              {Math.abs(t) >= 1000
-                ? `${(t / 1000).toFixed(1)}k`
-                : t.toFixed(Math.abs(t) < 1 ? 2 : 0)}
+              {drawdown
+                ? number(t, "percent")
+                : Math.abs(t) >= 1000
+                  ? `${(t / 1000).toFixed(1)}k`
+                  : t.toFixed(Math.abs(t) < 1 ? 2 : 0)}
             </text>
           </g>
         ))}
@@ -307,7 +516,7 @@ function LineChart({ artifact }: { artifact: Artifact }) {
         <span>
           {hover === null
             ? dateLabel(artifact.data_as_of)
-            : `${dateLabel(dates[hover])} · ${series.map((s) => `${s.label} ${number(s.values[hover])}`).join(" · ")}`}
+            : `${dateLabel(dates[hover])} · ${series.map((s) => `${s.label} ${number(s.values[hover], drawdown ? "percent" : "number")}`).join(" · ")}`}
         </span>
       </div>
     </div>

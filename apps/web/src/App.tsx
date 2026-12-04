@@ -61,7 +61,7 @@ import {
   Spotlight,
 } from "./components/effects";
 import { Entry } from "./components/Entry";
-import { ArtifactChart } from "./components/Charts";
+import { ArtifactChart, BacktestChart } from "./components/Charts";
 import { ProfileEditor } from "./components/ProfileEditor";
 import { Connections, Help, HoldingsEditor } from "./components/AccountDialogs";
 import { Advisor } from "./components/Advisor";
@@ -992,6 +992,56 @@ function Workspace({ user, onLogout }: { user: User; onLogout: () => void }) {
                   if (id !== "holdings" && !artifact) return null;
                   const title =
                     id === "holdings" ? "Holdings" : artifact!.title;
+                  const renderHeader = (action?: React.ReactNode) => (
+                    <div className="widget-header">
+                      <div>
+                        <h2>{title}</h2>
+                        {artifact && (
+                          <span className="artifact-meta">
+                            {artifact.portfolio_state} ·{" "}
+                            {artifact.analysis_kind} · r{artifact.revision}
+                          </span>
+                        )}
+                      </div>
+                      <div className="widget-actions">
+                        {action}
+                        {artifact && (
+                          <span className="source-label">
+                            {artifact.source}
+                            {artifact.status === "partial" ? " · Partial" : ""}
+                          </span>
+                        )}
+                        {id === "holdings" && (
+                          <IconButton
+                            label="Edit holdings"
+                            onClick={() => setDialog("holdings")}
+                          >
+                            <Plus size={17} />
+                          </IconButton>
+                        )}
+                        <button
+                          className="drag-handle"
+                          aria-label={`Move ${title} or open actions`}
+                          aria-haspopup="menu"
+                          onPointerDown={(e) => drag.start(e, id, title)}
+                          onClick={(e) => {
+                            if (e.detail > 0 && drag.moved.current) return;
+                            const rect =
+                              e.currentTarget.getBoundingClientRect();
+                            setMenu({
+                              x: Math.min(rect.left, window.innerWidth - 220),
+                              y: rect.bottom + 4,
+                              items: widgetContexts(id),
+                              widget: id,
+                              artifact,
+                            });
+                          }}
+                        >
+                          <GripVertical size={17} />
+                        </button>
+                      </div>
+                    </div>
+                  );
                   return (
                     <section
                       key={id}
@@ -1002,60 +1052,19 @@ function Workspace({ user, onLogout }: { user: User; onLogout: () => void }) {
                       }
                     >
                       <Spotlight>
-                        <div className="widget-header">
-                          <div>
-                            <h2>{title}</h2>
-                            {artifact && (
-                              <span className="artifact-meta">
-                                {artifact.portfolio_state} ·{" "}
-                                {artifact.analysis_kind} · r{artifact.revision}
-                              </span>
-                            )}
-                          </div>
-                          <div className="widget-actions">
-                            {artifact && (
-                              <span className="source-label">
-                                {artifact.source}
-                                {artifact.status === "partial"
-                                  ? " · Partial"
-                                  : ""}
-                              </span>
-                            )}
-                            {id === "holdings" && (
-                              <IconButton
-                                label="Edit holdings"
-                                onClick={() => setDialog("holdings")}
-                              >
-                                <Plus size={17} />
-                              </IconButton>
-                            )}
-                            <button
-                              className="drag-handle"
-                              aria-label={`Move ${title} or open actions`}
-                              aria-haspopup="menu"
-                              onPointerDown={(e) => drag.start(e, id, title)}
-                              onClick={(e) => {
-                                if (e.detail > 0 && drag.moved.current) return;
-                                const rect =
-                                  e.currentTarget.getBoundingClientRect();
-                                setMenu({
-                                  x: Math.min(
-                                    rect.left,
-                                    window.innerWidth - 220,
-                                  ),
-                                  y: rect.bottom + 4,
-                                  items: widgetContexts(id),
-                                  widget: id,
-                                  artifact,
-                                });
-                              }}
-                            >
-                              <GripVertical size={17} />
-                            </button>
-                          </div>
-                        </div>
+                        {artifact?.analysis_kind === "backtest" ? (
+                          <BacktestChart
+                            key={artifact.id}
+                            artifact={artifact}
+                            renderHeader={renderHeader}
+                          />
+                        ) : (
+                          renderHeader()
+                        )}
                         {artifact ? (
-                          <ArtifactChart artifact={artifact} />
+                          artifact.analysis_kind !== "backtest" && (
+                            <ArtifactChart artifact={artifact} />
+                          )
                         ) : (
                           <>
                             <div className="table-tools">

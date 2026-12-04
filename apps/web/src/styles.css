@@ -701,6 +701,51 @@ button {
 .line-chart {
   padding: 0 16px 0;
 }
+.backtest-drawdown {
+  margin-top: 10px;
+  padding-top: 12px;
+  border-top: 1px solid #243443;
+}
+.backtest-drawdown h3 {
+  padding: 0 18px;
+  font-size: 13px;
+  font-weight: 500;
+}
+.benchmark-picker {
+  min-inline-size: 0;
+  margin: 4px 16px 8px;
+  padding: 4px 8px 8px;
+  border: 1px solid #2b3c4c;
+  border-radius: 7px;
+  font-size: 12px;
+}
+.benchmark-options {
+  max-height: 180px;
+  overflow-y: auto;
+}
+.benchmark-options label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 30px;
+  cursor: pointer;
+}
+.benchmark-options [role="status"],
+.benchmark-options [role="alert"] {
+  display: block;
+  padding-left: 8px;
+}
+.benchmark-remove {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  padding: 2px 6px;
+  border: 1px solid #2b3c4c;
+  border-radius: 4px;
+  color: inherit;
+  background: #13202b;
+}
 .chart-legend {
   display: flex;
   align-items: center;
@@ -2140,6 +2185,8 @@ button {
     font-size: 7px;
   }
   .widget-actions {
+    flex-wrap: wrap;
+    justify-content: flex-end;
     gap: 2px;
   }
   .drag-handle {

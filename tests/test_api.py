@@ -44,6 +44,54 @@ def test_session_and_csrf_are_required(client):
     assert client.get("/api/auth/callback?code=forged&state=wrong").status_code == 401
 
 
+def test_backtest_benchmark_is_owned_and_aligned(client, monkeypatch):
+    from riskdesk import providers
+
+    dates = ["2025-01-02", "2025-01-03", "2025-04-02"]
+    with store.transaction() as session:
+        for identifier, owner in [("owned", settings.demo_user_id), ("private", "another-user")]:
+            session.add(
+                store.Artifact(
+                    id=identifier,
+                    user_id=owner,
+                    payload={
+                        "analysis_kind": "backtest",
+                        "snapshot_id": "portfolio",
+                        "data": {"dates": dates},
+                    },
+                )
+            )
+    market = {
+        "dates": ["2025-01-02", "2025-01-04", "2025-04-02"],
+        "prices": {"SPY": [200, 210, 220]},
+        "snapshot_id": "portfolio",
+        "source": "Test fixture",
+    }
+    monkeypatch.setattr(providers, "snapshot_by_id", lambda _: market)
+
+    def fetch(symbols, start, end):
+        assert (symbols, start, end) == (["BND"], dates[0], dates[-1])
+        return {
+            **market,
+            "dates": dates,
+            "prices": {"BND": [50, 49, 52]},
+            "snapshot_id": "benchmark",
+            "delivery_source": "cache",
+        }
+
+    monkeypatch.setattr(providers, "market_prices", fetch)
+    assert client.get("/api/artifacts/private/benchmark?symbol=SPY").status_code == 404
+    assert client.get("/api/artifacts/owned/benchmark?symbol=UNKNOWN").status_code == 409
+    response = client.get("/api/artifacts/owned/benchmark?symbol=SPY")
+    assert response.status_code == 200
+    assert response.json()["series"]["values"] == [100, None, 110]
+    assert response.json()["delivery_source"] == "backtest_snapshot"
+    response = client.get("/api/artifacts/owned/benchmark?symbol=BND")
+    assert response.status_code == 200
+    assert response.json()["snapshot_id"] == "benchmark"
+    assert response.json()["series"]["values"] == [100, 98, 104]
+
+
 @pytest.mark.parametrize("invalid_claim", [None, "nonce", "iss", "azp", "exp", "aud"])
 def test_oidc_verifies_signed_claims_and_creates_revocable_server_session(client, monkeypatch, invalid_claim):
     import base64
