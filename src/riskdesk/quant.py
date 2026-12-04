@@ -35,6 +35,18 @@ def validate_weights(weights: dict, profile: dict) -> dict:
     return {s: float(w) for s, w in sorted(weights.items()) if w > 0}
 
 
+def benchmark_index(market: dict, symbol: str, dates: list[str]) -> list[float | None]:
+    prices = dict(zip(market["dates"], market["prices"].get(symbol, [])))
+    aligned = [prices.get(day) for day in dates]
+    valid = [price if price is not None and math.isfinite(price) and price > 0 else None for price in aligned]
+    base = valid[0] if valid else None
+    if base is None or sum(price is not None for price in valid) < 2:
+        raise ValueError(
+            f"{symbol} needs a closing price on the backtest start date and at least one later date."
+        )
+    return [round(price / base * 100, 6) if price is not None else None for price in valid]
+
+
 def analyze_market(market: dict, weights: dict, profile: dict, metadata: dict) -> dict:
     constraint_warnings = []
     if metadata.get("portfolio_state") == "actual":
