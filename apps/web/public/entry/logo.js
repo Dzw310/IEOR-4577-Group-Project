@@ -26,13 +26,16 @@
     return pts;
   };
   const STROKES = [
-    { group: 'bolts', r: 1.7, pts: [[28, 6], [7, 24], [17, 27]] },
-    { group: 'bolts', r: 1.7, pts: [[47, 37], [57, 40], [36, 58]] },
-    { group: 'dollar', r: 1.45, pts: [[32, 19], [32, 45]] },
-    { group: 'dollar', r: 1.45, pts: cubic([38, 25], [36, 21], [26, 21], [26, 27]) },
-    { group: 'dollar', r: 1.45, pts: cubic([26, 27], [26, 31], [30, 32], [33, 32]) },
-    { group: 'dollar', r: 1.45, pts: cubic([33, 32], [40, 32], [40, 41], [33, 42]) },
-    { group: 'dollar', r: 1.45, pts: cubic([33, 42], [29, 43], [26, 41], [25, 38]) },
+    // Tube radii run heavier than the approved thin pass (bolts +41%, dollar
+    // +24%) so the mark reads as chunky glass rods in three dimensions while the
+    // dollar's counters stay open. Fallback stroke widths derive from these.
+    { group: 'bolts', r: 2.4, pts: [[28, 6], [7, 24], [17, 27]] },
+    { group: 'bolts', r: 2.4, pts: [[47, 37], [57, 40], [36, 58]] },
+    { group: 'dollar', r: 1.8, pts: [[32, 19], [32, 45]] },
+    { group: 'dollar', r: 1.8, pts: cubic([38, 25], [36, 21], [26, 21], [26, 27]) },
+    { group: 'dollar', r: 1.8, pts: cubic([26, 27], [26, 31], [30, 32], [33, 32]) },
+    { group: 'dollar', r: 1.8, pts: cubic([33, 32], [40, 32], [40, 41], [33, 42]) },
+    { group: 'dollar', r: 1.8, pts: cubic([33, 42], [29, 43], [26, 41], [25, 38]) },
   ];
   const pathOf = (pts) => pts.map((p, i) => `${i ? 'L' : 'M'}${p[0].toFixed(2)} ${p[1].toFixed(2)}`).join(' ');
   // Tube capsules in centered uv space so the rotation axis passes through the
@@ -190,7 +193,8 @@
 
   function fallbackMarkup() {
     const group = (name) => STROKES.filter(s => s.group === name).map(s => `<path d="${pathOf(s.pts)}"/>`).join('');
-    return `<svg class="rd-logo-svg" viewBox="0 0 64 64" fill="none" aria-hidden="true" focusable="false"><g class="rd-logo-bolts" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">${group('bolts')}</g><g class="rd-logo-dollar" stroke="currentColor" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round">${group('dollar')}</g></svg><canvas class="rd-logo-canvas" aria-hidden="true"></canvas>`;
+    const widthOf = (name) => (STROKES.find(s => s.group === name).r * 2).toFixed(2);
+    return `<svg class="rd-logo-svg" viewBox="0 0 64 64" fill="none" aria-hidden="true" focusable="false"><g class="rd-logo-bolts" stroke="currentColor" stroke-width="${widthOf('bolts')}" stroke-linecap="round" stroke-linejoin="round">${group('bolts')}</g><g class="rd-logo-dollar" stroke="currentColor" stroke-width="${widthOf('dollar')}" stroke-linecap="round" stroke-linejoin="round">${group('dollar')}</g></svg><canvas class="rd-logo-canvas" aria-hidden="true"></canvas>`;
   }
 
   function compile(gl, type, source) {
