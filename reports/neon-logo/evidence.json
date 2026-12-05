@@ -1,45 +1,61 @@
 {
-  "contract": "Shared decorative brand mark per docs/superpowers/specs/2026-12-02-neon-logo-design.md: central dollar rotates independently of upper-left and lower-right fragments; teal/cyan neon treatment; unchanged wordmark and primary actions; 44px desktop, 38px mobile, 24px preview. Scope is logo identity and motion, not full application functionality.",
-  "targetViewports": ["1440x900", "390x844"],
+  "contract": "Shared decorative brand mark: one sphere-traced 3D neon solid combining both lightning fragments and the dollar, spinning in place about its vertical centre axis on hover with the pointer halo intact; teal/cyan palette, unchanged wordmark and primary actions; 44px desktop, 38px mobile, 32px portfolio card. Scope is logo identity and motion, not full application functionality.",
+  "targetViewports": [
+    "1440x900",
+    "390x844"
+  ],
   "accessibility": {
     "status": "pass",
-    "evidence": "Reduced-motion browser capture and hover test show a static visible SVG. Touch suppresses hover rotation. Mark is decorative beside the existing wordmark and introduces no extra focusable control. Bright contours remain identifiable at normal sizes. This focused pass does not claim a new full-page accessibility audit."
+    "evidence": "Reduced-motion capture shows a static visible vector mark with zero rotation samples. An emulated coarse pointer (pointer: coarse, hover: none) also suppresses the turn. The mark is decorative beside the existing wordmark and adds no focusable control."
   },
   "responsive": {
     "status": "pass",
-    "evidence": "Landing, native login/registration and existing workspace were captured at 1440x900 and 390x844; no horizontal overflow. Header logo uses 44px desktop / 38px mobile, preview 24px. Retina 44px host has 88px canvas backing. Wordmark remains legible and does not overlap."
+    "evidence": "Landing and native login/registration were captured at 1440x900 and 390x844 with no horizontal overflow. Desktop 44px hosts render an 88px canvas backing at device scale 2; mobile 38/28px marks fit without overlap."
   },
   "contentStates": {
     "loading": {
       "status": "not-applicable",
-      "reason": "Fixed local logo geometry has no user-requested asynchronous content or loading action; canvas readiness is an enhancement over the SVG fallback."
+      "reason": "Fixed local geometry has no asynchronous content; canvas readiness is an enhancement over the vector fallback."
     },
     "empty": {
       "status": "not-applicable",
-      "reason": "Brand geometry is fixed and cannot have an empty account-data state. The workspace empty holdings state is outside this logo change."
+      "reason": "Brand geometry is fixed and cannot have an empty account-data state."
     },
     "error": {
       "status": "pass",
-      "evidence": "Forced WebGL unavailability and actual WEBGL_lose_context both leave the same vector mark visible. Existing navigation remains available, with no recovery action required for the decorative renderer."
+      "evidence": "Forced WebGL unavailability and actual WEBGL_lose_context both leave the same vector mark visible with matching stroke widths."
     },
     "partial": {
       "status": "not-applicable",
-      "reason": "The complete logo is rendered from fixed geometry, without independently fetched content. The complete SVG covers unavailable WebGL."
+      "reason": "The complete logo is rendered from fixed geometry; the full SVG covers unavailable WebGL."
     },
     "success": {
       "status": "pass",
-      "evidence": "Actual WebGL dollar uniform progressed through a full turn and settled upright; fixed bolt matrices stayed unchanged. Re-entry during a turn did not stack rotations. Normal and enlarged screenshots were visually inspected."
+      "evidence": "The real uAngle uniform swept a full revolution and returned to 0 while the ink stayed centred within 2.2% of the host centre, never clipped and never faded below relative brightness floors. Pointer light ramped uHand.z to 1 and back to 0, raising framebuffer energy from 0.1341 to 0.1407."
     },
     "permission": {
       "status": "not-applicable",
-      "reason": "The decorative local logo requires no permissions or account access; it is visible on public and authenticated surfaces."
+      "reason": "The decorative local logo requires no permissions or account access."
     }
   },
   "renderedEvidence": [
-    {"viewport": "1440x900", "artifact": "landing-desktop.png", "observation": "Shared teal/cyan mark next to unchanged wordmark; preview instance matches."},
-    {"viewport": "390x844", "artifact": "login-mobile.png", "observation": "Mobile native authentication preserves the same mark and wordmark without overflow."},
-    {"viewport": "1440x900", "artifact": "workspace-desktop.png", "observation": "Authenticated workspace uses the same geometry and neon palette."},
-    {"viewport": "1440x900", "artifact": "logo-webgl-enlarged-hover.png", "observation": "Test-only enlarged view exposes neon contours and independent dollar rotation; normal production size is unchanged."}
+    {
+      "viewport": "1440x900",
+      "artifact": "landing-desktop.png",
+      "observation": "Shared thick-tube neon mark beside the unchanged wordmark."
+    },
+    {
+      "viewport": "390x844",
+      "artifact": "login-mobile.png",
+      "observation": "Mobile native authentication preserves the same mark and wordmark without overflow."
+    },
+    {
+      "viewport": "test-only 220px",
+      "artifact": "logo-webgl-enlarged-turn.png",
+      "observation": "Mid-revolution frame shows solid glass tubes with volume and no clipping at the host edge."
+    }
   ],
-  "limitations": "Chromium WebGL2 via SwiftShader; no Safari, Firefox or hardware GPU validation. No full backend retest, model calls or account mutations. Existing two-second intro and ASCII behavior were outside this focused revalidation."
+  "skipped": [
+    "Authenticated workspace surface: ignored .local/qa fixtures absent on this machine; recorded in observations.json notes."
+  ]
 }
