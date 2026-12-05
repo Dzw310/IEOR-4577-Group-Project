@@ -37,12 +37,14 @@
   const pathOf = (pts) => pts.map((p, i) => `${i ? 'L' : 'M'}${p[0].toFixed(2)} ${p[1].toFixed(2)}`).join(' ');
   // Tube capsules in centered uv space so the rotation axis passes through the
   // origin and the mark spins exactly in place.
+  // Screen-up is +y while viewBox y grows downward, so negate the offset to
+  // keep the WebGL mark oriented like the SVG fallback.
   const SEGS = [];
   for (const stroke of STROKES) {
     for (let i = 0; i + 1 < stroke.pts.length; i++) {
       SEGS.push({
-        a: [stroke.pts[i][0] / 64 - .5, stroke.pts[i][1] / 64 - .5],
-        b: [stroke.pts[i + 1][0] / 64 - .5, stroke.pts[i + 1][1] / 64 - .5],
+        a: [stroke.pts[i][0] / 64 - .5, .5 - stroke.pts[i][1] / 64],
+        b: [stroke.pts[i + 1][0] / 64 - .5, .5 - stroke.pts[i + 1][1] / 64],
         r: stroke.r / 64,
       });
     }
