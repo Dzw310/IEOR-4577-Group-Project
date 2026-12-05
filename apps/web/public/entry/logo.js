@@ -2,16 +2,51 @@
 // NeonLogo by David Haz (2026), MIT + Commons Clause. See licenses/react-bits.txt.
 // https://github.com/DavidHDev/react-bits/tree/main/src/content/Animations/NeonLogo
 // Fixed custom geometry replaces image/font loading. The whole mark (both
-// lightning fragments and the dollar) is one 3D relief: every stroke is
-// rasterized into an extruded height field, raymarched and lit, so the hover
-// turn spins the entire mark in place about its vertical center axis.
+// lightning fragments and the dollar) is one 3D neon-tube solid: every stroke
+// is a capsule sphere-traced from a signed distance field, so the hover turn
+// spins the entire mark in place about its vertical center axis with lit glass
+// at every angle instead of a flat card that vanishes edge-on.
 (() => {
   'use strict';
   if (window.__riskDeskNeon) return;
   window.__riskDeskNeon = true;
 
-  const BOLTS = ['M28 6 L7 24 L17 27', 'M47 37 L57 40 L36 58'];
-  const DOLLAR = ['M32 19 V45', 'M38 25 C36 21 26 21 26 27 C26 31 30 32 33 32 C40 32 40 41 33 42 C29 43 26 41 25 38'];
+  // Stroke network in the original 64-unit viewBox. Each stroke is sampled to a
+  // polyline once; the same polylines feed the SVG fallback and the tube SDF,
+  // so the 2D and 3D representations can never drift apart.
+  const cubic = (p0, p1, p2, p3, steps = 8) => {
+    const pts = [p0];
+    for (let i = 1; i <= steps; i++) {
+      const t = i / steps, u = 1 - t;
+      pts.push([
+        u * u * u * p0[0] + 3 * u * u * t * p1[0] + 3 * u * t * t * p2[0] + t * t * t * p3[0],
+        u * u * u * p0[1] + 3 * u * u * t * p1[1] + 3 * u * t * t * p2[1] + t * t * t * p3[1],
+      ]);
+    }
+    return pts;
+  };
+  const STROKES = [
+    { group: 'bolts', r: 1.7, pts: [[28, 6], [7, 24], [17, 27]] },
+    { group: 'bolts', r: 1.7, pts: [[47, 37], [57, 40], [36, 58]] },
+    { group: 'dollar', r: 1.45, pts: [[32, 19], [32, 45]] },
+    { group: 'dollar', r: 1.45, pts: cubic([38, 25], [36, 21], [26, 21], [26, 27]) },
+    { group: 'dollar', r: 1.45, pts: cubic([26, 27], [26, 31], [30, 32], [33, 32]) },
+    { group: 'dollar', r: 1.45, pts: cubic([33, 32], [40, 32], [40, 41], [33, 42]) },
+    { group: 'dollar', r: 1.45, pts: cubic([33, 42], [29, 43], [26, 41], [25, 38]) },
+  ];
+  const pathOf = (pts) => pts.map((p, i) => `${i ? 'L' : 'M'}${p[0].toFixed(2)} ${p[1].toFixed(2)}`).join(' ');
+  // Tube capsules in centered uv space so the rotation axis passes through the
+  // origin and the mark spins exactly in place.
+  const SEGS = [];
+  for (const stroke of STROKES) {
+    for (let i = 0; i + 1 < stroke.pts.length; i++) {
+      SEGS.push({
+        a: [stroke.pts[i][0] / 64 - .5, stroke.pts[i][1] / 64 - .5],
+        b: [stroke.pts[i + 1][0] / 64 - .5, stroke.pts[i + 1][1] / 64 - .5],
+        r: stroke.r / 64,
+      });
+    }
+  }
   const PALETTE = ['#d9fff4', '#a4ffe7', '#50ffc9', '#70ead4', '#32d9ee', '#1894b5', '#0b566a', '#062c35'];
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const fine = matchMedia('(hover: hover) and (pointer: fine)');
@@ -21,10 +56,10 @@
   const clamp = (v, low, high) => Math.max(low, Math.min(high, v));
   const smooth = (t) => t * t * (3 - 2 * t);
 
-  // Relief tuning: stroke height in texture units and the perspective camera.
-  const RELIEF = 0.06;
-  const CAM_DIST = 2.6;
-  const FOV_TAN = Math.tan(0.32);
+  // Camera tuning: far enough back and narrow enough that the spin does not
+  // swing off-center, close enough to keep a readable perspective turn.
+  const CAM_DIST = 3.8;
+  const FOV_TAN = Math.tan(0.21);
 
   const VERTEX = `#version 300 es
   void main() {
@@ -32,48 +67,39 @@
     gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0);
   }`;
 
-  // Shared relief math: extrude the grayscale stroke field along +z, then
-  // shade it with fixed lights and a neon rim term.
-  const RELIEF_GLSL = `
-  float heightAt(vec2 uv) {
-    if (any(lessThan(uv, vec2(0.0))) || any(greaterThan(uv, vec2(1.0)))) return 0.0;
-    return texture(uHeight, uv).r * uRelief;
+  // Tube distance math: capsules in the z=0 plane form one closed solid, so
+  // sphere tracing converges smoothly at every viewing angle.
+  const TUBE_GLSL = `
+  float map(vec3 p) {
+    float d = 1e9;
+    for (int i = 0; i < uCount; i++) {
+      vec4 s = uSeg[i];
+      vec2 ab = s.zw - s.xy;
+      float h = clamp(dot(p.xy - s.xy, ab) / max(dot(ab, ab), 1e-9), 0.0, 1.0);
+      d = min(d, length(vec3(p.xy - (s.xy + h * ab), p.z)) - uRad[i]);
+    }
+    return d;
   }
-  vec3 reliefNormal(vec2 uv) {
-    vec2 e = vec2(1.5 / uRes.x, 1.5 / uRes.y);
-    float hx = heightAt(uv + vec2(e.x, 0.0)) - heightAt(uv - vec2(e.x, 0.0));
-    float hy = heightAt(uv + vec2(0.0, e.y)) - heightAt(uv - vec2(0.0, e.y));
-    return normalize(vec3(-hx / (2.0 * uRelief), -hy / (2.0 * uRelief), 1.0));
-  }
-  vec3 shade(vec3 n, float f) {
-    // Two opposing fills plus a key keep every face of the relief lit while it
-    // turns, so rotated geometry stays readable instead of going black.
-    vec3 key = normalize(vec3(-0.42, 0.55, 0.72));
-    vec3 fill = normalize(vec3(0.55, -0.35, 0.65));
-    float diff = max(dot(n, key), 0.0) + 0.45 * max(dot(n, fill), 0.0);
-    float spec = pow(max(dot(reflect(-key, n), vec3(0.0, 0.0, 1.0)), 0.0), 26.0);
-    float rim = pow(1.0 - clamp(abs(n.z), 0.0, 1.0), 1.6);
-    // The heat map drives the color: bright stroke cores stay near-white neon,
-    // sloped flanks fall through teal into the dark base like NeonLogo.
-    vec3 col = heat(f).rgb * (0.52 + 0.58 * diff);
-    col += vec3(0.78, 1.0, 0.94) * spec * 0.6;
-    col += heat(0.62).rgb * rim * 0.30;
-    return col;
+  vec3 tubeNormal(vec3 p) {
+    vec2 e = vec2(1.0, -1.0) * 0.0012;
+    return normalize(e.xyy * map(p + e.xyy) + e.yyx * map(p + e.yyx) +
+                     e.yxy * map(p + e.yxy) + e.xxx * map(p + e.xxx));
   }`;
 
   const FRAGMENT = `#version 300 es
   precision highp float;
   const float FOV_TAN = ${FOV_TAN.toFixed(6)};
-  uniform sampler2D uHeight;
   uniform sampler2D uPalette;
+  uniform vec4 uSeg[${SEGS.length}];
+  uniform float uRad[${SEGS.length}];
+  uniform int uCount;
   uniform vec2 uRes;
-  uniform float uRelief;
   uniform float uAngle;
   uniform vec3 uHand;
   out vec4 outColor;
 
   vec4 heat(float f) { return texture(uPalette, vec2(clamp(f, 0.0, 1.0) * (255.0 / 256.0) + 0.5 / 256.0, 0.5)); }
-  ${RELIEF_GLSL}
+  ${TUBE_GLSL}
 
   void main() {
     // Perspective ray from a camera fixed on the mark's center axis.
@@ -82,39 +108,44 @@
     vec3 ro = vec3(0.0, 0.0, ${CAM_DIST.toFixed(2)});
     vec3 rd = normalize(vec3(ndc.x * aspect * FOV_TAN, ndc.y * FOV_TAN, -1.0));
 
-    // The whole mark turns about the vertical axis through its center. The
+    // The whole mark turns about the vertical axis through its center and the
     // camera stays on that axis, so the silhouette spins in place: no lateral
-    // drift and no fade, only perspective foreshortening.
+    // drift and no fade, only perspective foreshortening of solid glass tubes.
     float c = cos(uAngle), s = sin(uAngle);
     mat3 rot = mat3(c, 0.0, -s, 0.0, 1.0, 0.0, s, 0.0, c);
     vec3 rdo = rot * rd;
     vec3 roo = rot * ro;
 
-    // Front-to-back march through the relief slab, then bisect the first hit.
-    float tA = (0.0 - roo.z) / rdo.z;
-    float tB = (uRelief - roo.z) / rdo.z;
-    float tNear = min(tA, tB), tFar = max(tA, tB);
+    // Sphere-trace inside the tube network's bounding sphere.
+    float bq = dot(roo, rdo);
+    float cq = dot(roo, roo) - 0.5 * 0.5;
+    float disc = bq * bq - cq;
+    // Screen-space bloom: distance from each pixel to the mark's plane footprint
+    // reproduces the soft neon halo the blurred coverage field used to give.
+    float glow = 0.0;
+    if (abs(rdo.z) > 1e-5) {
+      float tPlane = -roo.z / rdo.z;
+      if (tPlane > 0.0) {
+        vec2 q = roo.xy + rdo.xy * tPlane;
+        glow = exp(-max(map(vec3(q, 0.0)), 0.0) * 45.0);
+      }
+    }
     outColor = vec4(0.0);
-    if (!(tFar < 0.0 || tNear > ${'6.0'})) {
-      float t0 = max(tNear, 0.0);
-      float stepT = (tFar - t0) / 48.0;
+    if (disc > 0.0) {
+      float sq = sqrt(disc);
+      float t = max(-bq - sq, 0.0);
+      float tEnd = min(-bq + sq, ${'8.0'});
       bool hit = false;
-      float tHit = tFar;
-      for (int i = 0; i <= 48; i++) {
-        float t = t0 + stepT * float(i);
-        vec2 uv = roo.xy + rdo.xy * t + 0.5;
-        if (heightAt(uv) > roo.z + rdo.z * t) { hit = true; tHit = t; break; }
+      for (int i = 0; i < 72 && !hit; i++) {
+        float d = map(roo + rdo * t);
+        if (d < 0.0012) { hit = true; break; }
+        t += d * 0.85;
+        if (t > tEnd) break;
       }
       if (hit) {
-        float t1 = min(tHit + stepT, tFar);
-        for (int i = 0; i < 20; i++) {
-          float mid = 0.5 * (tHit + t1);
-          vec2 uv = roo.xy + rdo.xy * mid + 0.5;
-          if (heightAt(uv) > roo.z + rdo.z * mid) t1 = mid; else tHit = mid;
-        }
-        float t = 0.5 * (tHit + t1);
-        vec2 uv = roo.xy + rdo.xy * t + 0.5;
-        float h = heightAt(uv);
+        vec3 p = roo + rdo * t;
+        vec3 n = rot * tubeNormal(p);
+        float facing = clamp(abs(n.z), 0.0, 1.0);
 
         // Pointer-local heat response, as in the original NeonLogo treatment:
         // the hot region swells the field slightly and opens bright contour
@@ -122,14 +153,21 @@
         vec2 dv = gl_FragCoord.xy / uRes - uHand.xy;
         float d2 = dot(dv, dv);
         float on = uHand.z;
-        float f = clamp(h / max(uRelief, 1e-4), 0.0, 1.0);
-        f = min(f * (1.0 + 0.055 * on * exp(-d2 / (0.28 * 0.28))), 1.0);
+        // The palette runs bright -> deep with increasing index, so facing glass
+        // takes the near-white neon end and grazing flanks fall into teal.
+        float f = mix(0.88, 0.28, pow(facing, 0.6));
+        f = max(f * (1.0 - 0.055 * on * exp(-d2 / (0.28 * 0.28))), 0.0);
         float r = sqrt(d2) / 0.46;
         float k = r < 0.45 ? mix(1.0, 0.6, r / 0.45) : mix(0.6, 0.0, clamp((r - 0.45) / 0.55, 0.0, 1.0));
         f *= 1.0 - 0.32 * on * k;
 
-        vec3 n = rot * reliefNormal(uv);
-        vec3 col = shade(n, f);
+        // Emissive glass: facing surfaces stay near-white neon, grazing flanks
+        // fall through teal into the deep base and a rim keeps edges glowing.
+        vec3 col = heat(f).rgb * (0.74 + 0.36 * facing);
+        float spec = pow(max(dot(reflect(-vec3(0.0, 0.0, 1.0), n), vec3(0.0, 0.0, 1.0)), 0.0), 42.0);
+        col += vec3(0.85, 1.0, 0.96) * spec * 0.35;
+        col += heat(0.7).rgb * pow(1.0 - facing, 2.2) * 0.5;
+        col += heat(0.5).rgb * glow * 0.30;
         // The hovering hand also lifts the neon itself: a soft halo brightens
         // the strokes near the cursor, restoring the original glow response.
         float halo = on * exp(-d2 / (0.34 * 0.34));
@@ -137,11 +175,18 @@
         float a = clamp(max(max(col.r, col.g), col.b) * 1.6, 0.0, 1.0);
         outColor = vec4(col * a, a);
       }
+      else if (glow > 0.02) {
+        // Miss pixels near the tubes carry the soft neon halo outward.
+        float ga = clamp(glow * 0.9, 0.0, 1.0);
+        vec3 gcol = heat(0.55).rgb * glow;
+        outColor = vec4(gcol * ga, ga);
+      }
     }
   }`;
 
   function fallbackMarkup() {
-    return `<svg class="rd-logo-svg" viewBox="0 0 64 64" fill="none" aria-hidden="true" focusable="false"><g class="rd-logo-bolts" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">${BOLTS.map(d => `<path d="${d}"/>`).join('')}</g><g class="rd-logo-dollar" stroke="currentColor" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round">${DOLLAR.map(d => `<path d="${d}"/>`).join('')}</g></svg><canvas class="rd-logo-canvas" aria-hidden="true"></canvas>`;
+    const group = (name) => STROKES.filter(s => s.group === name).map(s => `<path d="${pathOf(s.pts)}"/>`).join('');
+    return `<svg class="rd-logo-svg" viewBox="0 0 64 64" fill="none" aria-hidden="true" focusable="false"><g class="rd-logo-bolts" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">${group('bolts')}</g><g class="rd-logo-dollar" stroke="currentColor" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round">${group('dollar')}</g></svg><canvas class="rd-logo-canvas" aria-hidden="true"></canvas>`;
   }
 
   function compile(gl, type, source) {
@@ -180,35 +225,6 @@
       table[i * 4 + 3] = Math.round(255 * clamp((i - floor) / 26, 0, 1));
     }
     return table;
-  }
-
-  function field(paths, stroke, size) {
-    const canvas = document.createElement('canvas');
-    canvas.width = canvas.height = size;
-    const ctx = canvas.getContext('2d', { willReadFrequently: true });
-    if (!ctx) return null;
-    ctx.fillStyle = '#000';
-    ctx.fillRect(0, 0, size, size);
-    // Shadow-only drawing produces a smooth grayscale field, not a sharp
-    // source stroke surrounded by a cosmetic drop shadow.
-    const offset = size * 3 + 64;
-    ctx.shadowColor = '#fff';
-    ctx.shadowBlur = (6 + .22 * 16) * (stroke * size / 64 / 17);
-    ctx.shadowOffsetX = offset;
-    ctx.strokeStyle = '#fff';
-    ctx.lineCap = ctx.lineJoin = 'round';
-    for (let pass = 0; pass < 2; pass++) {
-      ctx.save();
-      ctx.translate(-offset, 0);
-      ctx.scale(size / 64, size / 64);
-      ctx.lineWidth = stroke;
-      for (const path of paths) ctx.stroke(new Path2D(path));
-      ctx.restore();
-    }
-    const data = ctx.getImageData(0, 0, size, size).data;
-    let peak = 0;
-    for (let i = 0; i < data.length; i += 4) peak = Math.max(peak, data[i]);
-    return { canvas, gain: peak ? clamp(235 / peak, 1, 4) : 1 };
   }
 
   function initialize(host) {
@@ -258,22 +274,29 @@
         failed = true; return;
       }
       const uniforms = {};
-      for (const name of ['uHeight', 'uPalette', 'uRes', 'uRelief', 'uAngle', 'uHand']) uniforms[name] = gl.getUniformLocation(program, name);
+      for (const name of ['uPalette', 'uSeg', 'uRad', 'uCount', 'uRes', 'uAngle', 'uHand']) uniforms[name] = gl.getUniformLocation(program, name);
       gpu = { gl, program, uniforms, vao: gl.createVertexArray(), textures: [] };
+      // The tube network is static geometry: upload its capsules once.
+      gl.useProgram(program);
+      const segFlat = new Float32Array(SEGS.length * 4);
+      const radFlat = new Float32Array(SEGS.length);
+      SEGS.forEach((seg, i) => {
+        segFlat.set([...seg.a, ...seg.b], i * 4);
+        radFlat[i] = seg.r;
+      });
+      gl.uniform4fv(uniforms.uSeg, segFlat);
+      gl.uniform1fv(uniforms.uRad, radFlat);
+      gl.uniform1i(uniforms.uCount, SEGS.length);
       dirty = true;
     }
 
     function resizeTextures() {
       if (!gpu || !dirty) return;
       const size = Math.max(1, Math.round(width * pixelRatio));
-      // One combined height field: both lightning fragments and the dollar are
-      // extruded together so the whole mark rotates as a single solid.
-      const mark = field([...BOLTS, ...DOLLAR], 3.2, size);
-      if (!mark) { failed = true; releaseGPU(true); return; }
       const { gl } = gpu;
       gpu.textures.forEach(t => gl.deleteTexture(t));
       canvas.width = canvas.height = size;
-      gpu.textures = [texture(gl, size, size, mark.canvas, true), texture(gl, 256, 1, paletteBytes())];
+      gpu.textures = [texture(gl, 256, 1, paletteBytes())];
       dirty = false;
     }
 
@@ -288,9 +311,8 @@
       gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
       gl.useProgram(program); gl.bindVertexArray(vao);
       textures.forEach((t, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); });
-      gl.uniform1i(u.uHeight, 0); gl.uniform1i(u.uPalette, 1);
+      gl.uniform1i(u.uPalette, 0);
       gl.uniform2f(u.uRes, canvas.width, canvas.height);
-      gl.uniform1f(u.uRelief, RELIEF);
       gl.uniform1f(u.uAngle, angle);
       gl.uniform3f(u.uHand, hand.x, 1 - hand.y, hand.power);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
