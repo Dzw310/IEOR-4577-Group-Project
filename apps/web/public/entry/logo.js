@@ -1,9 +1,10 @@
-/* Risk Desk neon mark. Heat-field/palette rendering adapted from React Bits
- * NeonLogo by David Haz (2026), MIT + Commons Clause. See licenses/react-bits.txt.
- * https://github.com/DavidHDev/react-bits/tree/main/src/content/Animations/NeonLogo
- * Fixed custom geometry replaces image/font loading; the dollar has its own
- * texture so it can turn without rotating the two lightning fragments.
- */
+// Risk Desk neon mark. Heat-field/palette rendering adapted from React Bits
+// NeonLogo by David Haz (2026), MIT + Commons Clause. See licenses/react-bits.txt.
+// https://github.com/DavidHDev/react-bits/tree/main/src/content/Animations/NeonLogo
+// Fixed custom geometry replaces image/font loading. The whole mark is a real
+// 3D relief: each stroke is rasterized into an extruded height field and lit
+// with a directional light, so the hover turn is a perspective rotation about
+// the vertical axis instead of a flat in-plane spin.
 (() => {
   'use strict';
   if (window.__riskDeskNeon) return;
@@ -20,42 +21,120 @@
   const clamp = (v, low, high) => Math.max(low, Math.min(high, v));
   const smooth = (t) => t * t * (3 - 2 * t);
 
+  // Relief tuning: stroke height in texture units and the perspective camera.
+  const RELIEF = 0.06;
+  const CAM_DIST = 2.6;
+  const FOV_TAN = Math.tan(0.32);
+
   const VERTEX = `#version 300 es
   void main() {
     vec2 p = vec2(float((gl_VertexID << 1) & 2), float(gl_VertexID & 2));
     gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0);
   }`;
+
+  // Shared relief math: extrude the grayscale stroke field along +z with a
+  // rounded cap, then shade it with a fixed light and a neon rim term.
+  const RELIEF_GLSL = `
+  float heightAt(vec2 uv) {
+    if (any(lessThan(uv, vec2(0.0))) || any(greaterThan(uv, vec2(1.0)))) return 0.0;
+    return texture(uHeight, uv).r * uRelief;
+  }
+  vec3 reliefNormal(vec2 uv, float h) {
+    vec2 e = vec2(1.5 / uRes.x, 1.5 / uRes.y);
+    float hx = heightAt(uv + vec2(e.x, 0.0)) - heightAt(uv - vec2(e.x, 0.0));
+    float hy = heightAt(uv + vec2(0.0, e.y)) - heightAt(uv - vec2(0.0, e.y));
+    return normalize(vec3(-hx / (2.0 * uRelief), -hy / (2.0 * uRelief), 1.0));
+  }
+  vec3 shade(vec3 n, float f) {
+    // Two opposing fills plus a key keep every face of the relief lit while it
+    // turns, so rotated geometry stays readable instead of going black.
+    vec3 key = normalize(vec3(-0.42, 0.55, 0.72));
+    vec3 fill = normalize(vec3(0.55, -0.35, 0.65));
+    float diff = max(dot(n, key), 0.0) + 0.45 * max(dot(n, fill), 0.0);
+    float spec = pow(max(dot(reflect(-key, n), vec3(0.0, 0.0, 1.0)), 0.0), 26.0);
+    float rim = pow(1.0 - clamp(abs(n.z), 0.0, 1.0), 1.6);
+    // The heat map drives the color: bright stroke cores stay near-white neon,
+    // sloped flanks fall through teal into the dark base like NeonLogo.
+    vec3 col = heat(f).rgb * (0.52 + 0.58 * diff);
+    col += vec3(0.78, 1.0, 0.94) * spec * 0.6;
+    col += heat(0.62).rgb * rim * 0.30;
+    return col;
+  }`;
+
   const FRAGMENT = `#version 300 es
   precision highp float;
+  const float FOV_TAN = ${FOV_TAN.toFixed(6)};
   uniform sampler2D uBolts;
-  uniform sampler2D uDollar;
+  uniform sampler2D uHeight;
   uniform sampler2D uPalette;
   uniform vec2 uRes;
   uniform vec2 uGain;
-  uniform float uDollarAngle;
+  uniform float uRelief;
+  uniform float uAngle;
   uniform vec3 uHand;
   out vec4 outColor;
+
+  vec4 heat(float f) { return texture(uPalette, vec2(clamp(f, 0.0, 1.0) * (255.0 / 256.0) + 0.5 / 256.0, 0.5)); }
+  ${RELIEF_GLSL}
+  vec2 markUV(vec3 p) { return p.xy + 0.5; }
+
   void main() {
-    vec2 uv = gl_FragCoord.xy / uRes;
-    float c = cos(uDollarAngle), s = sin(uDollarAngle);
-    // Inverse clockwise sampling: the rendered dollar follows the SVG turn.
-    vec2 dollarUV = mat2(c, s, -s, c) * (uv - 0.5) + 0.5;
-    float dollar = 0.0;
-    if (all(greaterThanEqual(dollarUV, vec2(0.0))) && all(lessThanEqual(dollarUV, vec2(1.0)))) {
-      dollar = texture(uDollar, dollarUV).r * uGain.y;
+    // Perspective ray through the mark plane at z=0.
+    vec2 ndc = gl_FragCoord.xy / uRes * 2.0 - 1.0;
+    float aspect = uRes.x / uRes.y;
+    vec3 ro = vec3(0.0, 0.0, ${CAM_DIST.toFixed(2)});
+    vec3 rd = normalize(vec3(ndc.x * aspect * FOV_TAN, ndc.y * FOV_TAN, -1.0));
+
+    // Rotate the ray into mark space: the dollar relief turns about the
+    // vertical axis, so the hover reads as a real 3D rotation. The slab is
+    // widened so grazing rays still cross the thin relief during the turn.
+    float c = cos(uAngle), s = sin(uAngle);
+    mat3 rot = mat3(c, 0.0, -s, 0.0, 1.0, 0.0, s, 0.0, c);
+    vec3 rdo = rot * rd;
+    vec3 roo = rot * ro;
+    float slab = uRelief + 0.5 * abs(rdo.x / max(abs(rdo.z), 1e-4));
+
+    // Intersect the widened slab and refine the surface by bisection.
+    float tA = (0.0 - roo.z) / rdo.z;
+    float tB = (slab - roo.z) / rdo.z;
+    float tNear = min(tA, tB), tFar = max(tA, tB);
+    outColor = vec4(0.0);
+    if (!(tFar < 0.0 || tNear > 6.0)) {
+      float t0 = max(tNear, 0.0), t1 = tFar;
+      for (int i = 0; i < 24; i++) {
+        float mid = 0.5 * (t0 + t1);
+        if (heightAt(markUV(roo + rdo * mid)) > roo.z + rdo.z * mid) t1 = mid; else t0 = mid;
+      }
+      vec3 pos = roo + rdo * 0.5 * (t0 + t1);
+      vec2 uv = markUV(pos);
+      float h = heightAt(uv);
+      if (h > 0.0) {
+        // Pointer-local heat swell, applied in screen space after shading.
+        vec2 dv = gl_FragCoord.xy / uRes - uHand.xy;
+        float d2 = dot(dv, dv);
+        float on = uHand.z;
+        float k = 1.0 + 0.05 * on * exp(-d2 / (0.28 * 0.28));
+
+        vec3 n = rot * reliefNormal(uv, h);
+        vec3 col = shade(n, clamp(h / max(uRelief, 1e-4), 0.0, 1.0)) * k;
+        float alpha = smoothstep(0.02, 0.25, max(max(col.r, col.g), col.b));
+        outColor = vec4(col, alpha);
+      }
     }
-    float f = min(max(texture(uBolts, uv).r * uGain.x, dollar), 1.0);
-    vec2 dv = uv - uHand.xy;
-    float d2 = dot(dv, dv);
-    float on = uHand.z;
-    // The moving hot region swells the blurred field slightly, then lowers
-    // its core intensity to open the same bright contour bands as NeonLogo.
-    f = min(f * (1.0 + 0.055 * on * exp(-d2 / (0.28 * 0.28))), 1.0);
-    float r = sqrt(d2) / 0.46;
-    float k = r < 0.45 ? mix(1.0, 0.6, r / 0.45) : mix(0.6, 0.0, clamp((r - 0.45) / 0.55, 0.0, 1.0));
-    f *= 1.0 - 0.32 * on * k;
-    vec4 heat = texture(uPalette, vec2((f * 255.0 + 0.5) / 256.0, 0.5));
-    outColor = vec4(heat.rgb * heat.a, heat.a);
+
+    // The bolt fragments never turn: they are shaded as a fixed relief in
+    // screen space and composited over the rotating dollar.
+    vec2 staticUV = gl_FragCoord.xy / uRes;
+    float boltH = texture(uBolts, staticUV).r * uGain.x;
+    if (boltH > 0.01) {
+      vec2 e = vec2(1.5 / uRes.x, 1.5 / uRes.y);
+      float hx = texture(uBolts, staticUV + vec2(e.x, 0.0)).r - texture(uBolts, staticUV - vec2(e.x, 0.0)).r;
+      float hy = texture(uBolts, staticUV + vec2(0.0, e.y)).r - texture(uBolts, staticUV - vec2(0.0, e.y)).r;
+      vec3 bn = normalize(vec3(-hx / (2.0 * e.x) * uRelief, -hy / (2.0 * e.y) * uRelief, 1.0));
+      vec3 bcol = shade(bn, clamp(boltH, 0.0, 1.0));
+      float ba = smoothstep(0.02, 0.25, max(max(bcol.r, bcol.g), bcol.b));
+      outColor = mix(outColor, vec4(bcol, ba), ba);
+    }
   }`;
 
   function fallbackMarkup() {
@@ -133,10 +212,7 @@
     if (instances.has(host)) return;
     host.innerHTML = fallbackMarkup();
     const canvas = host.querySelector('.rd-logo-canvas');
-    const dollar = host.querySelector('.rd-logo-dollar');
     const target = host.closest('.brand, .entry-brand, .pp-mark') || host;
-    dollar.style.transformOrigin = '32px 32px';
-    dollar.style.transformBox = 'view-box';
     let gpu = null, failed = false, lost = false, disposed = false;
     let raf = 0, last = 0, inView = true, pausedAt = null;
     let width = 0, pixelRatio = 1, dirty = true, hovered = false, focused = false;
@@ -179,7 +255,7 @@
         failed = true; return;
       }
       const uniforms = {};
-      for (const name of ['uBolts', 'uDollar', 'uPalette', 'uRes', 'uGain', 'uDollarAngle', 'uHand']) uniforms[name] = gl.getUniformLocation(program, name);
+      for (const name of ['uBolts', 'uHeight', 'uPalette', 'uRes', 'uGain', 'uRelief', 'uAngle', 'uHand']) uniforms[name] = gl.getUniformLocation(program, name);
       gpu = { gl, program, uniforms, vao: gl.createVertexArray(), textures: [], gains: [1, 1] };
       dirty = true;
     }
@@ -198,7 +274,6 @@
     }
 
     function render() {
-      dollar.style.transform = `rotate(${angle * 180 / Math.PI}deg)`;
       if (reduced.matches) { host.removeAttribute('data-neon-ready'); return; }
       prepareGPU();
       resizeTextures();
@@ -209,10 +284,11 @@
       gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
       gl.useProgram(program); gl.bindVertexArray(vao);
       textures.forEach((t, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); });
-      gl.uniform1i(u.uBolts, 0); gl.uniform1i(u.uDollar, 1); gl.uniform1i(u.uPalette, 2);
+      gl.uniform1i(u.uBolts, 0); gl.uniform1i(u.uHeight, 1); gl.uniform1i(u.uPalette, 2);
       gl.uniform2f(u.uRes, canvas.width, canvas.height);
       gl.uniform2f(u.uGain, gains[0], gains[1]);
-      gl.uniform1f(u.uDollarAngle, angle);
+      gl.uniform1f(u.uRelief, RELIEF);
+      gl.uniform1f(u.uAngle, angle);
       gl.uniform3f(u.uHand, hand.x, 1 - hand.y, hand.power);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       gl.bindVertexArray(null);

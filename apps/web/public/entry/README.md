@@ -16,9 +16,11 @@ copies this directory unchanged into the theme's resources.
   feedback, and perimeter beams. Independent translate/scale preserve the
   workspace's drag transforms.
 - `logo.js` adapts the React Bits Neon Logo heat-map renderer to the fixed
-  dollar/split-lightning geometry. `logo.css` sizes the shared host and preserves
-  a legible SVG fallback; `logo.svg` is the standalone vector artwork. The dollar
-  rotates independently while the two bolt fragments stay fixed. See
+  dollar/split-lightning geometry as a true 3D relief: each stroke is extruded
+  into a height field, raymarched and lit, so the hover turn is a perspective
+  rotation about the vertical axis. `logo.css` sizes the shared host and
+  preserves a legible SVG fallback; `logo.svg` is the standalone vector artwork.
+  The dollar relief rotates in 3D while the two bolt fragments stay fixed. See
   `licenses/react-bits.txt` for the upstream notice.
 - `layout.css` owns the entry, authentication, onboarding, and preview layout.
 - `preview.js` renders a public product illustration. It makes no requests and

@@ -31,8 +31,6 @@ span.rd-neon-logo {
 }
 .rd-logo-svg .rd-logo-dollar {
   stroke: #c6fff0;
-  transform-box: view-box;
-  transform-origin: 32px 32px;
 }
 .rd-neon-logo > .rd-logo-canvas { opacity: 0; }
 .rd-neon-logo[data-neon-ready='true'] > .rd-logo-svg { opacity: 0; }
@@ -41,7 +39,4 @@ span.rd-neon-logo {
 @media (max-width: 600px) {
   span.rd-neon-logo { width: 38px; height: 38px; }
   .pp-mark > .rd-neon-logo { width: 24px; height: 24px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .rd-logo-svg .rd-logo-dollar { transform: none !important; }
 }
