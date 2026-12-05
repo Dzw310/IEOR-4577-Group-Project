@@ -60,8 +60,10 @@
 
   // Camera tuning: far enough back and narrow enough that the spin does not
   // swing off-center, close enough to keep a readable perspective turn.
+  // The frustum is tuned so the mark's ink fills its host box like the original
+  // field renderer did (~88% of the width), keeping brand spacing tight.
   const CAM_DIST = 3.8;
-  const FOV_TAN = Math.tan(0.21);
+  const FOV_TAN = (0.45 / 3.8) / 0.79;
 
   const VERTEX = `#version 300 es
   void main() {
