@@ -167,7 +167,7 @@ button {
 .brand {
   display: flex;
   align-items: center;
-  gap: 11px;
+  gap: 9px;
   white-space: nowrap;
 }
 .brand > span {
@@ -300,7 +300,9 @@ button {
   grid-column: 1/-1;
   display: flex;
   align-items: center;
-  padding: 0 22px;
+  /* The brand mark centers on the sidebar rail icon below it: the icon sits at
+     10 + 13 + 10 = 33px and the glyph's ink is centered in its host box. */
+  padding: 0 22px 0 11px;
   border-bottom: 1px solid var(--border);
   background: #0a1018;
   gap: 24px;
@@ -1950,6 +1952,10 @@ button {
 @media (max-width: 1250px) {
   .app-shell {
     grid-template-columns: 62px minmax(0, 1fr) 340px;
+  }
+  .app-header {
+    /* Icon-only rail centers its icon in the 62px column at ~30.5px. */
+    padding-left: 9px;
   }
   .sidebar {
     padding: 22px 7px 16px;

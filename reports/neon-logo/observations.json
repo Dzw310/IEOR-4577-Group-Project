@@ -1,15 +1,13 @@
 {
   "checks": [
     {
-      "check": "landing retina: shared two-bolt/dollar graphic present",
+      "check": "landing desktop: mark present on every brand surface",
       "passed": true,
       "detail": [
         {
           "ready": "true",
           "width": 44,
           "height": 44,
-          "svgWidth": 44,
-          "svgHeight": 44,
           "svgOpacity": "0",
           "canvasOpacity": "1",
           "backing": [
@@ -17,162 +15,447 @@
             88
           ],
           "dpr": 2,
+          "boltsWidth": "4.80",
+          "dollarWidth": "3.60",
           "bolts": [
-            "M28 6 L7 24 L17 27",
-            "M47 37 L57 40 L36 58"
+            "M28.00 6.00 L7.00 24.00 L17.00 27.00",
+            "M47.00 37.00 L57.00 40.00 L36.00 58.00"
           ],
           "dollar": [
-            "M32 19 V45",
-            "M38 25 C36 21 26 21 26 27 C26 31 30 32 33 32 C40 32 40 41 33 42 C29 43 26 41 25 38"
+            "M32.00 19.00 L32.00 45.00",
+            "M38.00 25.00 L36.91 23.69 L35.28 22.78 L33.32 22.29 L31.25 22.25 L29.27 22.68 L27.59 23.59 L26.43 25.03 L26.00 27.00",
+            "M26.00 27.00 L26.18 28.36 L26.67 29.47 L27.42 30.34 L28.38 31.00 L29.47 31.47 L30.64 31.78 L31.84 31.95 L33.00 32.00",
+            "M33.00 32.00 L35.30 32.39 L36.94 33.42 L37.92 34.90 L38.25 36.63 L37.92 38.40 L36.94 40.02 L35.30 41.28 L33.00 42.00",
+            "M33.00 42.00 L31.55 42.24 L30.20 42.22 L28.97 41.96 L27.88 41.50 L26.92 40.85 L26.11 40.03 L25.47 39.07 L25.00 38.00"
           ]
         },
         {
           "ready": "true",
-          "width": 24,
-          "height": 24,
-          "svgWidth": 24,
-          "svgHeight": 24,
+          "width": 32,
+          "height": 32,
           "svgOpacity": "0",
           "canvasOpacity": "1",
           "backing": [
-            48,
-            48
+            64,
+            64
           ],
           "dpr": 2,
+          "boltsWidth": "4.80",
+          "dollarWidth": "3.60",
           "bolts": [
-            "M28 6 L7 24 L17 27",
-            "M47 37 L57 40 L36 58"
+            "M28.00 6.00 L7.00 24.00 L17.00 27.00",
+            "M47.00 37.00 L57.00 40.00 L36.00 58.00"
           ],
           "dollar": [
-            "M32 19 V45",
-            "M38 25 C36 21 26 21 26 27 C26 31 30 32 33 32 C40 32 40 41 33 42 C29 43 26 41 25 38"
+            "M32.00 19.00 L32.00 45.00",
+            "M38.00 25.00 L36.91 23.69 L35.28 22.78 L33.32 22.29 L31.25 22.25 L29.27 22.68 L27.59 23.59 L26.43 25.03 L26.00 27.00",
+            "M26.00 27.00 L26.18 28.36 L26.67 29.47 L27.42 30.34 L28.38 31.00 L29.47 31.47 L30.64 31.78 L31.84 31.95 L33.00 32.00",
+            "M33.00 32.00 L35.30 32.39 L36.94 33.42 L37.92 34.90 L38.25 36.63 L37.92 38.40 L36.94 40.02 L35.30 41.28 L33.00 42.00",
+            "M33.00 42.00 L31.55 42.24 L30.20 42.22 L28.97 41.96 L27.88 41.50 L26.92 40.85 L26.11 40.03 L25.47 39.07 L25.00 38.00"
           ]
         }
       ]
     },
     {
-      "check": "landing retina: identical brand geometry",
+      "check": "landing desktop: identical bolt and dollar paths across surfaces",
       "passed": true,
       "detail": null
     },
     {
-      "check": "landing retina: WebGL active",
-      "passed": true,
-      "detail": null
-    },
-    {
-      "check": "landing retina: fallback geometry fills host",
-      "passed": true,
-      "detail": null
-    },
-    {
-      "check": "landing retina: English and no page overflow",
+      "check": "landing desktop: fallback strokes match the served tube radii",
       "passed": true,
       "detail": {
-        "width": 1440,
-        "scroll": 1440,
-        "cjk": false
-      }
-    },
-    {
-      "check": "retina canvas uses device-resolution backing",
-      "passed": true,
-      "detail": {
-        "width": 44,
-        "buffer": 88,
-        "dpr": 2
-      }
-    },
-    {
-      "check": "hover: dollar rotates one complete turn",
-      "passed": true,
-      "detail": {
-        "minimum_angle": 0,
-        "maximum_angle": 359.999,
-        "last_angle": 0
-      }
-    },
-    {
-      "check": "hover: both bolts stay fixed",
-      "passed": true,
-      "detail": {
-        "bolt_transform": "[0.6875,0,0,0.6875,0,0]"
-      }
-    },
-    {
-      "check": "hover: actual WebGL dollar angle advances",
-      "passed": true,
-      "detail": {
-        "uniform_min_radians": 0,
-        "uniform_max_radians": 6.283166470190036
-      }
-    },
-    {
-      "check": "hover: turn settles without stacking",
-      "passed": true,
-      "detail": {
-        "tail_angles": [
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0
+        "expected": {
+          "bolts": "4.80",
+          "dollar": "3.60"
+        },
+        "observed": [
+          [
+            "4.80",
+            "3.60"
+          ],
+          [
+            "4.80",
+            "3.60"
+          ]
         ]
       }
     },
     {
-      "check": "re-entry: dollar rotates one complete turn",
+      "check": "landing desktop: WebGL renderer active",
+      "passed": true,
+      "detail": [
+        {
+          "ready": "true",
+          "width": 44,
+          "height": 44,
+          "svgOpacity": "0",
+          "canvasOpacity": "1",
+          "backing": [
+            88,
+            88
+          ],
+          "dpr": 2,
+          "boltsWidth": "4.80",
+          "dollarWidth": "3.60",
+          "bolts": [
+            "M28.00 6.00 L7.00 24.00 L17.00 27.00",
+            "M47.00 37.00 L57.00 40.00 L36.00 58.00"
+          ],
+          "dollar": [
+            "M32.00 19.00 L32.00 45.00",
+            "M38.00 25.00 L36.91 23.69 L35.28 22.78 L33.32 22.29 L31.25 22.25 L29.27 22.68 L27.59 23.59 L26.43 25.03 L26.00 27.00",
+            "M26.00 27.00 L26.18 28.36 L26.67 29.47 L27.42 30.34 L28.38 31.00 L29.47 31.47 L30.64 31.78 L31.84 31.95 L33.00 32.00",
+            "M33.00 32.00 L35.30 32.39 L36.94 33.42 L37.92 34.90 L38.25 36.63 L37.92 38.40 L36.94 40.02 L35.30 41.28 L33.00 42.00",
+            "M33.00 42.00 L31.55 42.24 L30.20 42.22 L28.97 41.96 L27.88 41.50 L26.92 40.85 L26.11 40.03 L25.47 39.07 L25.00 38.00"
+          ]
+        },
+        {
+          "ready": "true",
+          "width": 32,
+          "height": 32,
+          "svgOpacity": "0",
+          "canvasOpacity": "1",
+          "backing": [
+            64,
+            64
+          ],
+          "dpr": 2,
+          "boltsWidth": "4.80",
+          "dollarWidth": "3.60",
+          "bolts": [
+            "M28.00 6.00 L7.00 24.00 L17.00 27.00",
+            "M47.00 37.00 L57.00 40.00 L36.00 58.00"
+          ],
+          "dollar": [
+            "M32.00 19.00 L32.00 45.00",
+            "M38.00 25.00 L36.91 23.69 L35.28 22.78 L33.32 22.29 L31.25 22.25 L29.27 22.68 L27.59 23.59 L26.43 25.03 L26.00 27.00",
+            "M26.00 27.00 L26.18 28.36 L26.67 29.47 L27.42 30.34 L28.38 31.00 L29.47 31.47 L30.64 31.78 L31.84 31.95 L33.00 32.00",
+            "M33.00 32.00 L35.30 32.39 L36.94 33.42 L37.92 34.90 L38.25 36.63 L37.92 38.40 L36.94 40.02 L35.30 41.28 L33.00 42.00",
+            "M33.00 42.00 L31.55 42.24 L30.20 42.22 L28.97 41.96 L27.88 41.50 L26.92 40.85 L26.11 40.03 L25.47 39.07 L25.00 38.00"
+          ]
+        }
+      ]
+    },
+    {
+      "check": "landing desktop: canvas backing store matches device pixels",
+      "passed": true,
+      "detail": [
+        [
+          44,
+          [
+            88,
+            88
+          ],
+          2
+        ],
+        [
+          32,
+          [
+            64,
+            64
+          ],
+          2
+        ]
+      ]
+    },
+    {
+      "check": "landing desktop: English copy and no horizontal overflow",
       "passed": true,
       "detail": {
-        "minimum_angle": 0,
-        "maximum_angle": 360,
-        "last_angle": 0
+        "width": 1440,
+        "scroll": 1440,
+        "cjk": false
       }
     },
     {
-      "check": "re-entry: both bolts stay fixed",
+      "check": "hover: WebGL turn angle sweeps one full revolution",
       "passed": true,
       "detail": {
-        "bolt_transform": "[0.6875,0,0,0.6875,0,0]"
+        "min": 0,
+        "max": 6.283146016971027
       }
     },
     {
-      "check": "re-entry: actual WebGL dollar angle advances",
+      "check": "hover: turn returns to its starting orientation",
       "passed": true,
       "detail": {
-        "uniform_min_radians": 0,
-        "uniform_max_radians": 6.283179491570695
+        "last": 0
       }
     },
     {
-      "check": "re-entry: turn settles without stacking",
+      "check": "turn: mark stays centred with no lateral drift",
       "passed": true,
       "detail": {
-        "tail_angles": [
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0
+        "frames": [
+          0.499,
+          0.499,
+          0.5021,
+          0.5042,
+          0.5094,
+          0.5125,
+          0.5167,
+          0.5187,
+          0.5187,
+          0.5177,
+          0.5146,
+          0.5115,
+          0.4937,
+          0.4885,
+          0.4802,
+          0.4792,
+          0.4813,
+          0.4854,
+          0.499,
+          0.5052,
+          0.5156,
+          0.5177,
+          0.5188,
+          0.5146,
+          0.5052,
+          0.4927,
+          0.4875,
+          0.4802,
+          0.4781,
+          0.4792,
+          0.4833,
+          0.4854,
+          0.4906,
+          0.4927,
+          0.4969,
+          0.499,
+          0.499,
+          0.499
         ]
       }
     },
     {
-      "check": "landing mobile: shared two-bolt/dollar graphic present",
+      "check": "turn: ink never clips the host box",
+      "passed": true,
+      "detail": [
+        {
+          "l": 0.123,
+          "r": 0.875
+        },
+        {
+          "l": 0.123,
+          "r": 0.875
+        },
+        {
+          "l": 0.127,
+          "r": 0.877
+        },
+        {
+          "l": 0.131,
+          "r": 0.877
+        },
+        {
+          "l": 0.146,
+          "r": 0.873
+        },
+        {
+          "l": 0.158,
+          "r": 0.867
+        },
+        {
+          "l": 0.192,
+          "r": 0.842
+        },
+        {
+          "l": 0.215,
+          "r": 0.823
+        },
+        {
+          "l": 0.273,
+          "r": 0.765
+        },
+        {
+          "l": 0.308,
+          "r": 0.727
+        },
+        {
+          "l": 0.348,
+          "r": 0.681
+        },
+        {
+          "l": 0.392,
+          "r": 0.631
+        },
+        {
+          "l": 0.444,
+          "r": 0.544
+        },
+        {
+          "l": 0.385,
+          "r": 0.592
+        },
+        {
+          "l": 0.273,
+          "r": 0.688
+        },
+        {
+          "l": 0.225,
+          "r": 0.733
+        },
+        {
+          "l": 0.152,
+          "r": 0.81
+        },
+        {
+          "l": 0.131,
+          "r": 0.84
+        },
+        {
+          "l": 0.123,
+          "r": 0.875
+        },
+        {
+          "l": 0.133,
+          "r": 0.877
+        },
+        {
+          "l": 0.181,
+          "r": 0.85
+        },
+        {
+          "l": 0.217,
+          "r": 0.819
+        },
+        {
+          "l": 0.258,
+          "r": 0.779
+        },
+        {
+          "l": 0.35,
+          "r": 0.679
+        },
+        {
+          "l": 0.448,
+          "r": 0.562
+        },
+        {
+          "l": 0.431,
+          "r": 0.554
+        },
+        {
+          "l": 0.375,
+          "r": 0.6
+        },
+        {
+          "l": 0.277,
+          "r": 0.683
+        },
+        {
+          "l": 0.237,
+          "r": 0.719
+        },
+        {
+          "l": 0.179,
+          "r": 0.779
+        },
+        {
+          "l": 0.144,
+          "r": 0.823
+        },
+        {
+          "l": 0.133,
+          "r": 0.838
+        },
+        {
+          "l": 0.123,
+          "r": 0.858
+        },
+        {
+          "l": 0.121,
+          "r": 0.865
+        },
+        {
+          "l": 0.121,
+          "r": 0.873
+        },
+        {
+          "l": 0.123,
+          "r": 0.875
+        },
+        {
+          "l": 0.123,
+          "r": 0.875
+        },
+        {
+          "l": 0.123,
+          "r": 0.875
+        }
+      ]
+    },
+    {
+      "check": "turn: no fade-out mid revolution",
+      "passed": true,
+      "detail": {
+        "min_coverage": 0.0524,
+        "brightness_ratio_min": 0.816,
+        "brightness_ratio_max": 1.099
+      }
+    },
+    {
+      "check": "turn: settles back to a face-on resting mark",
+      "passed": true,
+      "detail": {
+        "settled": {
+          "energy": 0.13937848924292612,
+          "coverage": 0.12690972222222222,
+          "left": 0.12291666666666666,
+          "right": 0.875,
+          "top": 0.10833333333333334,
+          "bottom": 0.8895833333333333
+        },
+        "peak_coverage": 0.1269
+      }
+    },
+    {
+      "check": "hover: pointer light ramps up in the shader",
+      "passed": true,
+      "detail": {
+        "max_power": 1
+      }
+    },
+    {
+      "check": "hover: pointer light adds measurable neon energy",
+      "passed": true,
+      "detail": {
+        "lit_energy": 0.1407
+      }
+    },
+    {
+      "check": "leave: pointer light decays back to zero",
+      "passed": true,
+      "detail": {
+        "last_power": 0
+      }
+    },
+    {
+      "check": "hover: halo is brighter than the resting mark",
+      "passed": true,
+      "detail": {
+        "lit_energy": 0.1407,
+        "rest_energy": 0.1341
+      }
+    },
+    {
+      "check": "re-entry: no stacked or restarted turn",
+      "passed": true,
+      "detail": {
+        "max": 6.2831460169681455,
+        "last": 0
+      }
+    },
+    {
+      "check": "landing mobile: mark present on every brand surface",
       "passed": true,
       "detail": [
         {
           "ready": "true",
           "width": 38,
           "height": 38,
-          "svgWidth": 38,
-          "svgHeight": 38,
           "svgOpacity": "0",
           "canvasOpacity": "1",
           "backing": [
@@ -180,51 +463,152 @@
             76
           ],
           "dpr": 2,
+          "boltsWidth": "4.80",
+          "dollarWidth": "3.60",
           "bolts": [
-            "M28 6 L7 24 L17 27",
-            "M47 37 L57 40 L36 58"
+            "M28.00 6.00 L7.00 24.00 L17.00 27.00",
+            "M47.00 37.00 L57.00 40.00 L36.00 58.00"
           ],
           "dollar": [
-            "M32 19 V45",
-            "M38 25 C36 21 26 21 26 27 C26 31 30 32 33 32 C40 32 40 41 33 42 C29 43 26 41 25 38"
+            "M32.00 19.00 L32.00 45.00",
+            "M38.00 25.00 L36.91 23.69 L35.28 22.78 L33.32 22.29 L31.25 22.25 L29.27 22.68 L27.59 23.59 L26.43 25.03 L26.00 27.00",
+            "M26.00 27.00 L26.18 28.36 L26.67 29.47 L27.42 30.34 L28.38 31.00 L29.47 31.47 L30.64 31.78 L31.84 31.95 L33.00 32.00",
+            "M33.00 32.00 L35.30 32.39 L36.94 33.42 L37.92 34.90 L38.25 36.63 L37.92 38.40 L36.94 40.02 L35.30 41.28 L33.00 42.00",
+            "M33.00 42.00 L31.55 42.24 L30.20 42.22 L28.97 41.96 L27.88 41.50 L26.92 40.85 L26.11 40.03 L25.47 39.07 L25.00 38.00"
           ]
         },
         {
           "ready": "true",
-          "width": 24,
-          "height": 24,
-          "svgWidth": 24,
-          "svgHeight": 24,
+          "width": 28,
+          "height": 28,
           "svgOpacity": "0",
           "canvasOpacity": "1",
           "backing": [
-            48,
-            48
+            56,
+            56
           ],
           "dpr": 2,
+          "boltsWidth": "4.80",
+          "dollarWidth": "3.60",
           "bolts": [
-            "M28 6 L7 24 L17 27",
-            "M47 37 L57 40 L36 58"
+            "M28.00 6.00 L7.00 24.00 L17.00 27.00",
+            "M47.00 37.00 L57.00 40.00 L36.00 58.00"
           ],
           "dollar": [
-            "M32 19 V45",
-            "M38 25 C36 21 26 21 26 27 C26 31 30 32 33 32 C40 32 40 41 33 42 C29 43 26 41 25 38"
+            "M32.00 19.00 L32.00 45.00",
+            "M38.00 25.00 L36.91 23.69 L35.28 22.78 L33.32 22.29 L31.25 22.25 L29.27 22.68 L27.59 23.59 L26.43 25.03 L26.00 27.00",
+            "M26.00 27.00 L26.18 28.36 L26.67 29.47 L27.42 30.34 L28.38 31.00 L29.47 31.47 L30.64 31.78 L31.84 31.95 L33.00 32.00",
+            "M33.00 32.00 L35.30 32.39 L36.94 33.42 L37.92 34.90 L38.25 36.63 L37.92 38.40 L36.94 40.02 L35.30 41.28 L33.00 42.00",
+            "M33.00 42.00 L31.55 42.24 L30.20 42.22 L28.97 41.96 L27.88 41.50 L26.92 40.85 L26.11 40.03 L25.47 39.07 L25.00 38.00"
           ]
         }
       ]
     },
     {
-      "check": "landing mobile: identical brand geometry",
+      "check": "landing mobile: identical bolt and dollar paths across surfaces",
       "passed": true,
       "detail": null
     },
     {
-      "check": "landing mobile: fallback geometry fills host",
+      "check": "landing mobile: fallback strokes match the served tube radii",
       "passed": true,
-      "detail": null
+      "detail": {
+        "expected": {
+          "bolts": "4.80",
+          "dollar": "3.60"
+        },
+        "observed": [
+          [
+            "4.80",
+            "3.60"
+          ],
+          [
+            "4.80",
+            "3.60"
+          ]
+        ]
+      }
     },
     {
-      "check": "landing mobile: English and no page overflow",
+      "check": "landing mobile: WebGL renderer active",
+      "passed": true,
+      "detail": [
+        {
+          "ready": "true",
+          "width": 38,
+          "height": 38,
+          "svgOpacity": "0",
+          "canvasOpacity": "1",
+          "backing": [
+            76,
+            76
+          ],
+          "dpr": 2,
+          "boltsWidth": "4.80",
+          "dollarWidth": "3.60",
+          "bolts": [
+            "M28.00 6.00 L7.00 24.00 L17.00 27.00",
+            "M47.00 37.00 L57.00 40.00 L36.00 58.00"
+          ],
+          "dollar": [
+            "M32.00 19.00 L32.00 45.00",
+            "M38.00 25.00 L36.91 23.69 L35.28 22.78 L33.32 22.29 L31.25 22.25 L29.27 22.68 L27.59 23.59 L26.43 25.03 L26.00 27.00",
+            "M26.00 27.00 L26.18 28.36 L26.67 29.47 L27.42 30.34 L28.38 31.00 L29.47 31.47 L30.64 31.78 L31.84 31.95 L33.00 32.00",
+            "M33.00 32.00 L35.30 32.39 L36.94 33.42 L37.92 34.90 L38.25 36.63 L37.92 38.40 L36.94 40.02 L35.30 41.28 L33.00 42.00",
+            "M33.00 42.00 L31.55 42.24 L30.20 42.22 L28.97 41.96 L27.88 41.50 L26.92 40.85 L26.11 40.03 L25.47 39.07 L25.00 38.00"
+          ]
+        },
+        {
+          "ready": "true",
+          "width": 28,
+          "height": 28,
+          "svgOpacity": "0",
+          "canvasOpacity": "1",
+          "backing": [
+            56,
+            56
+          ],
+          "dpr": 2,
+          "boltsWidth": "4.80",
+          "dollarWidth": "3.60",
+          "bolts": [
+            "M28.00 6.00 L7.00 24.00 L17.00 27.00",
+            "M47.00 37.00 L57.00 40.00 L36.00 58.00"
+          ],
+          "dollar": [
+            "M32.00 19.00 L32.00 45.00",
+            "M38.00 25.00 L36.91 23.69 L35.28 22.78 L33.32 22.29 L31.25 22.25 L29.27 22.68 L27.59 23.59 L26.43 25.03 L26.00 27.00",
+            "M26.00 27.00 L26.18 28.36 L26.67 29.47 L27.42 30.34 L28.38 31.00 L29.47 31.47 L30.64 31.78 L31.84 31.95 L33.00 32.00",
+            "M33.00 32.00 L35.30 32.39 L36.94 33.42 L37.92 34.90 L38.25 36.63 L37.92 38.40 L36.94 40.02 L35.30 41.28 L33.00 42.00",
+            "M33.00 42.00 L31.55 42.24 L30.20 42.22 L28.97 41.96 L27.88 41.50 L26.92 40.85 L26.11 40.03 L25.47 39.07 L25.00 38.00"
+          ]
+        }
+      ]
+    },
+    {
+      "check": "landing mobile: canvas backing store matches device pixels",
+      "passed": true,
+      "detail": [
+        [
+          38,
+          [
+            76,
+            76
+          ],
+          2
+        ],
+        [
+          28,
+          [
+            56,
+            56
+          ],
+          2
+        ]
+      ]
+    },
+    {
+      "check": "landing mobile: English copy and no horizontal overflow",
       "passed": true,
       "detail": {
         "width": 390,
@@ -233,15 +617,13 @@
       }
     },
     {
-      "check": "login: shared two-bolt/dollar graphic present",
+      "check": "login: mark present on every brand surface",
       "passed": true,
       "detail": [
         {
           "ready": "true",
           "width": 44,
           "height": 44,
-          "svgWidth": 44,
-          "svgHeight": 44,
           "svgOpacity": "0",
           "canvasOpacity": "1",
           "backing": [
@@ -249,56 +631,152 @@
             88
           ],
           "dpr": 2,
+          "boltsWidth": "4.80",
+          "dollarWidth": "3.60",
           "bolts": [
-            "M28 6 L7 24 L17 27",
-            "M47 37 L57 40 L36 58"
+            "M28.00 6.00 L7.00 24.00 L17.00 27.00",
+            "M47.00 37.00 L57.00 40.00 L36.00 58.00"
           ],
           "dollar": [
-            "M32 19 V45",
-            "M38 25 C36 21 26 21 26 27 C26 31 30 32 33 32 C40 32 40 41 33 42 C29 43 26 41 25 38"
+            "M32.00 19.00 L32.00 45.00",
+            "M38.00 25.00 L36.91 23.69 L35.28 22.78 L33.32 22.29 L31.25 22.25 L29.27 22.68 L27.59 23.59 L26.43 25.03 L26.00 27.00",
+            "M26.00 27.00 L26.18 28.36 L26.67 29.47 L27.42 30.34 L28.38 31.00 L29.47 31.47 L30.64 31.78 L31.84 31.95 L33.00 32.00",
+            "M33.00 32.00 L35.30 32.39 L36.94 33.42 L37.92 34.90 L38.25 36.63 L37.92 38.40 L36.94 40.02 L35.30 41.28 L33.00 42.00",
+            "M33.00 42.00 L31.55 42.24 L30.20 42.22 L28.97 41.96 L27.88 41.50 L26.92 40.85 L26.11 40.03 L25.47 39.07 L25.00 38.00"
           ]
         },
         {
           "ready": "true",
-          "width": 24,
-          "height": 24,
-          "svgWidth": 24,
-          "svgHeight": 24,
+          "width": 32,
+          "height": 32,
           "svgOpacity": "0",
           "canvasOpacity": "1",
           "backing": [
-            48,
-            48
+            64,
+            64
           ],
           "dpr": 2,
+          "boltsWidth": "4.80",
+          "dollarWidth": "3.60",
           "bolts": [
-            "M28 6 L7 24 L17 27",
-            "M47 37 L57 40 L36 58"
+            "M28.00 6.00 L7.00 24.00 L17.00 27.00",
+            "M47.00 37.00 L57.00 40.00 L36.00 58.00"
           ],
           "dollar": [
-            "M32 19 V45",
-            "M38 25 C36 21 26 21 26 27 C26 31 30 32 33 32 C40 32 40 41 33 42 C29 43 26 41 25 38"
+            "M32.00 19.00 L32.00 45.00",
+            "M38.00 25.00 L36.91 23.69 L35.28 22.78 L33.32 22.29 L31.25 22.25 L29.27 22.68 L27.59 23.59 L26.43 25.03 L26.00 27.00",
+            "M26.00 27.00 L26.18 28.36 L26.67 29.47 L27.42 30.34 L28.38 31.00 L29.47 31.47 L30.64 31.78 L31.84 31.95 L33.00 32.00",
+            "M33.00 32.00 L35.30 32.39 L36.94 33.42 L37.92 34.90 L38.25 36.63 L37.92 38.40 L36.94 40.02 L35.30 41.28 L33.00 42.00",
+            "M33.00 42.00 L31.55 42.24 L30.20 42.22 L28.97 41.96 L27.88 41.50 L26.92 40.85 L26.11 40.03 L25.47 39.07 L25.00 38.00"
           ]
         }
       ]
     },
     {
-      "check": "login: identical brand geometry",
+      "check": "login: identical bolt and dollar paths across surfaces",
       "passed": true,
       "detail": null
     },
     {
-      "check": "login: WebGL active",
+      "check": "login: fallback strokes match the served tube radii",
       "passed": true,
-      "detail": null
+      "detail": {
+        "expected": {
+          "bolts": "4.80",
+          "dollar": "3.60"
+        },
+        "observed": [
+          [
+            "4.80",
+            "3.60"
+          ],
+          [
+            "4.80",
+            "3.60"
+          ]
+        ]
+      }
     },
     {
-      "check": "login: fallback geometry fills host",
+      "check": "login: WebGL renderer active",
       "passed": true,
-      "detail": null
+      "detail": [
+        {
+          "ready": "true",
+          "width": 44,
+          "height": 44,
+          "svgOpacity": "0",
+          "canvasOpacity": "1",
+          "backing": [
+            88,
+            88
+          ],
+          "dpr": 2,
+          "boltsWidth": "4.80",
+          "dollarWidth": "3.60",
+          "bolts": [
+            "M28.00 6.00 L7.00 24.00 L17.00 27.00",
+            "M47.00 37.00 L57.00 40.00 L36.00 58.00"
+          ],
+          "dollar": [
+            "M32.00 19.00 L32.00 45.00",
+            "M38.00 25.00 L36.91 23.69 L35.28 22.78 L33.32 22.29 L31.25 22.25 L29.27 22.68 L27.59 23.59 L26.43 25.03 L26.00 27.00",
+            "M26.00 27.00 L26.18 28.36 L26.67 29.47 L27.42 30.34 L28.38 31.00 L29.47 31.47 L30.64 31.78 L31.84 31.95 L33.00 32.00",
+            "M33.00 32.00 L35.30 32.39 L36.94 33.42 L37.92 34.90 L38.25 36.63 L37.92 38.40 L36.94 40.02 L35.30 41.28 L33.00 42.00",
+            "M33.00 42.00 L31.55 42.24 L30.20 42.22 L28.97 41.96 L27.88 41.50 L26.92 40.85 L26.11 40.03 L25.47 39.07 L25.00 38.00"
+          ]
+        },
+        {
+          "ready": "true",
+          "width": 32,
+          "height": 32,
+          "svgOpacity": "0",
+          "canvasOpacity": "1",
+          "backing": [
+            64,
+            64
+          ],
+          "dpr": 2,
+          "boltsWidth": "4.80",
+          "dollarWidth": "3.60",
+          "bolts": [
+            "M28.00 6.00 L7.00 24.00 L17.00 27.00",
+            "M47.00 37.00 L57.00 40.00 L36.00 58.00"
+          ],
+          "dollar": [
+            "M32.00 19.00 L32.00 45.00",
+            "M38.00 25.00 L36.91 23.69 L35.28 22.78 L33.32 22.29 L31.25 22.25 L29.27 22.68 L27.59 23.59 L26.43 25.03 L26.00 27.00",
+            "M26.00 27.00 L26.18 28.36 L26.67 29.47 L27.42 30.34 L28.38 31.00 L29.47 31.47 L30.64 31.78 L31.84 31.95 L33.00 32.00",
+            "M33.00 32.00 L35.30 32.39 L36.94 33.42 L37.92 34.90 L38.25 36.63 L37.92 38.40 L36.94 40.02 L35.30 41.28 L33.00 42.00",
+            "M33.00 42.00 L31.55 42.24 L30.20 42.22 L28.97 41.96 L27.88 41.50 L26.92 40.85 L26.11 40.03 L25.47 39.07 L25.00 38.00"
+          ]
+        }
+      ]
     },
     {
-      "check": "login: English and no page overflow",
+      "check": "login: canvas backing store matches device pixels",
+      "passed": true,
+      "detail": [
+        [
+          44,
+          [
+            88,
+            88
+          ],
+          2
+        ],
+        [
+          32,
+          [
+            64,
+            64
+          ],
+          2
+        ]
+      ]
+    },
+    {
+      "check": "login: English copy and no horizontal overflow",
       "passed": true,
       "detail": {
         "width": 1440,
@@ -307,15 +785,13 @@
       }
     },
     {
-      "check": "login mobile: shared two-bolt/dollar graphic present",
+      "check": "login mobile: mark present on every brand surface",
       "passed": true,
       "detail": [
         {
           "ready": "true",
           "width": 38,
           "height": 38,
-          "svgWidth": 38,
-          "svgHeight": 38,
           "svgOpacity": "0",
           "canvasOpacity": "1",
           "backing": [
@@ -323,51 +799,152 @@
             76
           ],
           "dpr": 2,
+          "boltsWidth": "4.80",
+          "dollarWidth": "3.60",
           "bolts": [
-            "M28 6 L7 24 L17 27",
-            "M47 37 L57 40 L36 58"
+            "M28.00 6.00 L7.00 24.00 L17.00 27.00",
+            "M47.00 37.00 L57.00 40.00 L36.00 58.00"
           ],
           "dollar": [
-            "M32 19 V45",
-            "M38 25 C36 21 26 21 26 27 C26 31 30 32 33 32 C40 32 40 41 33 42 C29 43 26 41 25 38"
+            "M32.00 19.00 L32.00 45.00",
+            "M38.00 25.00 L36.91 23.69 L35.28 22.78 L33.32 22.29 L31.25 22.25 L29.27 22.68 L27.59 23.59 L26.43 25.03 L26.00 27.00",
+            "M26.00 27.00 L26.18 28.36 L26.67 29.47 L27.42 30.34 L28.38 31.00 L29.47 31.47 L30.64 31.78 L31.84 31.95 L33.00 32.00",
+            "M33.00 32.00 L35.30 32.39 L36.94 33.42 L37.92 34.90 L38.25 36.63 L37.92 38.40 L36.94 40.02 L35.30 41.28 L33.00 42.00",
+            "M33.00 42.00 L31.55 42.24 L30.20 42.22 L28.97 41.96 L27.88 41.50 L26.92 40.85 L26.11 40.03 L25.47 39.07 L25.00 38.00"
           ]
         },
         {
           "ready": "true",
-          "width": 24,
-          "height": 24,
-          "svgWidth": 24,
-          "svgHeight": 24,
+          "width": 28,
+          "height": 28,
           "svgOpacity": "0",
           "canvasOpacity": "1",
           "backing": [
-            48,
-            48
+            56,
+            56
           ],
           "dpr": 2,
+          "boltsWidth": "4.80",
+          "dollarWidth": "3.60",
           "bolts": [
-            "M28 6 L7 24 L17 27",
-            "M47 37 L57 40 L36 58"
+            "M28.00 6.00 L7.00 24.00 L17.00 27.00",
+            "M47.00 37.00 L57.00 40.00 L36.00 58.00"
           ],
           "dollar": [
-            "M32 19 V45",
-            "M38 25 C36 21 26 21 26 27 C26 31 30 32 33 32 C40 32 40 41 33 42 C29 43 26 41 25 38"
+            "M32.00 19.00 L32.00 45.00",
+            "M38.00 25.00 L36.91 23.69 L35.28 22.78 L33.32 22.29 L31.25 22.25 L29.27 22.68 L27.59 23.59 L26.43 25.03 L26.00 27.00",
+            "M26.00 27.00 L26.18 28.36 L26.67 29.47 L27.42 30.34 L28.38 31.00 L29.47 31.47 L30.64 31.78 L31.84 31.95 L33.00 32.00",
+            "M33.00 32.00 L35.30 32.39 L36.94 33.42 L37.92 34.90 L38.25 36.63 L37.92 38.40 L36.94 40.02 L35.30 41.28 L33.00 42.00",
+            "M33.00 42.00 L31.55 42.24 L30.20 42.22 L28.97 41.96 L27.88 41.50 L26.92 40.85 L26.11 40.03 L25.47 39.07 L25.00 38.00"
           ]
         }
       ]
     },
     {
-      "check": "login mobile: identical brand geometry",
+      "check": "login mobile: identical bolt and dollar paths across surfaces",
       "passed": true,
       "detail": null
     },
     {
-      "check": "login mobile: fallback geometry fills host",
+      "check": "login mobile: fallback strokes match the served tube radii",
       "passed": true,
-      "detail": null
+      "detail": {
+        "expected": {
+          "bolts": "4.80",
+          "dollar": "3.60"
+        },
+        "observed": [
+          [
+            "4.80",
+            "3.60"
+          ],
+          [
+            "4.80",
+            "3.60"
+          ]
+        ]
+      }
     },
     {
-      "check": "login mobile: English and no page overflow",
+      "check": "login mobile: WebGL renderer active",
+      "passed": true,
+      "detail": [
+        {
+          "ready": "true",
+          "width": 38,
+          "height": 38,
+          "svgOpacity": "0",
+          "canvasOpacity": "1",
+          "backing": [
+            76,
+            76
+          ],
+          "dpr": 2,
+          "boltsWidth": "4.80",
+          "dollarWidth": "3.60",
+          "bolts": [
+            "M28.00 6.00 L7.00 24.00 L17.00 27.00",
+            "M47.00 37.00 L57.00 40.00 L36.00 58.00"
+          ],
+          "dollar": [
+            "M32.00 19.00 L32.00 45.00",
+            "M38.00 25.00 L36.91 23.69 L35.28 22.78 L33.32 22.29 L31.25 22.25 L29.27 22.68 L27.59 23.59 L26.43 25.03 L26.00 27.00",
+            "M26.00 27.00 L26.18 28.36 L26.67 29.47 L27.42 30.34 L28.38 31.00 L29.47 31.47 L30.64 31.78 L31.84 31.95 L33.00 32.00",
+            "M33.00 32.00 L35.30 32.39 L36.94 33.42 L37.92 34.90 L38.25 36.63 L37.92 38.40 L36.94 40.02 L35.30 41.28 L33.00 42.00",
+            "M33.00 42.00 L31.55 42.24 L30.20 42.22 L28.97 41.96 L27.88 41.50 L26.92 40.85 L26.11 40.03 L25.47 39.07 L25.00 38.00"
+          ]
+        },
+        {
+          "ready": "true",
+          "width": 28,
+          "height": 28,
+          "svgOpacity": "0",
+          "canvasOpacity": "1",
+          "backing": [
+            56,
+            56
+          ],
+          "dpr": 2,
+          "boltsWidth": "4.80",
+          "dollarWidth": "3.60",
+          "bolts": [
+            "M28.00 6.00 L7.00 24.00 L17.00 27.00",
+            "M47.00 37.00 L57.00 40.00 L36.00 58.00"
+          ],
+          "dollar": [
+            "M32.00 19.00 L32.00 45.00",
+            "M38.00 25.00 L36.91 23.69 L35.28 22.78 L33.32 22.29 L31.25 22.25 L29.27 22.68 L27.59 23.59 L26.43 25.03 L26.00 27.00",
+            "M26.00 27.00 L26.18 28.36 L26.67 29.47 L27.42 30.34 L28.38 31.00 L29.47 31.47 L30.64 31.78 L31.84 31.95 L33.00 32.00",
+            "M33.00 32.00 L35.30 32.39 L36.94 33.42 L37.92 34.90 L38.25 36.63 L37.92 38.40 L36.94 40.02 L35.30 41.28 L33.00 42.00",
+            "M33.00 42.00 L31.55 42.24 L30.20 42.22 L28.97 41.96 L27.88 41.50 L26.92 40.85 L26.11 40.03 L25.47 39.07 L25.00 38.00"
+          ]
+        }
+      ]
+    },
+    {
+      "check": "login mobile: canvas backing store matches device pixels",
+      "passed": true,
+      "detail": [
+        [
+          38,
+          [
+            76,
+            76
+          ],
+          2
+        ],
+        [
+          28,
+          [
+            56,
+            56
+          ],
+          2
+        ]
+      ]
+    },
+    {
+      "check": "login mobile: English copy and no horizontal overflow",
       "passed": true,
       "detail": {
         "width": 390,
@@ -376,15 +953,13 @@
       }
     },
     {
-      "check": "register: shared two-bolt/dollar graphic present",
+      "check": "register: mark present on every brand surface",
       "passed": true,
       "detail": [
         {
           "ready": "true",
           "width": 44,
           "height": 44,
-          "svgWidth": 44,
-          "svgHeight": 44,
           "svgOpacity": "0",
           "canvasOpacity": "1",
           "backing": [
@@ -392,56 +967,152 @@
             88
           ],
           "dpr": 2,
+          "boltsWidth": "4.80",
+          "dollarWidth": "3.60",
           "bolts": [
-            "M28 6 L7 24 L17 27",
-            "M47 37 L57 40 L36 58"
+            "M28.00 6.00 L7.00 24.00 L17.00 27.00",
+            "M47.00 37.00 L57.00 40.00 L36.00 58.00"
           ],
           "dollar": [
-            "M32 19 V45",
-            "M38 25 C36 21 26 21 26 27 C26 31 30 32 33 32 C40 32 40 41 33 42 C29 43 26 41 25 38"
+            "M32.00 19.00 L32.00 45.00",
+            "M38.00 25.00 L36.91 23.69 L35.28 22.78 L33.32 22.29 L31.25 22.25 L29.27 22.68 L27.59 23.59 L26.43 25.03 L26.00 27.00",
+            "M26.00 27.00 L26.18 28.36 L26.67 29.47 L27.42 30.34 L28.38 31.00 L29.47 31.47 L30.64 31.78 L31.84 31.95 L33.00 32.00",
+            "M33.00 32.00 L35.30 32.39 L36.94 33.42 L37.92 34.90 L38.25 36.63 L37.92 38.40 L36.94 40.02 L35.30 41.28 L33.00 42.00",
+            "M33.00 42.00 L31.55 42.24 L30.20 42.22 L28.97 41.96 L27.88 41.50 L26.92 40.85 L26.11 40.03 L25.47 39.07 L25.00 38.00"
           ]
         },
         {
           "ready": "true",
-          "width": 24,
-          "height": 24,
-          "svgWidth": 24,
-          "svgHeight": 24,
+          "width": 32,
+          "height": 32,
           "svgOpacity": "0",
           "canvasOpacity": "1",
           "backing": [
-            48,
-            48
+            64,
+            64
           ],
           "dpr": 2,
+          "boltsWidth": "4.80",
+          "dollarWidth": "3.60",
           "bolts": [
-            "M28 6 L7 24 L17 27",
-            "M47 37 L57 40 L36 58"
+            "M28.00 6.00 L7.00 24.00 L17.00 27.00",
+            "M47.00 37.00 L57.00 40.00 L36.00 58.00"
           ],
           "dollar": [
-            "M32 19 V45",
-            "M38 25 C36 21 26 21 26 27 C26 31 30 32 33 32 C40 32 40 41 33 42 C29 43 26 41 25 38"
+            "M32.00 19.00 L32.00 45.00",
+            "M38.00 25.00 L36.91 23.69 L35.28 22.78 L33.32 22.29 L31.25 22.25 L29.27 22.68 L27.59 23.59 L26.43 25.03 L26.00 27.00",
+            "M26.00 27.00 L26.18 28.36 L26.67 29.47 L27.42 30.34 L28.38 31.00 L29.47 31.47 L30.64 31.78 L31.84 31.95 L33.00 32.00",
+            "M33.00 32.00 L35.30 32.39 L36.94 33.42 L37.92 34.90 L38.25 36.63 L37.92 38.40 L36.94 40.02 L35.30 41.28 L33.00 42.00",
+            "M33.00 42.00 L31.55 42.24 L30.20 42.22 L28.97 41.96 L27.88 41.50 L26.92 40.85 L26.11 40.03 L25.47 39.07 L25.00 38.00"
           ]
         }
       ]
     },
     {
-      "check": "register: identical brand geometry",
+      "check": "register: identical bolt and dollar paths across surfaces",
       "passed": true,
       "detail": null
     },
     {
-      "check": "register: WebGL active",
+      "check": "register: fallback strokes match the served tube radii",
       "passed": true,
-      "detail": null
+      "detail": {
+        "expected": {
+          "bolts": "4.80",
+          "dollar": "3.60"
+        },
+        "observed": [
+          [
+            "4.80",
+            "3.60"
+          ],
+          [
+            "4.80",
+            "3.60"
+          ]
+        ]
+      }
     },
     {
-      "check": "register: fallback geometry fills host",
+      "check": "register: WebGL renderer active",
       "passed": true,
-      "detail": null
+      "detail": [
+        {
+          "ready": "true",
+          "width": 44,
+          "height": 44,
+          "svgOpacity": "0",
+          "canvasOpacity": "1",
+          "backing": [
+            88,
+            88
+          ],
+          "dpr": 2,
+          "boltsWidth": "4.80",
+          "dollarWidth": "3.60",
+          "bolts": [
+            "M28.00 6.00 L7.00 24.00 L17.00 27.00",
+            "M47.00 37.00 L57.00 40.00 L36.00 58.00"
+          ],
+          "dollar": [
+            "M32.00 19.00 L32.00 45.00",
+            "M38.00 25.00 L36.91 23.69 L35.28 22.78 L33.32 22.29 L31.25 22.25 L29.27 22.68 L27.59 23.59 L26.43 25.03 L26.00 27.00",
+            "M26.00 27.00 L26.18 28.36 L26.67 29.47 L27.42 30.34 L28.38 31.00 L29.47 31.47 L30.64 31.78 L31.84 31.95 L33.00 32.00",
+            "M33.00 32.00 L35.30 32.39 L36.94 33.42 L37.92 34.90 L38.25 36.63 L37.92 38.40 L36.94 40.02 L35.30 41.28 L33.00 42.00",
+            "M33.00 42.00 L31.55 42.24 L30.20 42.22 L28.97 41.96 L27.88 41.50 L26.92 40.85 L26.11 40.03 L25.47 39.07 L25.00 38.00"
+          ]
+        },
+        {
+          "ready": "true",
+          "width": 32,
+          "height": 32,
+          "svgOpacity": "0",
+          "canvasOpacity": "1",
+          "backing": [
+            64,
+            64
+          ],
+          "dpr": 2,
+          "boltsWidth": "4.80",
+          "dollarWidth": "3.60",
+          "bolts": [
+            "M28.00 6.00 L7.00 24.00 L17.00 27.00",
+            "M47.00 37.00 L57.00 40.00 L36.00 58.00"
+          ],
+          "dollar": [
+            "M32.00 19.00 L32.00 45.00",
+            "M38.00 25.00 L36.91 23.69 L35.28 22.78 L33.32 22.29 L31.25 22.25 L29.27 22.68 L27.59 23.59 L26.43 25.03 L26.00 27.00",
+            "M26.00 27.00 L26.18 28.36 L26.67 29.47 L27.42 30.34 L28.38 31.00 L29.47 31.47 L30.64 31.78 L31.84 31.95 L33.00 32.00",
+            "M33.00 32.00 L35.30 32.39 L36.94 33.42 L37.92 34.90 L38.25 36.63 L37.92 38.40 L36.94 40.02 L35.30 41.28 L33.00 42.00",
+            "M33.00 42.00 L31.55 42.24 L30.20 42.22 L28.97 41.96 L27.88 41.50 L26.92 40.85 L26.11 40.03 L25.47 39.07 L25.00 38.00"
+          ]
+        }
+      ]
     },
     {
-      "check": "register: English and no page overflow",
+      "check": "register: canvas backing store matches device pixels",
+      "passed": true,
+      "detail": [
+        [
+          44,
+          [
+            88,
+            88
+          ],
+          2
+        ],
+        [
+          32,
+          [
+            64,
+            64
+          ],
+          2
+        ]
+      ]
+    },
+    {
+      "check": "register: English copy and no horizontal overflow",
       "passed": true,
       "detail": {
         "width": 1440,
@@ -450,15 +1121,13 @@
       }
     },
     {
-      "check": "register mobile: shared two-bolt/dollar graphic present",
+      "check": "register mobile: mark present on every brand surface",
       "passed": true,
       "detail": [
         {
           "ready": "true",
           "width": 38,
           "height": 38,
-          "svgWidth": 38,
-          "svgHeight": 38,
           "svgOpacity": "0",
           "canvasOpacity": "1",
           "backing": [
@@ -466,51 +1135,152 @@
             76
           ],
           "dpr": 2,
+          "boltsWidth": "4.80",
+          "dollarWidth": "3.60",
           "bolts": [
-            "M28 6 L7 24 L17 27",
-            "M47 37 L57 40 L36 58"
+            "M28.00 6.00 L7.00 24.00 L17.00 27.00",
+            "M47.00 37.00 L57.00 40.00 L36.00 58.00"
           ],
           "dollar": [
-            "M32 19 V45",
-            "M38 25 C36 21 26 21 26 27 C26 31 30 32 33 32 C40 32 40 41 33 42 C29 43 26 41 25 38"
+            "M32.00 19.00 L32.00 45.00",
+            "M38.00 25.00 L36.91 23.69 L35.28 22.78 L33.32 22.29 L31.25 22.25 L29.27 22.68 L27.59 23.59 L26.43 25.03 L26.00 27.00",
+            "M26.00 27.00 L26.18 28.36 L26.67 29.47 L27.42 30.34 L28.38 31.00 L29.47 31.47 L30.64 31.78 L31.84 31.95 L33.00 32.00",
+            "M33.00 32.00 L35.30 32.39 L36.94 33.42 L37.92 34.90 L38.25 36.63 L37.92 38.40 L36.94 40.02 L35.30 41.28 L33.00 42.00",
+            "M33.00 42.00 L31.55 42.24 L30.20 42.22 L28.97 41.96 L27.88 41.50 L26.92 40.85 L26.11 40.03 L25.47 39.07 L25.00 38.00"
           ]
         },
         {
           "ready": "true",
-          "width": 24,
-          "height": 24,
-          "svgWidth": 24,
-          "svgHeight": 24,
+          "width": 28,
+          "height": 28,
           "svgOpacity": "0",
           "canvasOpacity": "1",
           "backing": [
-            48,
-            48
+            56,
+            56
           ],
           "dpr": 2,
+          "boltsWidth": "4.80",
+          "dollarWidth": "3.60",
           "bolts": [
-            "M28 6 L7 24 L17 27",
-            "M47 37 L57 40 L36 58"
+            "M28.00 6.00 L7.00 24.00 L17.00 27.00",
+            "M47.00 37.00 L57.00 40.00 L36.00 58.00"
           ],
           "dollar": [
-            "M32 19 V45",
-            "M38 25 C36 21 26 21 26 27 C26 31 30 32 33 32 C40 32 40 41 33 42 C29 43 26 41 25 38"
+            "M32.00 19.00 L32.00 45.00",
+            "M38.00 25.00 L36.91 23.69 L35.28 22.78 L33.32 22.29 L31.25 22.25 L29.27 22.68 L27.59 23.59 L26.43 25.03 L26.00 27.00",
+            "M26.00 27.00 L26.18 28.36 L26.67 29.47 L27.42 30.34 L28.38 31.00 L29.47 31.47 L30.64 31.78 L31.84 31.95 L33.00 32.00",
+            "M33.00 32.00 L35.30 32.39 L36.94 33.42 L37.92 34.90 L38.25 36.63 L37.92 38.40 L36.94 40.02 L35.30 41.28 L33.00 42.00",
+            "M33.00 42.00 L31.55 42.24 L30.20 42.22 L28.97 41.96 L27.88 41.50 L26.92 40.85 L26.11 40.03 L25.47 39.07 L25.00 38.00"
           ]
         }
       ]
     },
     {
-      "check": "register mobile: identical brand geometry",
+      "check": "register mobile: identical bolt and dollar paths across surfaces",
       "passed": true,
       "detail": null
     },
     {
-      "check": "register mobile: fallback geometry fills host",
+      "check": "register mobile: fallback strokes match the served tube radii",
       "passed": true,
-      "detail": null
+      "detail": {
+        "expected": {
+          "bolts": "4.80",
+          "dollar": "3.60"
+        },
+        "observed": [
+          [
+            "4.80",
+            "3.60"
+          ],
+          [
+            "4.80",
+            "3.60"
+          ]
+        ]
+      }
     },
     {
-      "check": "register mobile: English and no page overflow",
+      "check": "register mobile: WebGL renderer active",
+      "passed": true,
+      "detail": [
+        {
+          "ready": "true",
+          "width": 38,
+          "height": 38,
+          "svgOpacity": "0",
+          "canvasOpacity": "1",
+          "backing": [
+            76,
+            76
+          ],
+          "dpr": 2,
+          "boltsWidth": "4.80",
+          "dollarWidth": "3.60",
+          "bolts": [
+            "M28.00 6.00 L7.00 24.00 L17.00 27.00",
+            "M47.00 37.00 L57.00 40.00 L36.00 58.00"
+          ],
+          "dollar": [
+            "M32.00 19.00 L32.00 45.00",
+            "M38.00 25.00 L36.91 23.69 L35.28 22.78 L33.32 22.29 L31.25 22.25 L29.27 22.68 L27.59 23.59 L26.43 25.03 L26.00 27.00",
+            "M26.00 27.00 L26.18 28.36 L26.67 29.47 L27.42 30.34 L28.38 31.00 L29.47 31.47 L30.64 31.78 L31.84 31.95 L33.00 32.00",
+            "M33.00 32.00 L35.30 32.39 L36.94 33.42 L37.92 34.90 L38.25 36.63 L37.92 38.40 L36.94 40.02 L35.30 41.28 L33.00 42.00",
+            "M33.00 42.00 L31.55 42.24 L30.20 42.22 L28.97 41.96 L27.88 41.50 L26.92 40.85 L26.11 40.03 L25.47 39.07 L25.00 38.00"
+          ]
+        },
+        {
+          "ready": "true",
+          "width": 28,
+          "height": 28,
+          "svgOpacity": "0",
+          "canvasOpacity": "1",
+          "backing": [
+            56,
+            56
+          ],
+          "dpr": 2,
+          "boltsWidth": "4.80",
+          "dollarWidth": "3.60",
+          "bolts": [
+            "M28.00 6.00 L7.00 24.00 L17.00 27.00",
+            "M47.00 37.00 L57.00 40.00 L36.00 58.00"
+          ],
+          "dollar": [
+            "M32.00 19.00 L32.00 45.00",
+            "M38.00 25.00 L36.91 23.69 L35.28 22.78 L33.32 22.29 L31.25 22.25 L29.27 22.68 L27.59 23.59 L26.43 25.03 L26.00 27.00",
+            "M26.00 27.00 L26.18 28.36 L26.67 29.47 L27.42 30.34 L28.38 31.00 L29.47 31.47 L30.64 31.78 L31.84 31.95 L33.00 32.00",
+            "M33.00 32.00 L35.30 32.39 L36.94 33.42 L37.92 34.90 L38.25 36.63 L37.92 38.40 L36.94 40.02 L35.30 41.28 L33.00 42.00",
+            "M33.00 42.00 L31.55 42.24 L30.20 42.22 L28.97 41.96 L27.88 41.50 L26.92 40.85 L26.11 40.03 L25.47 39.07 L25.00 38.00"
+          ]
+        }
+      ]
+    },
+    {
+      "check": "register mobile: canvas backing store matches device pixels",
+      "passed": true,
+      "detail": [
+        [
+          38,
+          [
+            76,
+            76
+          ],
+          2
+        ],
+        [
+          28,
+          [
+            56,
+            56
+          ],
+          2
+        ]
+      ]
+    },
+    {
+      "check": "register mobile: English copy and no horizontal overflow",
       "passed": true,
       "detail": {
         "width": 390,
@@ -519,7 +1289,7 @@
       }
     },
     {
-      "check": "actual WebGL context loss reveals vector fallback",
+      "check": "actual WebGL context loss reveals the vector fallback",
       "passed": true,
       "detail": {
         "ready": null,
@@ -527,119 +1297,13 @@
       }
     },
     {
-      "check": "existing QA workspace: shared two-bolt/dollar graphic present",
-      "passed": true,
-      "detail": [
-        {
-          "ready": "true",
-          "width": 44,
-          "height": 44,
-          "svgWidth": 44,
-          "svgHeight": 44,
-          "svgOpacity": "0",
-          "canvasOpacity": "1",
-          "backing": [
-            44,
-            44
-          ],
-          "dpr": 1,
-          "bolts": [
-            "M28 6 L7 24 L17 27",
-            "M47 37 L57 40 L36 58"
-          ],
-          "dollar": [
-            "M32 19 V45",
-            "M38 25 C36 21 26 21 26 27 C26 31 30 32 33 32 C40 32 40 41 33 42 C29 43 26 41 25 38"
-          ]
-        }
-      ]
-    },
-    {
-      "check": "existing QA workspace: identical brand geometry",
-      "passed": true,
-      "detail": null
-    },
-    {
-      "check": "existing QA workspace: WebGL active",
-      "passed": true,
-      "detail": null
-    },
-    {
-      "check": "existing QA workspace: fallback geometry fills host",
-      "passed": true,
-      "detail": null
-    },
-    {
-      "check": "existing QA workspace: English and no page overflow",
-      "passed": true,
-      "detail": {
-        "width": 1440,
-        "scroll": 1440,
-        "cjk": false
-      }
-    },
-    {
-      "check": "workspace mobile: shared two-bolt/dollar graphic present",
-      "passed": true,
-      "detail": [
-        {
-          "ready": "true",
-          "width": 38,
-          "height": 38,
-          "svgWidth": 38,
-          "svgHeight": 38,
-          "svgOpacity": "0",
-          "canvasOpacity": "1",
-          "backing": [
-            38,
-            38
-          ],
-          "dpr": 1,
-          "bolts": [
-            "M28 6 L7 24 L17 27",
-            "M47 37 L57 40 L36 58"
-          ],
-          "dollar": [
-            "M32 19 V45",
-            "M38 25 C36 21 26 21 26 27 C26 31 30 32 33 32 C40 32 40 41 33 42 C29 43 26 41 25 38"
-          ]
-        }
-      ]
-    },
-    {
-      "check": "workspace mobile: identical brand geometry",
-      "passed": true,
-      "detail": null
-    },
-    {
-      "check": "workspace mobile: fallback geometry fills host",
-      "passed": true,
-      "detail": null
-    },
-    {
-      "check": "workspace mobile: English and no page overflow",
-      "passed": true,
-      "detail": {
-        "width": 390,
-        "scroll": 390,
-        "cjk": false
-      }
-    },
-    {
-      "check": "workspace inspection preserves profile version and answers",
-      "passed": true,
-      "detail": null
-    },
-    {
-      "check": "reduced: shared two-bolt/dollar graphic present",
+      "check": "reduced: mark present on every brand surface",
       "passed": true,
       "detail": [
         {
           "ready": null,
           "width": 44,
           "height": 44,
-          "svgWidth": 44,
-          "svgHeight": 44,
           "svgOpacity": "1",
           "canvasOpacity": "0",
           "backing": [
@@ -647,21 +1311,24 @@
             150
           ],
           "dpr": 1,
+          "boltsWidth": "4.80",
+          "dollarWidth": "3.60",
           "bolts": [
-            "M28 6 L7 24 L17 27",
-            "M47 37 L57 40 L36 58"
+            "M28.00 6.00 L7.00 24.00 L17.00 27.00",
+            "M47.00 37.00 L57.00 40.00 L36.00 58.00"
           ],
           "dollar": [
-            "M32 19 V45",
-            "M38 25 C36 21 26 21 26 27 C26 31 30 32 33 32 C40 32 40 41 33 42 C29 43 26 41 25 38"
+            "M32.00 19.00 L32.00 45.00",
+            "M38.00 25.00 L36.91 23.69 L35.28 22.78 L33.32 22.29 L31.25 22.25 L29.27 22.68 L27.59 23.59 L26.43 25.03 L26.00 27.00",
+            "M26.00 27.00 L26.18 28.36 L26.67 29.47 L27.42 30.34 L28.38 31.00 L29.47 31.47 L30.64 31.78 L31.84 31.95 L33.00 32.00",
+            "M33.00 32.00 L35.30 32.39 L36.94 33.42 L37.92 34.90 L38.25 36.63 L37.92 38.40 L36.94 40.02 L35.30 41.28 L33.00 42.00",
+            "M33.00 42.00 L31.55 42.24 L30.20 42.22 L28.97 41.96 L27.88 41.50 L26.92 40.85 L26.11 40.03 L25.47 39.07 L25.00 38.00"
           ]
         },
         {
           "ready": null,
-          "width": 24,
-          "height": 24,
-          "svgWidth": 24,
-          "svgHeight": 24,
+          "width": 32,
+          "height": 32,
           "svgOpacity": "1",
           "canvasOpacity": "0",
           "backing": [
@@ -669,232 +1336,448 @@
             150
           ],
           "dpr": 1,
+          "boltsWidth": "4.80",
+          "dollarWidth": "3.60",
           "bolts": [
-            "M28 6 L7 24 L17 27",
-            "M47 37 L57 40 L36 58"
+            "M28.00 6.00 L7.00 24.00 L17.00 27.00",
+            "M47.00 37.00 L57.00 40.00 L36.00 58.00"
           ],
           "dollar": [
-            "M32 19 V45",
-            "M38 25 C36 21 26 21 26 27 C26 31 30 32 33 32 C40 32 40 41 33 42 C29 43 26 41 25 38"
+            "M32.00 19.00 L32.00 45.00",
+            "M38.00 25.00 L36.91 23.69 L35.28 22.78 L33.32 22.29 L31.25 22.25 L29.27 22.68 L27.59 23.59 L26.43 25.03 L26.00 27.00",
+            "M26.00 27.00 L26.18 28.36 L26.67 29.47 L27.42 30.34 L28.38 31.00 L29.47 31.47 L30.64 31.78 L31.84 31.95 L33.00 32.00",
+            "M33.00 32.00 L35.30 32.39 L36.94 33.42 L37.92 34.90 L38.25 36.63 L37.92 38.40 L36.94 40.02 L35.30 41.28 L33.00 42.00",
+            "M33.00 42.00 L31.55 42.24 L30.20 42.22 L28.97 41.96 L27.88 41.50 L26.92 40.85 L26.11 40.03 L25.47 39.07 L25.00 38.00"
           ]
         }
       ]
     },
     {
-      "check": "reduced: identical brand geometry",
+      "check": "reduced: identical bolt and dollar paths across surfaces",
       "passed": true,
       "detail": null
     },
     {
-      "check": "reduced: SVG fallback visible",
-      "passed": true,
-      "detail": null
-    },
-    {
-      "check": "reduced: fallback geometry fills host",
-      "passed": true,
-      "detail": null
-    },
-    {
-      "check": "reduced: English and no page overflow",
+      "check": "reduced: fallback strokes match the served tube radii",
       "passed": true,
       "detail": {
-        "width": 1440,
-        "scroll": 1440,
-        "cjk": false
-      }
-    },
-    {
-      "check": "reduced: hover dollar rotation suppressed",
-      "passed": true,
-      "detail": {
-        "before": "transform-origin: 32px 32px; transform-box: view-box; transform: rotate(0deg);",
-        "after": "transform-origin: 32px 32px; transform-box: view-box; transform: rotate(0deg);"
-      }
-    },
-    {
-      "check": "touch: shared two-bolt/dollar graphic present",
-      "passed": true,
-      "detail": [
-        {
-          "ready": "true",
-          "width": 38,
-          "height": 38,
-          "svgWidth": 38,
-          "svgHeight": 38,
-          "svgOpacity": "0",
-          "canvasOpacity": "1",
-          "backing": [
-            38,
-            38
-          ],
-          "dpr": 1,
-          "bolts": [
-            "M28 6 L7 24 L17 27",
-            "M47 37 L57 40 L36 58"
-          ],
-          "dollar": [
-            "M32 19 V45",
-            "M38 25 C36 21 26 21 26 27 C26 31 30 32 33 32 C40 32 40 41 33 42 C29 43 26 41 25 38"
-          ]
+        "expected": {
+          "bolts": "4.80",
+          "dollar": "3.60"
         },
-        {
-          "ready": "true",
-          "width": 24,
-          "height": 24,
-          "svgWidth": 24,
-          "svgHeight": 24,
-          "svgOpacity": "0",
-          "canvasOpacity": "1",
-          "backing": [
-            24,
-            24
+        "observed": [
+          [
+            "4.80",
+            "3.60"
           ],
-          "dpr": 1,
-          "bolts": [
-            "M28 6 L7 24 L17 27",
-            "M47 37 L57 40 L36 58"
-          ],
-          "dollar": [
-            "M32 19 V45",
-            "M38 25 C36 21 26 21 26 27 C26 31 30 32 33 32 C40 32 40 41 33 42 C29 43 26 41 25 38"
+          [
+            "4.80",
+            "3.60"
           ]
-        }
-      ]
-    },
-    {
-      "check": "touch: identical brand geometry",
-      "passed": true,
-      "detail": null
-    },
-    {
-      "check": "touch: fallback geometry fills host",
-      "passed": true,
-      "detail": null
-    },
-    {
-      "check": "touch: English and no page overflow",
-      "passed": true,
-      "detail": {
-        "width": 390,
-        "scroll": 390,
-        "cjk": false
-      }
-    },
-    {
-      "check": "touch: hover dollar rotation suppressed",
-      "passed": true,
-      "detail": {
-        "before": "transform-origin: 32px 32px; transform-box: view-box; transform: rotate(0deg);",
-        "after": "transform-origin: 32px 32px; transform-box: view-box; transform: rotate(0deg);"
-      }
-    },
-    {
-      "check": "no-webgl: shared two-bolt/dollar graphic present",
-      "passed": true,
-      "detail": [
-        {
-          "ready": null,
-          "width": 44,
-          "height": 44,
-          "svgWidth": 44,
-          "svgHeight": 44,
-          "svgOpacity": "1",
-          "canvasOpacity": "0",
-          "backing": [
-            300,
-            150
-          ],
-          "dpr": 1,
-          "bolts": [
-            "M28 6 L7 24 L17 27",
-            "M47 37 L57 40 L36 58"
-          ],
-          "dollar": [
-            "M32 19 V45",
-            "M38 25 C36 21 26 21 26 27 C26 31 30 32 33 32 C40 32 40 41 33 42 C29 43 26 41 25 38"
-          ]
-        },
-        {
-          "ready": null,
-          "width": 24,
-          "height": 24,
-          "svgWidth": 24,
-          "svgHeight": 24,
-          "svgOpacity": "1",
-          "canvasOpacity": "0",
-          "backing": [
-            300,
-            150
-          ],
-          "dpr": 1,
-          "bolts": [
-            "M28 6 L7 24 L17 27",
-            "M47 37 L57 40 L36 58"
-          ],
-          "dollar": [
-            "M32 19 V45",
-            "M38 25 C36 21 26 21 26 27 C26 31 30 32 33 32 C40 32 40 41 33 42 C29 43 26 41 25 38"
-          ]
-        }
-      ]
-    },
-    {
-      "check": "no-webgl: identical brand geometry",
-      "passed": true,
-      "detail": null
-    },
-    {
-      "check": "no-webgl: SVG fallback visible",
-      "passed": true,
-      "detail": null
-    },
-    {
-      "check": "no-webgl: fallback geometry fills host",
-      "passed": true,
-      "detail": null
-    },
-    {
-      "check": "no-webgl: English and no page overflow",
-      "passed": true,
-      "detail": {
-        "width": 1440,
-        "scroll": 1440,
-        "cjk": false
-      }
-    },
-    {
-      "check": "hover: dollar rotates one complete turn",
-      "passed": true,
-      "detail": {
-        "minimum_angle": 0,
-        "maximum_angle": 359.997,
-        "last_angle": 0
-      }
-    },
-    {
-      "check": "hover: both bolts stay fixed",
-      "passed": true,
-      "detail": {
-        "bolt_transform": "[0.6875,0,0,0.6875,0,0]"
-      }
-    },
-    {
-      "check": "hover: turn settles without stacking",
-      "passed": true,
-      "detail": {
-        "tail_angles": [
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0
         ]
       }
+    },
+    {
+      "check": "reduced: vector fallback visible",
+      "passed": true,
+      "detail": [
+        {
+          "ready": null,
+          "width": 44,
+          "height": 44,
+          "svgOpacity": "1",
+          "canvasOpacity": "0",
+          "backing": [
+            300,
+            150
+          ],
+          "dpr": 1,
+          "boltsWidth": "4.80",
+          "dollarWidth": "3.60",
+          "bolts": [
+            "M28.00 6.00 L7.00 24.00 L17.00 27.00",
+            "M47.00 37.00 L57.00 40.00 L36.00 58.00"
+          ],
+          "dollar": [
+            "M32.00 19.00 L32.00 45.00",
+            "M38.00 25.00 L36.91 23.69 L35.28 22.78 L33.32 22.29 L31.25 22.25 L29.27 22.68 L27.59 23.59 L26.43 25.03 L26.00 27.00",
+            "M26.00 27.00 L26.18 28.36 L26.67 29.47 L27.42 30.34 L28.38 31.00 L29.47 31.47 L30.64 31.78 L31.84 31.95 L33.00 32.00",
+            "M33.00 32.00 L35.30 32.39 L36.94 33.42 L37.92 34.90 L38.25 36.63 L37.92 38.40 L36.94 40.02 L35.30 41.28 L33.00 42.00",
+            "M33.00 42.00 L31.55 42.24 L30.20 42.22 L28.97 41.96 L27.88 41.50 L26.92 40.85 L26.11 40.03 L25.47 39.07 L25.00 38.00"
+          ]
+        },
+        {
+          "ready": null,
+          "width": 32,
+          "height": 32,
+          "svgOpacity": "1",
+          "canvasOpacity": "0",
+          "backing": [
+            300,
+            150
+          ],
+          "dpr": 1,
+          "boltsWidth": "4.80",
+          "dollarWidth": "3.60",
+          "bolts": [
+            "M28.00 6.00 L7.00 24.00 L17.00 27.00",
+            "M47.00 37.00 L57.00 40.00 L36.00 58.00"
+          ],
+          "dollar": [
+            "M32.00 19.00 L32.00 45.00",
+            "M38.00 25.00 L36.91 23.69 L35.28 22.78 L33.32 22.29 L31.25 22.25 L29.27 22.68 L27.59 23.59 L26.43 25.03 L26.00 27.00",
+            "M26.00 27.00 L26.18 28.36 L26.67 29.47 L27.42 30.34 L28.38 31.00 L29.47 31.47 L30.64 31.78 L31.84 31.95 L33.00 32.00",
+            "M33.00 32.00 L35.30 32.39 L36.94 33.42 L37.92 34.90 L38.25 36.63 L37.92 38.40 L36.94 40.02 L35.30 41.28 L33.00 42.00",
+            "M33.00 42.00 L31.55 42.24 L30.20 42.22 L28.97 41.96 L27.88 41.50 L26.92 40.85 L26.11 40.03 L25.47 39.07 L25.00 38.00"
+          ]
+        }
+      ]
+    },
+    {
+      "check": "reduced: English copy and no horizontal overflow",
+      "passed": true,
+      "detail": {
+        "width": 1440,
+        "scroll": 1440,
+        "cjk": false
+      }
+    },
+    {
+      "check": "reduced: hover turn suppressed",
+      "passed": true,
+      "detail": {
+        "frames": 0,
+        "max_angle": 0,
+        "draws": 0
+      }
+    },
+    {
+      "check": "touch: mark present on every brand surface",
+      "passed": true,
+      "detail": [
+        {
+          "ready": "true",
+          "width": 38,
+          "height": 38,
+          "svgOpacity": "0",
+          "canvasOpacity": "1",
+          "backing": [
+            38,
+            38
+          ],
+          "dpr": 1,
+          "boltsWidth": "4.80",
+          "dollarWidth": "3.60",
+          "bolts": [
+            "M28.00 6.00 L7.00 24.00 L17.00 27.00",
+            "M47.00 37.00 L57.00 40.00 L36.00 58.00"
+          ],
+          "dollar": [
+            "M32.00 19.00 L32.00 45.00",
+            "M38.00 25.00 L36.91 23.69 L35.28 22.78 L33.32 22.29 L31.25 22.25 L29.27 22.68 L27.59 23.59 L26.43 25.03 L26.00 27.00",
+            "M26.00 27.00 L26.18 28.36 L26.67 29.47 L27.42 30.34 L28.38 31.00 L29.47 31.47 L30.64 31.78 L31.84 31.95 L33.00 32.00",
+            "M33.00 32.00 L35.30 32.39 L36.94 33.42 L37.92 34.90 L38.25 36.63 L37.92 38.40 L36.94 40.02 L35.30 41.28 L33.00 42.00",
+            "M33.00 42.00 L31.55 42.24 L30.20 42.22 L28.97 41.96 L27.88 41.50 L26.92 40.85 L26.11 40.03 L25.47 39.07 L25.00 38.00"
+          ]
+        },
+        {
+          "ready": "true",
+          "width": 28,
+          "height": 28,
+          "svgOpacity": "0",
+          "canvasOpacity": "1",
+          "backing": [
+            28,
+            28
+          ],
+          "dpr": 1,
+          "boltsWidth": "4.80",
+          "dollarWidth": "3.60",
+          "bolts": [
+            "M28.00 6.00 L7.00 24.00 L17.00 27.00",
+            "M47.00 37.00 L57.00 40.00 L36.00 58.00"
+          ],
+          "dollar": [
+            "M32.00 19.00 L32.00 45.00",
+            "M38.00 25.00 L36.91 23.69 L35.28 22.78 L33.32 22.29 L31.25 22.25 L29.27 22.68 L27.59 23.59 L26.43 25.03 L26.00 27.00",
+            "M26.00 27.00 L26.18 28.36 L26.67 29.47 L27.42 30.34 L28.38 31.00 L29.47 31.47 L30.64 31.78 L31.84 31.95 L33.00 32.00",
+            "M33.00 32.00 L35.30 32.39 L36.94 33.42 L37.92 34.90 L38.25 36.63 L37.92 38.40 L36.94 40.02 L35.30 41.28 L33.00 42.00",
+            "M33.00 42.00 L31.55 42.24 L30.20 42.22 L28.97 41.96 L27.88 41.50 L26.92 40.85 L26.11 40.03 L25.47 39.07 L25.00 38.00"
+          ]
+        }
+      ]
+    },
+    {
+      "check": "touch: identical bolt and dollar paths across surfaces",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "touch: fallback strokes match the served tube radii",
+      "passed": true,
+      "detail": {
+        "expected": {
+          "bolts": "4.80",
+          "dollar": "3.60"
+        },
+        "observed": [
+          [
+            "4.80",
+            "3.60"
+          ],
+          [
+            "4.80",
+            "3.60"
+          ]
+        ]
+      }
+    },
+    {
+      "check": "touch: WebGL renderer active",
+      "passed": true,
+      "detail": [
+        {
+          "ready": "true",
+          "width": 38,
+          "height": 38,
+          "svgOpacity": "0",
+          "canvasOpacity": "1",
+          "backing": [
+            38,
+            38
+          ],
+          "dpr": 1,
+          "boltsWidth": "4.80",
+          "dollarWidth": "3.60",
+          "bolts": [
+            "M28.00 6.00 L7.00 24.00 L17.00 27.00",
+            "M47.00 37.00 L57.00 40.00 L36.00 58.00"
+          ],
+          "dollar": [
+            "M32.00 19.00 L32.00 45.00",
+            "M38.00 25.00 L36.91 23.69 L35.28 22.78 L33.32 22.29 L31.25 22.25 L29.27 22.68 L27.59 23.59 L26.43 25.03 L26.00 27.00",
+            "M26.00 27.00 L26.18 28.36 L26.67 29.47 L27.42 30.34 L28.38 31.00 L29.47 31.47 L30.64 31.78 L31.84 31.95 L33.00 32.00",
+            "M33.00 32.00 L35.30 32.39 L36.94 33.42 L37.92 34.90 L38.25 36.63 L37.92 38.40 L36.94 40.02 L35.30 41.28 L33.00 42.00",
+            "M33.00 42.00 L31.55 42.24 L30.20 42.22 L28.97 41.96 L27.88 41.50 L26.92 40.85 L26.11 40.03 L25.47 39.07 L25.00 38.00"
+          ]
+        },
+        {
+          "ready": "true",
+          "width": 28,
+          "height": 28,
+          "svgOpacity": "0",
+          "canvasOpacity": "1",
+          "backing": [
+            28,
+            28
+          ],
+          "dpr": 1,
+          "boltsWidth": "4.80",
+          "dollarWidth": "3.60",
+          "bolts": [
+            "M28.00 6.00 L7.00 24.00 L17.00 27.00",
+            "M47.00 37.00 L57.00 40.00 L36.00 58.00"
+          ],
+          "dollar": [
+            "M32.00 19.00 L32.00 45.00",
+            "M38.00 25.00 L36.91 23.69 L35.28 22.78 L33.32 22.29 L31.25 22.25 L29.27 22.68 L27.59 23.59 L26.43 25.03 L26.00 27.00",
+            "M26.00 27.00 L26.18 28.36 L26.67 29.47 L27.42 30.34 L28.38 31.00 L29.47 31.47 L30.64 31.78 L31.84 31.95 L33.00 32.00",
+            "M33.00 32.00 L35.30 32.39 L36.94 33.42 L37.92 34.90 L38.25 36.63 L37.92 38.40 L36.94 40.02 L35.30 41.28 L33.00 42.00",
+            "M33.00 42.00 L31.55 42.24 L30.20 42.22 L28.97 41.96 L27.88 41.50 L26.92 40.85 L26.11 40.03 L25.47 39.07 L25.00 38.00"
+          ]
+        }
+      ]
+    },
+    {
+      "check": "touch: canvas backing store matches device pixels",
+      "passed": true,
+      "detail": [
+        [
+          38,
+          [
+            38,
+            38
+          ],
+          1
+        ],
+        [
+          28,
+          [
+            28,
+            28
+          ],
+          1
+        ]
+      ]
+    },
+    {
+      "check": "touch: English copy and no horizontal overflow",
+      "passed": true,
+      "detail": {
+        "width": 390,
+        "scroll": 390,
+        "cjk": false
+      }
+    },
+    {
+      "check": "touch: hover turn suppressed",
+      "passed": true,
+      "detail": {
+        "frames": 5,
+        "max_angle": 0,
+        "draws": 5
+      }
+    },
+    {
+      "check": "no-webgl: mark present on every brand surface",
+      "passed": true,
+      "detail": [
+        {
+          "ready": null,
+          "width": 44,
+          "height": 44,
+          "svgOpacity": "1",
+          "canvasOpacity": "0",
+          "backing": [
+            300,
+            150
+          ],
+          "dpr": 1,
+          "boltsWidth": "4.80",
+          "dollarWidth": "3.60",
+          "bolts": [
+            "M28.00 6.00 L7.00 24.00 L17.00 27.00",
+            "M47.00 37.00 L57.00 40.00 L36.00 58.00"
+          ],
+          "dollar": [
+            "M32.00 19.00 L32.00 45.00",
+            "M38.00 25.00 L36.91 23.69 L35.28 22.78 L33.32 22.29 L31.25 22.25 L29.27 22.68 L27.59 23.59 L26.43 25.03 L26.00 27.00",
+            "M26.00 27.00 L26.18 28.36 L26.67 29.47 L27.42 30.34 L28.38 31.00 L29.47 31.47 L30.64 31.78 L31.84 31.95 L33.00 32.00",
+            "M33.00 32.00 L35.30 32.39 L36.94 33.42 L37.92 34.90 L38.25 36.63 L37.92 38.40 L36.94 40.02 L35.30 41.28 L33.00 42.00",
+            "M33.00 42.00 L31.55 42.24 L30.20 42.22 L28.97 41.96 L27.88 41.50 L26.92 40.85 L26.11 40.03 L25.47 39.07 L25.00 38.00"
+          ]
+        },
+        {
+          "ready": null,
+          "width": 32,
+          "height": 32,
+          "svgOpacity": "1",
+          "canvasOpacity": "0",
+          "backing": [
+            300,
+            150
+          ],
+          "dpr": 1,
+          "boltsWidth": "4.80",
+          "dollarWidth": "3.60",
+          "bolts": [
+            "M28.00 6.00 L7.00 24.00 L17.00 27.00",
+            "M47.00 37.00 L57.00 40.00 L36.00 58.00"
+          ],
+          "dollar": [
+            "M32.00 19.00 L32.00 45.00",
+            "M38.00 25.00 L36.91 23.69 L35.28 22.78 L33.32 22.29 L31.25 22.25 L29.27 22.68 L27.59 23.59 L26.43 25.03 L26.00 27.00",
+            "M26.00 27.00 L26.18 28.36 L26.67 29.47 L27.42 30.34 L28.38 31.00 L29.47 31.47 L30.64 31.78 L31.84 31.95 L33.00 32.00",
+            "M33.00 32.00 L35.30 32.39 L36.94 33.42 L37.92 34.90 L38.25 36.63 L37.92 38.40 L36.94 40.02 L35.30 41.28 L33.00 42.00",
+            "M33.00 42.00 L31.55 42.24 L30.20 42.22 L28.97 41.96 L27.88 41.50 L26.92 40.85 L26.11 40.03 L25.47 39.07 L25.00 38.00"
+          ]
+        }
+      ]
+    },
+    {
+      "check": "no-webgl: identical bolt and dollar paths across surfaces",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "no-webgl: fallback strokes match the served tube radii",
+      "passed": true,
+      "detail": {
+        "expected": {
+          "bolts": "4.80",
+          "dollar": "3.60"
+        },
+        "observed": [
+          [
+            "4.80",
+            "3.60"
+          ],
+          [
+            "4.80",
+            "3.60"
+          ]
+        ]
+      }
+    },
+    {
+      "check": "no-webgl: vector fallback visible",
+      "passed": true,
+      "detail": [
+        {
+          "ready": null,
+          "width": 44,
+          "height": 44,
+          "svgOpacity": "1",
+          "canvasOpacity": "0",
+          "backing": [
+            300,
+            150
+          ],
+          "dpr": 1,
+          "boltsWidth": "4.80",
+          "dollarWidth": "3.60",
+          "bolts": [
+            "M28.00 6.00 L7.00 24.00 L17.00 27.00",
+            "M47.00 37.00 L57.00 40.00 L36.00 58.00"
+          ],
+          "dollar": [
+            "M32.00 19.00 L32.00 45.00",
+            "M38.00 25.00 L36.91 23.69 L35.28 22.78 L33.32 22.29 L31.25 22.25 L29.27 22.68 L27.59 23.59 L26.43 25.03 L26.00 27.00",
+            "M26.00 27.00 L26.18 28.36 L26.67 29.47 L27.42 30.34 L28.38 31.00 L29.47 31.47 L30.64 31.78 L31.84 31.95 L33.00 32.00",
+            "M33.00 32.00 L35.30 32.39 L36.94 33.42 L37.92 34.90 L38.25 36.63 L37.92 38.40 L36.94 40.02 L35.30 41.28 L33.00 42.00",
+            "M33.00 42.00 L31.55 42.24 L30.20 42.22 L28.97 41.96 L27.88 41.50 L26.92 40.85 L26.11 40.03 L25.47 39.07 L25.00 38.00"
+          ]
+        },
+        {
+          "ready": null,
+          "width": 32,
+          "height": 32,
+          "svgOpacity": "1",
+          "canvasOpacity": "0",
+          "backing": [
+            300,
+            150
+          ],
+          "dpr": 1,
+          "boltsWidth": "4.80",
+          "dollarWidth": "3.60",
+          "bolts": [
+            "M28.00 6.00 L7.00 24.00 L17.00 27.00",
+            "M47.00 37.00 L57.00 40.00 L36.00 58.00"
+          ],
+          "dollar": [
+            "M32.00 19.00 L32.00 45.00",
+            "M38.00 25.00 L36.91 23.69 L35.28 22.78 L33.32 22.29 L31.25 22.25 L29.27 22.68 L27.59 23.59 L26.43 25.03 L26.00 27.00",
+            "M26.00 27.00 L26.18 28.36 L26.67 29.47 L27.42 30.34 L28.38 31.00 L29.47 31.47 L30.64 31.78 L31.84 31.95 L33.00 32.00",
+            "M33.00 32.00 L35.30 32.39 L36.94 33.42 L37.92 34.90 L38.25 36.63 L37.92 38.40 L36.94 40.02 L35.30 41.28 L33.00 42.00",
+            "M33.00 42.00 L31.55 42.24 L30.20 42.22 L28.97 41.96 L27.88 41.50 L26.92 40.85 L26.11 40.03 L25.47 39.07 L25.00 38.00"
+          ]
+        }
+      ]
+    },
+    {
+      "check": "no-webgl: English copy and no horizontal overflow",
+      "passed": true,
+      "detail": {
+        "width": 1440,
+        "scroll": 1440,
+        "cjk": false
+      }
+    },
+    {
+      "check": "no-webgl: fallback keeps the served stroke widths",
+      "passed": true,
+      "detail": null
     },
     {
       "check": "no browser JavaScript errors",
@@ -909,14 +1792,12 @@
   ],
   "surfaces": [
     {
-      "name": "landing retina",
+      "name": "landing desktop",
       "logos": [
         {
           "ready": "true",
           "width": 44,
           "height": 44,
-          "svgWidth": 44,
-          "svgHeight": 44,
           "svgOpacity": "0",
           "canvasOpacity": "1",
           "backing": [
@@ -924,35 +1805,43 @@
             88
           ],
           "dpr": 2,
+          "boltsWidth": "4.80",
+          "dollarWidth": "3.60",
           "bolts": [
-            "M28 6 L7 24 L17 27",
-            "M47 37 L57 40 L36 58"
+            "M28.00 6.00 L7.00 24.00 L17.00 27.00",
+            "M47.00 37.00 L57.00 40.00 L36.00 58.00"
           ],
           "dollar": [
-            "M32 19 V45",
-            "M38 25 C36 21 26 21 26 27 C26 31 30 32 33 32 C40 32 40 41 33 42 C29 43 26 41 25 38"
+            "M32.00 19.00 L32.00 45.00",
+            "M38.00 25.00 L36.91 23.69 L35.28 22.78 L33.32 22.29 L31.25 22.25 L29.27 22.68 L27.59 23.59 L26.43 25.03 L26.00 27.00",
+            "M26.00 27.00 L26.18 28.36 L26.67 29.47 L27.42 30.34 L28.38 31.00 L29.47 31.47 L30.64 31.78 L31.84 31.95 L33.00 32.00",
+            "M33.00 32.00 L35.30 32.39 L36.94 33.42 L37.92 34.90 L38.25 36.63 L37.92 38.40 L36.94 40.02 L35.30 41.28 L33.00 42.00",
+            "M33.00 42.00 L31.55 42.24 L30.20 42.22 L28.97 41.96 L27.88 41.50 L26.92 40.85 L26.11 40.03 L25.47 39.07 L25.00 38.00"
           ]
         },
         {
           "ready": "true",
-          "width": 24,
-          "height": 24,
-          "svgWidth": 24,
-          "svgHeight": 24,
+          "width": 32,
+          "height": 32,
           "svgOpacity": "0",
           "canvasOpacity": "1",
           "backing": [
-            48,
-            48
+            64,
+            64
           ],
           "dpr": 2,
+          "boltsWidth": "4.80",
+          "dollarWidth": "3.60",
           "bolts": [
-            "M28 6 L7 24 L17 27",
-            "M47 37 L57 40 L36 58"
+            "M28.00 6.00 L7.00 24.00 L17.00 27.00",
+            "M47.00 37.00 L57.00 40.00 L36.00 58.00"
           ],
           "dollar": [
-            "M32 19 V45",
-            "M38 25 C36 21 26 21 26 27 C26 31 30 32 33 32 C40 32 40 41 33 42 C29 43 26 41 25 38"
+            "M32.00 19.00 L32.00 45.00",
+            "M38.00 25.00 L36.91 23.69 L35.28 22.78 L33.32 22.29 L31.25 22.25 L29.27 22.68 L27.59 23.59 L26.43 25.03 L26.00 27.00",
+            "M26.00 27.00 L26.18 28.36 L26.67 29.47 L27.42 30.34 L28.38 31.00 L29.47 31.47 L30.64 31.78 L31.84 31.95 L33.00 32.00",
+            "M33.00 32.00 L35.30 32.39 L36.94 33.42 L37.92 34.90 L38.25 36.63 L37.92 38.40 L36.94 40.02 L35.30 41.28 L33.00 42.00",
+            "M33.00 42.00 L31.55 42.24 L30.20 42.22 L28.97 41.96 L27.88 41.50 L26.92 40.85 L26.11 40.03 L25.47 39.07 L25.00 38.00"
           ]
         }
       ]
@@ -964,8 +1853,6 @@
           "ready": "true",
           "width": 38,
           "height": 38,
-          "svgWidth": 38,
-          "svgHeight": 38,
           "svgOpacity": "0",
           "canvasOpacity": "1",
           "backing": [
@@ -973,35 +1860,43 @@
             76
           ],
           "dpr": 2,
+          "boltsWidth": "4.80",
+          "dollarWidth": "3.60",
           "bolts": [
-            "M28 6 L7 24 L17 27",
-            "M47 37 L57 40 L36 58"
+            "M28.00 6.00 L7.00 24.00 L17.00 27.00",
+            "M47.00 37.00 L57.00 40.00 L36.00 58.00"
           ],
           "dollar": [
-            "M32 19 V45",
-            "M38 25 C36 21 26 21 26 27 C26 31 30 32 33 32 C40 32 40 41 33 42 C29 43 26 41 25 38"
+            "M32.00 19.00 L32.00 45.00",
+            "M38.00 25.00 L36.91 23.69 L35.28 22.78 L33.32 22.29 L31.25 22.25 L29.27 22.68 L27.59 23.59 L26.43 25.03 L26.00 27.00",
+            "M26.00 27.00 L26.18 28.36 L26.67 29.47 L27.42 30.34 L28.38 31.00 L29.47 31.47 L30.64 31.78 L31.84 31.95 L33.00 32.00",
+            "M33.00 32.00 L35.30 32.39 L36.94 33.42 L37.92 34.90 L38.25 36.63 L37.92 38.40 L36.94 40.02 L35.30 41.28 L33.00 42.00",
+            "M33.00 42.00 L31.55 42.24 L30.20 42.22 L28.97 41.96 L27.88 41.50 L26.92 40.85 L26.11 40.03 L25.47 39.07 L25.00 38.00"
           ]
         },
         {
           "ready": "true",
-          "width": 24,
-          "height": 24,
-          "svgWidth": 24,
-          "svgHeight": 24,
+          "width": 28,
+          "height": 28,
           "svgOpacity": "0",
           "canvasOpacity": "1",
           "backing": [
-            48,
-            48
+            56,
+            56
           ],
           "dpr": 2,
+          "boltsWidth": "4.80",
+          "dollarWidth": "3.60",
           "bolts": [
-            "M28 6 L7 24 L17 27",
-            "M47 37 L57 40 L36 58"
+            "M28.00 6.00 L7.00 24.00 L17.00 27.00",
+            "M47.00 37.00 L57.00 40.00 L36.00 58.00"
           ],
           "dollar": [
-            "M32 19 V45",
-            "M38 25 C36 21 26 21 26 27 C26 31 30 32 33 32 C40 32 40 41 33 42 C29 43 26 41 25 38"
+            "M32.00 19.00 L32.00 45.00",
+            "M38.00 25.00 L36.91 23.69 L35.28 22.78 L33.32 22.29 L31.25 22.25 L29.27 22.68 L27.59 23.59 L26.43 25.03 L26.00 27.00",
+            "M26.00 27.00 L26.18 28.36 L26.67 29.47 L27.42 30.34 L28.38 31.00 L29.47 31.47 L30.64 31.78 L31.84 31.95 L33.00 32.00",
+            "M33.00 32.00 L35.30 32.39 L36.94 33.42 L37.92 34.90 L38.25 36.63 L37.92 38.40 L36.94 40.02 L35.30 41.28 L33.00 42.00",
+            "M33.00 42.00 L31.55 42.24 L30.20 42.22 L28.97 41.96 L27.88 41.50 L26.92 40.85 L26.11 40.03 L25.47 39.07 L25.00 38.00"
           ]
         }
       ]
@@ -1013,8 +1908,6 @@
           "ready": "true",
           "width": 44,
           "height": 44,
-          "svgWidth": 44,
-          "svgHeight": 44,
           "svgOpacity": "0",
           "canvasOpacity": "1",
           "backing": [
@@ -1022,35 +1915,43 @@
             88
           ],
           "dpr": 2,
+          "boltsWidth": "4.80",
+          "dollarWidth": "3.60",
           "bolts": [
-            "M28 6 L7 24 L17 27",
-            "M47 37 L57 40 L36 58"
+            "M28.00 6.00 L7.00 24.00 L17.00 27.00",
+            "M47.00 37.00 L57.00 40.00 L36.00 58.00"
           ],
           "dollar": [
-            "M32 19 V45",
-            "M38 25 C36 21 26 21 26 27 C26 31 30 32 33 32 C40 32 40 41 33 42 C29 43 26 41 25 38"
+            "M32.00 19.00 L32.00 45.00",
+            "M38.00 25.00 L36.91 23.69 L35.28 22.78 L33.32 22.29 L31.25 22.25 L29.27 22.68 L27.59 23.59 L26.43 25.03 L26.00 27.00",
+            "M26.00 27.00 L26.18 28.36 L26.67 29.47 L27.42 30.34 L28.38 31.00 L29.47 31.47 L30.64 31.78 L31.84 31.95 L33.00 32.00",
+            "M33.00 32.00 L35.30 32.39 L36.94 33.42 L37.92 34.90 L38.25 36.63 L37.92 38.40 L36.94 40.02 L35.30 41.28 L33.00 42.00",
+            "M33.00 42.00 L31.55 42.24 L30.20 42.22 L28.97 41.96 L27.88 41.50 L26.92 40.85 L26.11 40.03 L25.47 39.07 L25.00 38.00"
           ]
         },
         {
           "ready": "true",
-          "width": 24,
-          "height": 24,
-          "svgWidth": 24,
-          "svgHeight": 24,
+          "width": 32,
+          "height": 32,
           "svgOpacity": "0",
           "canvasOpacity": "1",
           "backing": [
-            48,
-            48
+            64,
+            64
           ],
           "dpr": 2,
+          "boltsWidth": "4.80",
+          "dollarWidth": "3.60",
           "bolts": [
-            "M28 6 L7 24 L17 27",
-            "M47 37 L57 40 L36 58"
+            "M28.00 6.00 L7.00 24.00 L17.00 27.00",
+            "M47.00 37.00 L57.00 40.00 L36.00 58.00"
           ],
           "dollar": [
-            "M32 19 V45",
-            "M38 25 C36 21 26 21 26 27 C26 31 30 32 33 32 C40 32 40 41 33 42 C29 43 26 41 25 38"
+            "M32.00 19.00 L32.00 45.00",
+            "M38.00 25.00 L36.91 23.69 L35.28 22.78 L33.32 22.29 L31.25 22.25 L29.27 22.68 L27.59 23.59 L26.43 25.03 L26.00 27.00",
+            "M26.00 27.00 L26.18 28.36 L26.67 29.47 L27.42 30.34 L28.38 31.00 L29.47 31.47 L30.64 31.78 L31.84 31.95 L33.00 32.00",
+            "M33.00 32.00 L35.30 32.39 L36.94 33.42 L37.92 34.90 L38.25 36.63 L37.92 38.40 L36.94 40.02 L35.30 41.28 L33.00 42.00",
+            "M33.00 42.00 L31.55 42.24 L30.20 42.22 L28.97 41.96 L27.88 41.50 L26.92 40.85 L26.11 40.03 L25.47 39.07 L25.00 38.00"
           ]
         }
       ]
@@ -1062,8 +1963,6 @@
           "ready": "true",
           "width": 38,
           "height": 38,
-          "svgWidth": 38,
-          "svgHeight": 38,
           "svgOpacity": "0",
           "canvasOpacity": "1",
           "backing": [
@@ -1071,35 +1970,43 @@
             76
           ],
           "dpr": 2,
+          "boltsWidth": "4.80",
+          "dollarWidth": "3.60",
           "bolts": [
-            "M28 6 L7 24 L17 27",
-            "M47 37 L57 40 L36 58"
+            "M28.00 6.00 L7.00 24.00 L17.00 27.00",
+            "M47.00 37.00 L57.00 40.00 L36.00 58.00"
           ],
           "dollar": [
-            "M32 19 V45",
-            "M38 25 C36 21 26 21 26 27 C26 31 30 32 33 32 C40 32 40 41 33 42 C29 43 26 41 25 38"
+            "M32.00 19.00 L32.00 45.00",
+            "M38.00 25.00 L36.91 23.69 L35.28 22.78 L33.32 22.29 L31.25 22.25 L29.27 22.68 L27.59 23.59 L26.43 25.03 L26.00 27.00",
+            "M26.00 27.00 L26.18 28.36 L26.67 29.47 L27.42 30.34 L28.38 31.00 L29.47 31.47 L30.64 31.78 L31.84 31.95 L33.00 32.00",
+            "M33.00 32.00 L35.30 32.39 L36.94 33.42 L37.92 34.90 L38.25 36.63 L37.92 38.40 L36.94 40.02 L35.30 41.28 L33.00 42.00",
+            "M33.00 42.00 L31.55 42.24 L30.20 42.22 L28.97 41.96 L27.88 41.50 L26.92 40.85 L26.11 40.03 L25.47 39.07 L25.00 38.00"
           ]
         },
         {
           "ready": "true",
-          "width": 24,
-          "height": 24,
-          "svgWidth": 24,
-          "svgHeight": 24,
+          "width": 28,
+          "height": 28,
           "svgOpacity": "0",
           "canvasOpacity": "1",
           "backing": [
-            48,
-            48
+            56,
+            56
           ],
           "dpr": 2,
+          "boltsWidth": "4.80",
+          "dollarWidth": "3.60",
           "bolts": [
-            "M28 6 L7 24 L17 27",
-            "M47 37 L57 40 L36 58"
+            "M28.00 6.00 L7.00 24.00 L17.00 27.00",
+            "M47.00 37.00 L57.00 40.00 L36.00 58.00"
           ],
           "dollar": [
-            "M32 19 V45",
-            "M38 25 C36 21 26 21 26 27 C26 31 30 32 33 32 C40 32 40 41 33 42 C29 43 26 41 25 38"
+            "M32.00 19.00 L32.00 45.00",
+            "M38.00 25.00 L36.91 23.69 L35.28 22.78 L33.32 22.29 L31.25 22.25 L29.27 22.68 L27.59 23.59 L26.43 25.03 L26.00 27.00",
+            "M26.00 27.00 L26.18 28.36 L26.67 29.47 L27.42 30.34 L28.38 31.00 L29.47 31.47 L30.64 31.78 L31.84 31.95 L33.00 32.00",
+            "M33.00 32.00 L35.30 32.39 L36.94 33.42 L37.92 34.90 L38.25 36.63 L37.92 38.40 L36.94 40.02 L35.30 41.28 L33.00 42.00",
+            "M33.00 42.00 L31.55 42.24 L30.20 42.22 L28.97 41.96 L27.88 41.50 L26.92 40.85 L26.11 40.03 L25.47 39.07 L25.00 38.00"
           ]
         }
       ]
@@ -1111,8 +2018,6 @@
           "ready": "true",
           "width": 44,
           "height": 44,
-          "svgWidth": 44,
-          "svgHeight": 44,
           "svgOpacity": "0",
           "canvasOpacity": "1",
           "backing": [
@@ -1120,35 +2025,43 @@
             88
           ],
           "dpr": 2,
+          "boltsWidth": "4.80",
+          "dollarWidth": "3.60",
           "bolts": [
-            "M28 6 L7 24 L17 27",
-            "M47 37 L57 40 L36 58"
+            "M28.00 6.00 L7.00 24.00 L17.00 27.00",
+            "M47.00 37.00 L57.00 40.00 L36.00 58.00"
           ],
           "dollar": [
-            "M32 19 V45",
-            "M38 25 C36 21 26 21 26 27 C26 31 30 32 33 32 C40 32 40 41 33 42 C29 43 26 41 25 38"
+            "M32.00 19.00 L32.00 45.00",
+            "M38.00 25.00 L36.91 23.69 L35.28 22.78 L33.32 22.29 L31.25 22.25 L29.27 22.68 L27.59 23.59 L26.43 25.03 L26.00 27.00",
+            "M26.00 27.00 L26.18 28.36 L26.67 29.47 L27.42 30.34 L28.38 31.00 L29.47 31.47 L30.64 31.78 L31.84 31.95 L33.00 32.00",
+            "M33.00 32.00 L35.30 32.39 L36.94 33.42 L37.92 34.90 L38.25 36.63 L37.92 38.40 L36.94 40.02 L35.30 41.28 L33.00 42.00",
+            "M33.00 42.00 L31.55 42.24 L30.20 42.22 L28.97 41.96 L27.88 41.50 L26.92 40.85 L26.11 40.03 L25.47 39.07 L25.00 38.00"
           ]
         },
         {
           "ready": "true",
-          "width": 24,
-          "height": 24,
-          "svgWidth": 24,
-          "svgHeight": 24,
+          "width": 32,
+          "height": 32,
           "svgOpacity": "0",
           "canvasOpacity": "1",
           "backing": [
-            48,
-            48
+            64,
+            64
           ],
           "dpr": 2,
+          "boltsWidth": "4.80",
+          "dollarWidth": "3.60",
           "bolts": [
-            "M28 6 L7 24 L17 27",
-            "M47 37 L57 40 L36 58"
+            "M28.00 6.00 L7.00 24.00 L17.00 27.00",
+            "M47.00 37.00 L57.00 40.00 L36.00 58.00"
           ],
           "dollar": [
-            "M32 19 V45",
-            "M38 25 C36 21 26 21 26 27 C26 31 30 32 33 32 C40 32 40 41 33 42 C29 43 26 41 25 38"
+            "M32.00 19.00 L32.00 45.00",
+            "M38.00 25.00 L36.91 23.69 L35.28 22.78 L33.32 22.29 L31.25 22.25 L29.27 22.68 L27.59 23.59 L26.43 25.03 L26.00 27.00",
+            "M26.00 27.00 L26.18 28.36 L26.67 29.47 L27.42 30.34 L28.38 31.00 L29.47 31.47 L30.64 31.78 L31.84 31.95 L33.00 32.00",
+            "M33.00 32.00 L35.30 32.39 L36.94 33.42 L37.92 34.90 L38.25 36.63 L37.92 38.40 L36.94 40.02 L35.30 41.28 L33.00 42.00",
+            "M33.00 42.00 L31.55 42.24 L30.20 42.22 L28.97 41.96 L27.88 41.50 L26.92 40.85 L26.11 40.03 L25.47 39.07 L25.00 38.00"
           ]
         }
       ]
@@ -1160,8 +2073,6 @@
           "ready": "true",
           "width": 38,
           "height": 38,
-          "svgWidth": 38,
-          "svgHeight": 38,
           "svgOpacity": "0",
           "canvasOpacity": "1",
           "backing": [
@@ -1169,89 +2080,43 @@
             76
           ],
           "dpr": 2,
+          "boltsWidth": "4.80",
+          "dollarWidth": "3.60",
           "bolts": [
-            "M28 6 L7 24 L17 27",
-            "M47 37 L57 40 L36 58"
+            "M28.00 6.00 L7.00 24.00 L17.00 27.00",
+            "M47.00 37.00 L57.00 40.00 L36.00 58.00"
           ],
           "dollar": [
-            "M32 19 V45",
-            "M38 25 C36 21 26 21 26 27 C26 31 30 32 33 32 C40 32 40 41 33 42 C29 43 26 41 25 38"
+            "M32.00 19.00 L32.00 45.00",
+            "M38.00 25.00 L36.91 23.69 L35.28 22.78 L33.32 22.29 L31.25 22.25 L29.27 22.68 L27.59 23.59 L26.43 25.03 L26.00 27.00",
+            "M26.00 27.00 L26.18 28.36 L26.67 29.47 L27.42 30.34 L28.38 31.00 L29.47 31.47 L30.64 31.78 L31.84 31.95 L33.00 32.00",
+            "M33.00 32.00 L35.30 32.39 L36.94 33.42 L37.92 34.90 L38.25 36.63 L37.92 38.40 L36.94 40.02 L35.30 41.28 L33.00 42.00",
+            "M33.00 42.00 L31.55 42.24 L30.20 42.22 L28.97 41.96 L27.88 41.50 L26.92 40.85 L26.11 40.03 L25.47 39.07 L25.00 38.00"
           ]
         },
         {
           "ready": "true",
-          "width": 24,
-          "height": 24,
-          "svgWidth": 24,
-          "svgHeight": 24,
+          "width": 28,
+          "height": 28,
           "svgOpacity": "0",
           "canvasOpacity": "1",
           "backing": [
-            48,
-            48
+            56,
+            56
           ],
           "dpr": 2,
+          "boltsWidth": "4.80",
+          "dollarWidth": "3.60",
           "bolts": [
-            "M28 6 L7 24 L17 27",
-            "M47 37 L57 40 L36 58"
+            "M28.00 6.00 L7.00 24.00 L17.00 27.00",
+            "M47.00 37.00 L57.00 40.00 L36.00 58.00"
           ],
           "dollar": [
-            "M32 19 V45",
-            "M38 25 C36 21 26 21 26 27 C26 31 30 32 33 32 C40 32 40 41 33 42 C29 43 26 41 25 38"
-          ]
-        }
-      ]
-    },
-    {
-      "name": "existing QA workspace",
-      "logos": [
-        {
-          "ready": "true",
-          "width": 44,
-          "height": 44,
-          "svgWidth": 44,
-          "svgHeight": 44,
-          "svgOpacity": "0",
-          "canvasOpacity": "1",
-          "backing": [
-            44,
-            44
-          ],
-          "dpr": 1,
-          "bolts": [
-            "M28 6 L7 24 L17 27",
-            "M47 37 L57 40 L36 58"
-          ],
-          "dollar": [
-            "M32 19 V45",
-            "M38 25 C36 21 26 21 26 27 C26 31 30 32 33 32 C40 32 40 41 33 42 C29 43 26 41 25 38"
-          ]
-        }
-      ]
-    },
-    {
-      "name": "workspace mobile",
-      "logos": [
-        {
-          "ready": "true",
-          "width": 38,
-          "height": 38,
-          "svgWidth": 38,
-          "svgHeight": 38,
-          "svgOpacity": "0",
-          "canvasOpacity": "1",
-          "backing": [
-            38,
-            38
-          ],
-          "dpr": 1,
-          "bolts": [
-            "M28 6 L7 24 L17 27",
-            "M47 37 L57 40 L36 58"
-          ],
-          "dollar": [
-            "M32 19 V45",
-            "M38 25 C36 21 26 21 26 27 C26 31 30 32 33 32 C40 32 40 41 33 42 C29 43 26 41 25 38"
+            "M32.00 19.00 L32.00 45.00",
+            "M38.00 25.00 L36.91 23.69 L35.28 22.78 L33.32 22.29 L31.25 22.25 L29.27 22.68 L27.59 23.59 L26.43 25.03 L26.00 27.00",
+            "M26.00 27.00 L26.18 28.36 L26.67 29.47 L27.42 30.34 L28.38 31.00 L29.47 31.47 L30.64 31.78 L31.84 31.95 L33.00 32.00",
+            "M33.00 32.00 L35.30 32.39 L36.94 33.42 L37.92 34.90 L38.25 36.63 L37.92 38.40 L36.94 40.02 L35.30 41.28 L33.00 42.00",
+            "M33.00 42.00 L31.55 42.24 L30.20 42.22 L28.97 41.96 L27.88 41.50 L26.92 40.85 L26.11 40.03 L25.47 39.07 L25.00 38.00"
           ]
         }
       ]
@@ -1263,8 +2128,6 @@
           "ready": null,
           "width": 44,
           "height": 44,
-          "svgWidth": 44,
-          "svgHeight": 44,
           "svgOpacity": "1",
           "canvasOpacity": "0",
           "backing": [
@@ -1272,21 +2135,24 @@
             150
           ],
           "dpr": 1,
+          "boltsWidth": "4.80",
+          "dollarWidth": "3.60",
           "bolts": [
-            "M28 6 L7 24 L17 27",
-            "M47 37 L57 40 L36 58"
+            "M28.00 6.00 L7.00 24.00 L17.00 27.00",
+            "M47.00 37.00 L57.00 40.00 L36.00 58.00"
           ],
           "dollar": [
-            "M32 19 V45",
-            "M38 25 C36 21 26 21 26 27 C26 31 30 32 33 32 C40 32 40 41 33 42 C29 43 26 41 25 38"
+            "M32.00 19.00 L32.00 45.00",
+            "M38.00 25.00 L36.91 23.69 L35.28 22.78 L33.32 22.29 L31.25 22.25 L29.27 22.68 L27.59 23.59 L26.43 25.03 L26.00 27.00",
+            "M26.00 27.00 L26.18 28.36 L26.67 29.47 L27.42 30.34 L28.38 31.00 L29.47 31.47 L30.64 31.78 L31.84 31.95 L33.00 32.00",
+            "M33.00 32.00 L35.30 32.39 L36.94 33.42 L37.92 34.90 L38.25 36.63 L37.92 38.40 L36.94 40.02 L35.30 41.28 L33.00 42.00",
+            "M33.00 42.00 L31.55 42.24 L30.20 42.22 L28.97 41.96 L27.88 41.50 L26.92 40.85 L26.11 40.03 L25.47 39.07 L25.00 38.00"
           ]
         },
         {
           "ready": null,
-          "width": 24,
-          "height": 24,
-          "svgWidth": 24,
-          "svgHeight": 24,
+          "width": 32,
+          "height": 32,
           "svgOpacity": "1",
           "canvasOpacity": "0",
           "backing": [
@@ -1294,13 +2160,18 @@
             150
           ],
           "dpr": 1,
+          "boltsWidth": "4.80",
+          "dollarWidth": "3.60",
           "bolts": [
-            "M28 6 L7 24 L17 27",
-            "M47 37 L57 40 L36 58"
+            "M28.00 6.00 L7.00 24.00 L17.00 27.00",
+            "M47.00 37.00 L57.00 40.00 L36.00 58.00"
           ],
           "dollar": [
-            "M32 19 V45",
-            "M38 25 C36 21 26 21 26 27 C26 31 30 32 33 32 C40 32 40 41 33 42 C29 43 26 41 25 38"
+            "M32.00 19.00 L32.00 45.00",
+            "M38.00 25.00 L36.91 23.69 L35.28 22.78 L33.32 22.29 L31.25 22.25 L29.27 22.68 L27.59 23.59 L26.43 25.03 L26.00 27.00",
+            "M26.00 27.00 L26.18 28.36 L26.67 29.47 L27.42 30.34 L28.38 31.00 L29.47 31.47 L30.64 31.78 L31.84 31.95 L33.00 32.00",
+            "M33.00 32.00 L35.30 32.39 L36.94 33.42 L37.92 34.90 L38.25 36.63 L37.92 38.40 L36.94 40.02 L35.30 41.28 L33.00 42.00",
+            "M33.00 42.00 L31.55 42.24 L30.20 42.22 L28.97 41.96 L27.88 41.50 L26.92 40.85 L26.11 40.03 L25.47 39.07 L25.00 38.00"
           ]
         }
       ]
@@ -1312,8 +2183,6 @@
           "ready": "true",
           "width": 38,
           "height": 38,
-          "svgWidth": 38,
-          "svgHeight": 38,
           "svgOpacity": "0",
           "canvasOpacity": "1",
           "backing": [
@@ -1321,35 +2190,43 @@
             38
           ],
           "dpr": 1,
+          "boltsWidth": "4.80",
+          "dollarWidth": "3.60",
           "bolts": [
-            "M28 6 L7 24 L17 27",
-            "M47 37 L57 40 L36 58"
+            "M28.00 6.00 L7.00 24.00 L17.00 27.00",
+            "M47.00 37.00 L57.00 40.00 L36.00 58.00"
           ],
           "dollar": [
-            "M32 19 V45",
-            "M38 25 C36 21 26 21 26 27 C26 31 30 32 33 32 C40 32 40 41 33 42 C29 43 26 41 25 38"
+            "M32.00 19.00 L32.00 45.00",
+            "M38.00 25.00 L36.91 23.69 L35.28 22.78 L33.32 22.29 L31.25 22.25 L29.27 22.68 L27.59 23.59 L26.43 25.03 L26.00 27.00",
+            "M26.00 27.00 L26.18 28.36 L26.67 29.47 L27.42 30.34 L28.38 31.00 L29.47 31.47 L30.64 31.78 L31.84 31.95 L33.00 32.00",
+            "M33.00 32.00 L35.30 32.39 L36.94 33.42 L37.92 34.90 L38.25 36.63 L37.92 38.40 L36.94 40.02 L35.30 41.28 L33.00 42.00",
+            "M33.00 42.00 L31.55 42.24 L30.20 42.22 L28.97 41.96 L27.88 41.50 L26.92 40.85 L26.11 40.03 L25.47 39.07 L25.00 38.00"
           ]
         },
         {
           "ready": "true",
-          "width": 24,
-          "height": 24,
-          "svgWidth": 24,
-          "svgHeight": 24,
+          "width": 28,
+          "height": 28,
           "svgOpacity": "0",
           "canvasOpacity": "1",
           "backing": [
-            24,
-            24
+            28,
+            28
           ],
           "dpr": 1,
+          "boltsWidth": "4.80",
+          "dollarWidth": "3.60",
           "bolts": [
-            "M28 6 L7 24 L17 27",
-            "M47 37 L57 40 L36 58"
+            "M28.00 6.00 L7.00 24.00 L17.00 27.00",
+            "M47.00 37.00 L57.00 40.00 L36.00 58.00"
           ],
           "dollar": [
-            "M32 19 V45",
-            "M38 25 C36 21 26 21 26 27 C26 31 30 32 33 32 C40 32 40 41 33 42 C29 43 26 41 25 38"
+            "M32.00 19.00 L32.00 45.00",
+            "M38.00 25.00 L36.91 23.69 L35.28 22.78 L33.32 22.29 L31.25 22.25 L29.27 22.68 L27.59 23.59 L26.43 25.03 L26.00 27.00",
+            "M26.00 27.00 L26.18 28.36 L26.67 29.47 L27.42 30.34 L28.38 31.00 L29.47 31.47 L30.64 31.78 L31.84 31.95 L33.00 32.00",
+            "M33.00 32.00 L35.30 32.39 L36.94 33.42 L37.92 34.90 L38.25 36.63 L37.92 38.40 L36.94 40.02 L35.30 41.28 L33.00 42.00",
+            "M33.00 42.00 L31.55 42.24 L30.20 42.22 L28.97 41.96 L27.88 41.50 L26.92 40.85 L26.11 40.03 L25.47 39.07 L25.00 38.00"
           ]
         }
       ]
@@ -1361,8 +2238,6 @@
           "ready": null,
           "width": 44,
           "height": 44,
-          "svgWidth": 44,
-          "svgHeight": 44,
           "svgOpacity": "1",
           "canvasOpacity": "0",
           "backing": [
@@ -1370,21 +2245,24 @@
             150
           ],
           "dpr": 1,
+          "boltsWidth": "4.80",
+          "dollarWidth": "3.60",
           "bolts": [
-            "M28 6 L7 24 L17 27",
-            "M47 37 L57 40 L36 58"
+            "M28.00 6.00 L7.00 24.00 L17.00 27.00",
+            "M47.00 37.00 L57.00 40.00 L36.00 58.00"
           ],
           "dollar": [
-            "M32 19 V45",
-            "M38 25 C36 21 26 21 26 27 C26 31 30 32 33 32 C40 32 40 41 33 42 C29 43 26 41 25 38"
+            "M32.00 19.00 L32.00 45.00",
+            "M38.00 25.00 L36.91 23.69 L35.28 22.78 L33.32 22.29 L31.25 22.25 L29.27 22.68 L27.59 23.59 L26.43 25.03 L26.00 27.00",
+            "M26.00 27.00 L26.18 28.36 L26.67 29.47 L27.42 30.34 L28.38 31.00 L29.47 31.47 L30.64 31.78 L31.84 31.95 L33.00 32.00",
+            "M33.00 32.00 L35.30 32.39 L36.94 33.42 L37.92 34.90 L38.25 36.63 L37.92 38.40 L36.94 40.02 L35.30 41.28 L33.00 42.00",
+            "M33.00 42.00 L31.55 42.24 L30.20 42.22 L28.97 41.96 L27.88 41.50 L26.92 40.85 L26.11 40.03 L25.47 39.07 L25.00 38.00"
           ]
         },
         {
           "ready": null,
-          "width": 24,
-          "height": 24,
-          "svgWidth": 24,
-          "svgHeight": 24,
+          "width": 32,
+          "height": 32,
           "svgOpacity": "1",
           "canvasOpacity": "0",
           "backing": [
@@ -1392,13 +2270,18 @@
             150
           ],
           "dpr": 1,
+          "boltsWidth": "4.80",
+          "dollarWidth": "3.60",
           "bolts": [
-            "M28 6 L7 24 L17 27",
-            "M47 37 L57 40 L36 58"
+            "M28.00 6.00 L7.00 24.00 L17.00 27.00",
+            "M47.00 37.00 L57.00 40.00 L36.00 58.00"
           ],
           "dollar": [
-            "M32 19 V45",
-            "M38 25 C36 21 26 21 26 27 C26 31 30 32 33 32 C40 32 40 41 33 42 C29 43 26 41 25 38"
+            "M32.00 19.00 L32.00 45.00",
+            "M38.00 25.00 L36.91 23.69 L35.28 22.78 L33.32 22.29 L31.25 22.25 L29.27 22.68 L27.59 23.59 L26.43 25.03 L26.00 27.00",
+            "M26.00 27.00 L26.18 28.36 L26.67 29.47 L27.42 30.34 L28.38 31.00 L29.47 31.47 L30.64 31.78 L31.84 31.95 L33.00 32.00",
+            "M33.00 32.00 L35.30 32.39 L36.94 33.42 L37.92 34.90 L38.25 36.63 L37.92 38.40 L36.94 40.02 L35.30 41.28 L33.00 42.00",
+            "M33.00 42.00 L31.55 42.24 L30.20 42.22 L28.97 41.96 L27.88 41.50 L26.92 40.85 L26.11 40.03 L25.47 39.07 L25.00 38.00"
           ]
         }
       ]
@@ -1406,17 +2289,21 @@
   ],
   "page_errors": [],
   "blocked_mutations": [],
-  "renderer": {
-    "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
-    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)"
-  },
-  "date": "2026-12-02",
-  "reference": "https://github.com/DavidHDev/react-bits/tree/main/src/content/Animations/NeonLogo",
-  "scope": "Focused neon-brand rendering and interactions only; no broad replay of previously validated entry/authentication flows, financial ASCII, or 2-second intro timing.",
-  "capture_notes": [
-    "Normal public screenshots use a 1440x900 CSS viewport at 2x device scale; mobile public screenshots use 390x844 CSS pixels at 2x.",
-    "Enlarged rest/hover captures temporarily size the existing logo host to 220 CSS pixels within the isolated test browser, then restore its original style.",
-    "The headless browser used WebGL2 through SwiftShader. Hardware GPU drivers, Safari and Firefox were not tested.",
-    "Forced WebGL unavailability is a test getContext interception; context-loss fallback was separately exercised through actual WEBGL_lose_context."
-  ]
+  "notes": [
+    "No .local/qa fixtures on this machine; the authenticated workspace surface was skipped."
+  ],
+  "pointers": {
+    "reduced": {
+      "fine": true,
+      "coarse": false
+    },
+    "touch": {
+      "fine": false,
+      "coarse": true
+    },
+    "no-webgl": {
+      "fine": true,
+      "coarse": false
+    }
+  }
 }
