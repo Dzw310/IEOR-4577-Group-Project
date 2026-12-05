@@ -151,7 +151,10 @@
       }
       if (hit) {
         vec3 p = roo + rdo * t;
-        vec3 n = rot * tubeNormal(p);
+        // rot carries world rays into object space, so the surface normal has to
+        // come back out through its inverse. Reusing rot would spin the lighting
+        // with the mark and read camera-facing glass as grazing mid-turn.
+        vec3 n = transpose(rot) * tubeNormal(p);
         float facing = clamp(abs(n.z), 0.0, 1.0);
 
         // Pointer-local heat response, as in the original NeonLogo treatment:
