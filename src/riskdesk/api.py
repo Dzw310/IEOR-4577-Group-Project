@@ -11,7 +11,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from PIL import Image, UnidentifiedImageError
 from sqlalchemy import text
 from openai import AsyncOpenAI, OpenAIError
-from riskdesk import store, auth, providers, quant
+from riskdesk import store, auth, providers, quant, valuation, analysis_window
 from riskdesk.config import settings
 from riskdesk.profiles import questionnaire, asset_catalog
 
@@ -58,6 +58,19 @@ class Position(StrictModel):
 class HoldingsEdit(StrictModel):
     positions: list[Position] = Field(max_length=100)
     cash: float = Field(ge=0, le=1e12)
+
+
+class HoldingsRefresh(StrictModel):
+    expected_holdings_version: int = Field(ge=0, strict=True)
+    refresh: bool = Field(default=False, strict=True)
+
+
+class AnalysisWindowEdit(StrictModel):
+    years: int = Field(ge=1, le=5, strict=True)
+    expected_version: int = Field(ge=0, strict=True)
+    expected_holdings_version: int = Field(ge=0, strict=True)
+    expected_profile_version: int = Field(ge=0, strict=True)
+    expected_portfolio_version: int = Field(ge=0, strict=True)
 
 
 class ContextRef(StrictModel):
@@ -152,9 +165,27 @@ def layout(body: LayoutEdit, user: User):
     return store.save_layout(user["id"], body.widget_order)
 
 
+@app.post("/api/analysis/window")
+async def change_analysis_window(body: AnalysisWindowEdit, user: User):
+    if body.years not in (1, 3, 5):
+        raise HTTPException(422, "Choose a 1, 3 or 5 year analysis window.")
+    try:
+        return await analysis_window.change_window(user["id"], **body.model_dump())
+    except analysis_window.AnalysisWindowUnavailable:
+        raise HTTPException(503, "Analysis could not be updated. Try again.") from None
+
+
 @app.put("/api/holdings")
 def holdings(body: HoldingsEdit, user: User):
     return store.set_holdings(user["id"], [p.model_dump() for p in body.positions], body.cash)
+
+
+@app.post("/api/holdings/refresh")
+async def refresh_holdings(body: HoldingsRefresh, user: User):
+    try:
+        return await valuation.refresh_holdings(user["id"], body.expected_holdings_version, body.refresh)
+    except valuation.ValuationUnavailable:
+        raise HTTPException(503, "Prices could not be updated. Try again.") from None
 
 
 @app.post("/api/demo/reset")

@@ -333,8 +333,10 @@ def sample_run():
     }
 
 
-async def test_worker_streams_exact_authorized_context_and_returns_artifacts(monkeypatch):
+@pytest.mark.parametrize("years", [1, 3, 5])
+async def test_worker_streams_exact_authorized_context_and_returns_artifacts(monkeypatch, years):
     run = sample_run()
+    run["analysis_window"] = {"years": years, "version": 2}
     monkeypatch.setattr(settings, "openai_api_key", "test-only-key")
     monkeypatch.setattr(settings, "database_url", "sqlite://")
     monkeypatch.setattr(settings, "max_model_calls", 6)
@@ -364,7 +366,10 @@ async def test_worker_streams_exact_authorized_context_and_returns_artifacts(mon
             return {"summary": "Actual holdings reviewed.", "proposal": None, "usage": {"model_calls": 1}}
         return {"artifacts": [artifact], "metrics": {"total_return": 0.23456789}, "warnings": []}
 
-    async def prices(*args):
+    requested_window = {}
+
+    async def prices(tool, arguments, *args):
+        requested_window.update(arguments)
         return {
             "snapshot_id": "market-real-test-boundary",
             "source": "Test fixture",
@@ -387,6 +392,16 @@ async def test_worker_streams_exact_authorized_context_and_returns_artifacts(mon
     assert result["usage"]["model_calls"] == 4
     assert result["usage"]["cached_input_tokens"] == 40
     assert [role for role, _ in delegation] == ["research", "planner", "quant"]
+    from datetime import date
+
+    first, last = (date.fromisoformat(requested_window[key]) for key in ("start", "end"))
+    assert last.year - first.year == years
+    assert first.month == last.month
+    metadata = next(payload["metadata"] for role, payload in delegation if role == "quant")
+    assert metadata["analysis_window"] == {
+        **run["analysis_window"], "start": first.isoformat(), "end": last.isoformat(),
+    }
+    assert metadata["analysis_weights"] == {"AAPL": 1.0}
     assert delegation[0][1]["model_budget"] == 2
     assert delegation[1][1]["model_budget"] == 3
     assert delegation[0][1]["tool_budget"] == 1
@@ -1479,6 +1494,71 @@ async def test_advisor_receives_computed_target_comparison_on_same_basis(monkeyp
     assert confirmed["target_comparison_basis"] == "invested_assets_excluding_cash"
     row = next(item for item in confirmed["target_comparison"] if item["symbol"] == "MSFT")
     assert row["direction"] == "decrease" and row["delta_percentage_points"] == pytest.approx(-0.1)
+
+
+@pytest.mark.parametrize("view", ["drawdown", "correlation"])
+async def test_advisor_receives_exact_independent_chart_data_and_provenance(monkeypatch, view):
+    from riskdesk.chart_views import expand_chart_views
+
+    parent = {
+        "id": "backtest-exact" if view == "drawdown" else "risk-exact",
+        "widget_id": "performance" if view == "drawdown" else "risk",
+        "kind": "line" if view == "drawdown" else "risk",
+        "analysis_kind": "backtest" if view == "drawdown" else "risk",
+        "title": "Parent chart",
+        "portfolio_state": "proposal",
+        "snapshot_id": "exact-snapshot",
+        "revision": 7,
+        "profile_version": 3,
+        "portfolio_version": 2,
+        "run_id": "original-run",
+        "source": "Test snapshot",
+        "data_as_of": "2026-01-07",
+        "currency": "USD",
+        "unit": "Index (100)" if view == "drawdown" else "Variance share",
+        "status": "ready",
+        "method": {"name": "Parent method", "version": "2", "assumptions": []},
+        "data": {
+            "dates": ["2026-01-01", "2026-01-02", "2026-01-05", "2026-01-06", "2026-01-07"],
+            "series": [{"id": "portfolio", "label": "Portfolio", "values": [100, 120, 96, None, 144]}],
+        } if view == "drawdown" else {
+            "rows": [{"symbol": "AAPL", "actual": 0.25}],
+            "correlation": {
+                "symbols": ["AAPL", "MSFT"],
+                "values": [[1.0, 0.839482871], [0.839482871, 1.0]],
+                "observations": 750,
+            },
+        },
+    }
+    child = next(a for a in expand_chart_views(parent) if a["analysis_kind"] == view)
+    reference = {"kind": "artifact", "id": child["id"], "snapshot_id": "exact-snapshot", "revision": 7}
+    run = {
+        **sample_run(),
+        "intent": "explain",
+        "question": "Explain this selected chart.",
+        "context_refs": [{"reference": reference, "content": child}],
+    }
+    client = TestModelClient(streamed_response("Selected chart explanation."))
+    monkeypatch.setattr(worker, "openai_client", lambda: client)
+    monkeypatch.setattr(settings, "max_model_calls", 1)
+
+    async def emit(*args):
+        pass
+
+    await worker._respond(run, {}, emit)
+    context = json.loads(client.calls[0]["messages"][-1]["content"][0]["text"])
+    assert context["references"] == [{"reference": reference, "content": child}]
+    selected = context["references"][0]["content"]
+    assert selected["id"] == parent["id"] + f":{view}:v1"
+    assert selected["source_artifact_id"] == parent["id"]
+    assert selected["analysis_kind"] == view
+    assert selected["portfolio_state"] == "proposal"
+    if view == "drawdown":
+        assert selected["data"]["series"][0]["values"] == pytest.approx([0, 0, -0.2, None, 0])
+        assert selected["data"]["dates"] == parent["data"]["dates"]
+    else:
+        assert selected["data"]["correlation"] == parent["data"]["correlation"]
+        assert "rows" not in selected["data"]
 
 
 def standard_review_fixture():

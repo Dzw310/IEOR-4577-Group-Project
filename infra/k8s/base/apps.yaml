@@ -118,6 +118,16 @@ spec:
             secretKeyRef:
               name: riskdesk-secrets
               key: SESSION_SECRET
+        - name: MCP_URL
+          valueFrom:
+            configMapKeyRef:
+              name: riskdesk-config
+              key: MCP_URL
+        - name: QUANT_URL
+          valueFrom:
+            configMapKeyRef:
+              name: riskdesk-config
+              key: QUANT_URL
         - name: DEMO_USER_ID
           valueFrom:
             configMapKeyRef:

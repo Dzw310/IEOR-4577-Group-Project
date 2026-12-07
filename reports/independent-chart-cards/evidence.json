@@ -1,0 +1,339 @@
+{
+  "contract": "Independent analytical chart cards; browser-only fixture responses served to the real built frontend. No authenticated API read, real API mutation, market request, paid model call, or service restart.",
+  "targetViewports": [
+    "1440x900",
+    "390x844"
+  ],
+  "accessibility": {
+    "status": "pass",
+    "evidence": "Named drag handles and action menu support keyboard sorting; correlation region accepts keyboard focus and horizontal scrolling; reduced-motion drag rotation is zero. This is a focused check, not a full accessibility audit."
+  },
+  "responsive": {
+    "status": "pass",
+    "evidence": "All four cards render separately at desktop and mobile widths; 390px matrix scroll remains contained, page has no horizontal overflow; mobile advisor receives context."
+  },
+  "contentStates": {
+    "loading": {
+      "status": "pass",
+      "evidence": "Intercepted dashboard request was held until workspace loading skeleton was captured."
+    },
+    "empty": {
+      "status": "pass",
+      "evidence": "Legacy missing-matrix fixture omits Correlation without fabricating an empty child artifact or requesting data."
+    },
+    "error": {
+      "status": "pass",
+      "evidence": "Advisor POST /runs was locally rejected with explicit fixture 409 and visible composer error, preventing paid execution."
+    },
+    "partial": {
+      "status": "pass",
+      "evidence": "Drawdown fixture has two null values; rendered SVG keeps three disconnected segments without NaN."
+    },
+    "success": {
+      "status": "pass",
+      "evidence": "Four independent cards, exact context refs from both gestures, independent pointer/keyboard sorting and fixture reload persistence passed."
+    },
+    "permission": {
+      "status": "not-applicable",
+      "reason": "Fixture browser owns no server account and tests no authorization. Owned-parent, stale/forged reference checks belong to scoped backend unit tests."
+    }
+  },
+  "renderedEvidence": [
+    {
+      "viewport": "1440x900",
+      "artifact": "desktop-independent-cards.png",
+      "observation": "Workspace entry with Backtest. This application scrolls the workspace internally; the other cards have separate captures."
+    },
+    {
+      "viewport": "1440x900",
+      "artifact": "desktop-drawdown-card.png",
+      "observation": "Standalone Drawdown card with independent header, drag handle, percentage axis and disconnected segments for null observations."
+    },
+    {
+      "viewport": "1440x900",
+      "artifact": "desktop-risk-card.png",
+      "observation": "Risk contribution card ends after the bar chart; the correlation table is not appended."
+    },
+    {
+      "viewport": "1440x900",
+      "artifact": "desktop-correlation-card.png",
+      "observation": "Standalone Correlation matrix card with its own title, provenance, drag handle and complete matrix."
+    },
+    {
+      "viewport": "390x844",
+      "artifact": "mobile-correlation.png",
+      "observation": "Narrow correlation card with contained horizontal table and separate title/drag handle."
+    },
+    {
+      "viewport": "390x844",
+      "artifact": "mobile-advisor-context.png",
+      "observation": "Mobile advisor with only Drawdown attached."
+    }
+  ],
+  "observations": [
+    "Four separate sibling chart widgets, each with one drag handle; parent charts contain no appended child chart. Drawdown has three path segments for two null gaps.",
+    "Right-click Ask AI and real pointer drag to advisor each submit only the chosen derived artifact ID, exact snapshot and revision. All four POST /runs requests were fulfilled locally with 409 before any real run.",
+    "Pointer sorting moves Correlation independently of Risk; keyboard actions move Drawdown independently of Backtest. Both order changes survive reload using intercepted GET dashboard / PUT layout state. No database writes occurred.",
+    "Four browser-only artifact_ready events verify SSE replacement: fresh actual Risk/Backtest removes its stale actual child, retains target/proposal children with their original snapshots, and later child events restore the actual cards with replacement snapshots. No EventSource request, model reply, or agent progress was sent to a server.",
+    "Legacy fixture without a saved matrix renders Risk normally and omits Correlation, even with its old layout entry present; no additional API request was made.",
+    "At 390x844 the matrix scrolls horizontally inside its keyboard-focusable region without document overflow. Right-click Ask AI opens the mobile advisor with Drawdown attached. Reduced motion leaves drag-ghost rotation at zero."
+  ],
+  "capturedRunPayloads": [
+    {
+      "question": "Explain this drawdown chart.",
+      "context_refs": [
+        {
+          "kind": "artifact",
+          "id": "chart-fixture-actual-performance:drawdown:v1",
+          "snapshot_id": "chart-fixture-actual-snapshot",
+          "revision": 7
+        }
+      ],
+      "attachment_ids": []
+    },
+    {
+      "question": "Explain this drawdown chart.",
+      "context_refs": [
+        {
+          "kind": "artifact",
+          "id": "chart-fixture-actual-performance:drawdown:v1",
+          "snapshot_id": "chart-fixture-actual-snapshot",
+          "revision": 7
+        }
+      ],
+      "attachment_ids": []
+    },
+    {
+      "question": "Explain this correlation chart.",
+      "context_refs": [
+        {
+          "kind": "artifact",
+          "id": "chart-fixture-actual-risk:correlation:v1",
+          "snapshot_id": "chart-fixture-actual-snapshot",
+          "revision": 7
+        }
+      ],
+      "attachment_ids": []
+    },
+    {
+      "question": "Explain this correlation chart.",
+      "context_refs": [
+        {
+          "kind": "artifact",
+          "id": "chart-fixture-actual-risk:correlation:v1",
+          "snapshot_id": "chart-fixture-actual-snapshot",
+          "revision": 7
+        }
+      ],
+      "attachment_ids": []
+    }
+  ],
+  "fixtureLayoutWrites": [
+    {
+      "widget_order": [
+        "performance",
+        "drawdown",
+        "correlation",
+        "risk",
+        "holdings"
+      ]
+    },
+    {
+      "widget_order": [
+        "drawdown",
+        "performance",
+        "correlation",
+        "risk",
+        "holdings"
+      ]
+    }
+  ],
+  "apiRequests": [
+    {
+      "method": "GET",
+      "path": "/me"
+    },
+    {
+      "method": "GET",
+      "path": "/dashboard"
+    },
+    {
+      "method": "GET",
+      "path": "/profile"
+    },
+    {
+      "method": "GET",
+      "path": "/questionnaire"
+    },
+    {
+      "method": "POST",
+      "path": "/runs"
+    },
+    {
+      "method": "GET",
+      "path": "/me"
+    },
+    {
+      "method": "GET",
+      "path": "/dashboard"
+    },
+    {
+      "method": "GET",
+      "path": "/profile"
+    },
+    {
+      "method": "GET",
+      "path": "/questionnaire"
+    },
+    {
+      "method": "POST",
+      "path": "/runs"
+    },
+    {
+      "method": "GET",
+      "path": "/me"
+    },
+    {
+      "method": "GET",
+      "path": "/dashboard"
+    },
+    {
+      "method": "GET",
+      "path": "/profile"
+    },
+    {
+      "method": "GET",
+      "path": "/questionnaire"
+    },
+    {
+      "method": "POST",
+      "path": "/runs"
+    },
+    {
+      "method": "GET",
+      "path": "/me"
+    },
+    {
+      "method": "GET",
+      "path": "/dashboard"
+    },
+    {
+      "method": "GET",
+      "path": "/profile"
+    },
+    {
+      "method": "GET",
+      "path": "/questionnaire"
+    },
+    {
+      "method": "POST",
+      "path": "/runs"
+    },
+    {
+      "method": "GET",
+      "path": "/me"
+    },
+    {
+      "method": "GET",
+      "path": "/dashboard"
+    },
+    {
+      "method": "GET",
+      "path": "/profile"
+    },
+    {
+      "method": "GET",
+      "path": "/questionnaire"
+    },
+    {
+      "method": "PUT",
+      "path": "/layout"
+    },
+    {
+      "method": "GET",
+      "path": "/me"
+    },
+    {
+      "method": "GET",
+      "path": "/dashboard"
+    },
+    {
+      "method": "GET",
+      "path": "/profile"
+    },
+    {
+      "method": "GET",
+      "path": "/questionnaire"
+    },
+    {
+      "method": "PUT",
+      "path": "/layout"
+    },
+    {
+      "method": "GET",
+      "path": "/me"
+    },
+    {
+      "method": "GET",
+      "path": "/dashboard"
+    },
+    {
+      "method": "GET",
+      "path": "/profile"
+    },
+    {
+      "method": "GET",
+      "path": "/questionnaire"
+    },
+    {
+      "method": "GET",
+      "path": "/me"
+    },
+    {
+      "method": "GET",
+      "path": "/dashboard"
+    },
+    {
+      "method": "GET",
+      "path": "/profile"
+    },
+    {
+      "method": "GET",
+      "path": "/questionnaire"
+    },
+    {
+      "method": "GET",
+      "path": "/me"
+    },
+    {
+      "method": "GET",
+      "path": "/dashboard"
+    },
+    {
+      "method": "GET",
+      "path": "/profile"
+    },
+    {
+      "method": "GET",
+      "path": "/questionnaire"
+    },
+    {
+      "method": "GET",
+      "path": "/me"
+    },
+    {
+      "method": "GET",
+      "path": "/dashboard"
+    },
+    {
+      "method": "GET",
+      "path": "/profile"
+    },
+    {
+      "method": "GET",
+      "path": "/questionnaire"
+    }
+  ],
+  "unexpectedApiRequests": [],
+  "browserPageErrors": []
+}

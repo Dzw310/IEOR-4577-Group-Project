@@ -4,11 +4,12 @@ from __future__ import annotations
 
 import asyncio
 import json
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 from uuid import uuid4
 
 from riskdesk import store
 from riskdesk.agent_client import call_mcp, delegate
+from riskdesk.analysis_window import window_dates
 from riskdesk.config import settings
 from riskdesk.worker import invested_weights
 
@@ -26,12 +27,13 @@ async def initialize_demo() -> dict:
         )
 
     symbols = sorted({h["symbol"] for h in portfolio["holdings"] if h["quantity"] > 0} | {"SPY"})
-    end = datetime.now(timezone.utc).date()
+    window = portfolio.get("analysis_window", {"years": 3, "version": 0})
+    start, end = window_dates(window["years"], datetime.now(timezone.utc).date())
     market = await call_mcp(
         "market_get_prices",
         {
             "symbols": symbols,
-            "start": (end - timedelta(days=3 * 365)).isoformat(),
+            "start": start.isoformat(),
             "end": end.isoformat(),
             "refresh": True,
         },
@@ -39,12 +41,16 @@ async def initialize_demo() -> dict:
         "initialization",
         record,
     )
+    weights = invested_weights(portfolio["holdings"], market["latest_prices"])
     metadata = {
         "run_id": run_id,
         "revision": portfolio["revision"],
         "profile_version": portfolio["profile"]["version"],
         "portfolio_version": portfolio["portfolio_version"],
         "portfolio_state": "actual",
+        "holdings_version": portfolio["holdings_version"],
+        "analysis_weights": weights,
+        "analysis_window": {**window, "start": start.isoformat(), "end": end.isoformat()},
     }
     result = await delegate(
         "quant",
@@ -55,7 +61,7 @@ async def initialize_demo() -> dict:
             "profile": portfolio["profile"],
             "holdings": portfolio["holdings"],
             "snapshot_id": market["snapshot_id"],
-            "weights": invested_weights(portfolio["holdings"], market["latest_prices"]),
+            "weights": weights,
             "metadata": metadata,
         },
         record,
@@ -65,9 +71,11 @@ async def initialize_demo() -> dict:
         "expected_profile_version": portfolio["profile"]["version"],
         "expected_holdings_version": portfolio["holdings_version"],
         "expected_revision": portfolio["revision"],
+        "expected_analysis_window": window,
         "valuation": {
             "prices": market["latest_prices"],
             "prices_as_of": market.get("latest_prices_as_of", {}),
+            "fetched_at": market.get("fetched_at"),
             "data_as_of": market["data_as_of"],
             "source": market["source"],
             "snapshot_id": market["snapshot_id"],
