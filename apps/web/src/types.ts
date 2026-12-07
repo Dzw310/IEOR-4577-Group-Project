@@ -88,6 +88,19 @@ export interface Artifact {
       proposal?: number | null;
     }[];
     historical_count?: number;
+    performance?: {
+      annualized_return: number;
+      annualized_volatility: number;
+      sharpe_ratio: number | null;
+      max_drawdown: number;
+      beta: number | null;
+      sortino_ratio: number | null;
+    };
+    correlation?: {
+      symbols: string[];
+      values: (number | null)[][];
+      observations: number;
+    };
   };
 }
 export interface ContextRef {

@@ -131,6 +131,9 @@ export function BacktestChart({
           </div>
         </fieldset>
       )}
+      {artifact.data.performance && (
+        <PerformanceMetrics metrics={artifact.data.performance} />
+      )}
       <LineChart
         artifact={artifact}
         benchmarks={benchmarks}
@@ -138,6 +141,79 @@ export function BacktestChart({
       />
       <PortfolioDrawdown artifact={artifact} />
     </>
+  );
+}
+
+function PerformanceMetrics({
+  metrics,
+}: {
+  metrics: NonNullable<Artifact["data"]["performance"]>;
+}) {
+  const items = [
+    ["Annualized return", number(metrics.annualized_return, "percent")],
+    ["Annualized volatility", number(metrics.annualized_volatility, "percent")],
+    ["Sharpe ratio", metrics.sharpe_ratio?.toFixed(2)],
+    ["Maximum drawdown", number(metrics.max_drawdown, "percent")],
+    ["Beta vs. SPY", metrics.beta?.toFixed(2)],
+    ["Sortino ratio", metrics.sortino_ratio?.toFixed(2)],
+  ];
+  return (
+    <section className="performance-summary" aria-label="Portfolio performance metrics">
+      <h3>Performance metrics</h3>
+      <dl>
+        {items.map(([label, value]) => (
+          <div key={label}>
+            <dt>{label}</dt>
+            <dd>{value ?? <abbr title="Unavailable">—</abbr>}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  );
+}
+
+function CorrelationMatrix({
+  matrix,
+}: {
+  matrix: NonNullable<Artifact["data"]["correlation"]>;
+}) {
+  const { symbols, values, observations } = matrix;
+  return (
+    <section className="correlation-section" aria-label="Correlation matrix">
+      <h3>Correlation matrix</h3>
+      <div className="correlation-scroll" tabIndex={0} role="region" aria-label="Asset correlations">
+        <table>
+          <caption>Pearson · {number(observations)} return observations</caption>
+          <thead>
+            <tr>
+              <th scope="col">Asset</th>
+              {symbols.map((symbol) => <th key={symbol} scope="col">{symbol}</th>)}
+            </tr>
+          </thead>
+          <tbody>
+            {symbols.map((symbol, row) => (
+              <tr key={symbol}>
+                <th scope="row">{symbol}</th>
+                {symbols.map((column, col) => {
+                  const value = values[row][col];
+                  const color = value === null ? undefined : value < 0 ? "224 160 107" : "76 211 187";
+                  return (
+                    <td
+                      key={column}
+                      style={value === null ? undefined : {
+                        backgroundColor: `rgb(${color} / ${0.06 + Math.abs(value) * 0.35})`,
+                      }}
+                    >
+                      {value === null ? <abbr title="Unavailable">—</abbr> : value.toFixed(2)}
+                    </td>
+                  );
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
   );
 }
 
@@ -175,7 +251,12 @@ export function ArtifactChart({ artifact }: { artifact: Artifact }) {
   if (artifact.kind === "allocation")
     return <AllocationChart artifact={artifact} />;
   if (artifact.kind === "risk" && artifact.data.rows)
-    return <AllocationChart artifact={artifact} />;
+    return (
+      <>
+        <AllocationChart artifact={artifact} />
+        {artifact.data.correlation && <CorrelationMatrix matrix={artifact.data.correlation} />}
+      </>
+    );
   return <LineChart key={artifact.id} artifact={artifact} />;
 }
 function AllocationChart({ artifact }: { artifact: Artifact }) {

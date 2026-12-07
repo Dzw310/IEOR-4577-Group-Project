@@ -713,6 +713,72 @@ button {
   font-size: 13px;
   font-weight: 500;
 }
+.performance-summary,
+.correlation-section {
+  min-width: 0;
+  margin: 12px 16px;
+}
+.performance-summary h3,
+.correlation-section h3 {
+  font-size: 13px;
+  font-weight: 500;
+  margin: 0 0 8px;
+}
+.performance-summary dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 125px), 1fr));
+  gap: 1px;
+  overflow: hidden;
+  margin: 0;
+  border: 1px solid #243443;
+  border-radius: 6px;
+  background: #243443;
+}
+.performance-summary dl > div {
+  padding: 8px 10px;
+  background: #13222c;
+}
+.performance-summary dt,
+.correlation-scroll caption {
+  color: #aebfcb;
+  font-size: 11px;
+}
+.performance-summary dd {
+  margin: 4px 0 0;
+  font: 14px var(--mono);
+}
+.correlation-section {
+  border-top: 1px solid #243443;
+  padding-top: 12px;
+}
+.correlation-scroll {
+  overflow-x: auto;
+}
+.correlation-scroll table {
+  min-width: 100%;
+  border-spacing: 2px;
+  font: 11px var(--mono);
+  white-space: nowrap;
+}
+.correlation-scroll caption {
+  text-align: left;
+  padding-bottom: 6px;
+}
+.correlation-scroll th,
+.correlation-scroll td {
+  padding: 6px 8px;
+  text-align: center;
+}
+.correlation-scroll th[scope="row"] {
+  position: sticky;
+  left: 0;
+  text-align: left;
+  background: #13222c;
+}
+.correlation-scroll td {
+  border-radius: 3px;
+  background: #13222c;
+}
 .benchmark-picker {
   min-inline-size: 0;
   margin: 4px 16px 8px;
