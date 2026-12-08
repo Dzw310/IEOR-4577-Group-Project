@@ -2,6 +2,12 @@
 
 An English portfolio workbench for investors who want a complete allocation and periodic review. The current application replaces the retired Langflow and Streamlit prototypes. It combines editable investment preferences, actual holdings, candidate allocations, deterministic charts and one streaming advisor backed by three A2A specialists.
 
+## Pitch film
+
+The 90-second film below is built from the real application UI: every dashboard number, chart and activity line is transcribed from captured stack state — no invented figures. The two product journeys it covers are the drift-review flow and the generate-then-accept flow, ending with the rule the app enforces: accepting a proposal updates the target only, never trades.
+
+<video src="docs/pitch-film.mp4" controls muted playsinline width="100%" title="Risk Desk pitch film (90 s)"></video>
+
 ## Run locally
 
 Install and start Docker with Compose. On a **fresh checkout**, generate private configuration:
@@ -107,3 +113,4 @@ Python 3.11 and Node 22.12+ are the local development baselines; runtime depende
 | [Rebuild baseline](reports/rebuild-validation.md) | Preserved initial implementation checks, superseded by systematic validation |
 | `reports/frontend-validation/` | Rendered screenshots and browser observations; fixtures explicitly labeled |
 | `archive/legacy-evidence/` | Historical course evidence, not active application code |
+| `docs/pitch-film.mp4` | Committed delivery copy of the pitch film embedded above |
