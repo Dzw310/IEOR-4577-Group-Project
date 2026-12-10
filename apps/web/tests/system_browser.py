@@ -22,8 +22,11 @@ SESSION = PRIVATE / "frontend-session.json"
 
 
 def record(ident, status, note, screenshot=None):
-    matrix = json.loads(MATRIX.read_text())
-    item = next(x for x in matrix["features"] if x["id"] == ident)
+    matrix = json.loads(MATRIX.read_text()) if MATRIX.exists() else {"features": []}
+    item = next((x for x in matrix["features"] if x["id"] == ident), None)
+    if item is None:
+        item = {"id": ident}
+        matrix["features"].append(item)
     item.setdefault("attempts", []).append({"status": status, "note": note})
     item.update(status=status, note=note)
     if screenshot:

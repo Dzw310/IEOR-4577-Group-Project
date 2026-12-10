@@ -1,0 +1,245 @@
+{
+  "scope": "Systematic frontend QA. Actual integrations and deterministic fixtures are recorded separately; pending is not a pass.",
+  "updated_at": "2026-12-02",
+  "features": [
+    {
+      "id": "registration",
+      "mode": "actual",
+      "status": "pending",
+      "note": "",
+      "attempts": []
+    },
+    {
+      "id": "onboarding_required_validation",
+      "mode": "actual",
+      "status": "pending",
+      "note": "",
+      "attempts": []
+    },
+    {
+      "id": "onboarding_all_question_types",
+      "mode": "actual",
+      "status": "pending",
+      "attempts": [],
+      "note": ""
+    },
+    {
+      "id": "profile_conditional_crypto",
+      "mode": "actual",
+      "status": "pending",
+      "attempts": [],
+      "note": ""
+    },
+    {
+      "id": "profile_edit_reload",
+      "mode": "actual",
+      "status": "pending",
+      "attempts": [],
+      "note": ""
+    },
+    {
+      "id": "holdings_manual_add_edit_remove",
+      "mode": "actual",
+      "status": "pending",
+      "attempts": [],
+      "note": ""
+    },
+    {
+      "id": "holdings_invalid_input",
+      "mode": "actual",
+      "status": "pending",
+      "attempts": [],
+      "note": ""
+    },
+    {
+      "id": "search_empty",
+      "mode": "actual",
+      "status": "pending",
+      "attempts": [],
+      "note": ""
+    },
+    {
+      "id": "actual_target_proposal",
+      "mode": "actual",
+      "status": "pending",
+      "attempts": [],
+      "note": ""
+    },
+    {
+      "id": "artifact_holding_metric_allocation_context",
+      "mode": "actual",
+      "status": "pending",
+      "attempts": [],
+      "note": ""
+    },
+    {
+      "id": "selection_and_image_context",
+      "mode": "actual",
+      "status": "pending",
+      "note": "",
+      "attempts": []
+    },
+    {
+      "id": "pointer_sort_and_chat_drag",
+      "mode": "actual",
+      "status": "pending",
+      "attempts": [],
+      "note": ""
+    },
+    {
+      "id": "keyboard_sort_persistence",
+      "mode": "actual",
+      "status": "pending",
+      "attempts": [],
+      "note": ""
+    },
+    {
+      "id": "image_upload_remove",
+      "mode": "actual",
+      "status": "pending",
+      "attempts": [],
+      "note": ""
+    },
+    {
+      "id": "upload_invalid_file",
+      "mode": "actual",
+      "status": "pending",
+      "attempts": [],
+      "note": ""
+    },
+    {
+      "id": "live_chat_streaming",
+      "mode": "actual",
+      "status": "pending",
+      "note": "",
+      "attempts": []
+    },
+    {
+      "id": "followup_tab",
+      "mode": "actual",
+      "status": "pending",
+      "note": "",
+      "attempts": []
+    },
+    {
+      "id": "cancel_and_reconnect",
+      "mode": "actual",
+      "status": "pending",
+      "note": "",
+      "attempts": []
+    },
+    {
+      "id": "dictation_record_discard",
+      "mode": "actual",
+      "status": "pending",
+      "attempts": [],
+      "note": ""
+    },
+    {
+      "id": "dictation_success",
+      "mode": "actual",
+      "status": "pending",
+      "note": "",
+      "attempts": []
+    },
+    {
+      "id": "dialogs_keyboard_focus",
+      "mode": "actual",
+      "status": "pending",
+      "attempts": [],
+      "note": ""
+    },
+    {
+      "id": "logout_login_persistence",
+      "mode": "actual",
+      "status": "pending",
+      "attempts": [],
+      "note": ""
+    },
+    {
+      "id": "reset_demo_isolation",
+      "mode": "actual",
+      "status": "pending",
+      "attempts": [],
+      "note": ""
+    },
+    {
+      "id": "desktop_mobile_visual",
+      "mode": "actual",
+      "status": "pending",
+      "attempts": [],
+      "note": ""
+    },
+    {
+      "id": "reduced_motion",
+      "mode": "actual",
+      "status": "pending",
+      "attempts": [],
+      "note": ""
+    },
+    {
+      "id": "loading_partial_errors",
+      "mode": "fixture",
+      "status": "pending",
+      "note": "",
+      "attempts": []
+    },
+    {
+      "id": "markdown_images_safe_html",
+      "mode": "fixture",
+      "status": "pending",
+      "note": "",
+      "attempts": []
+    },
+    {
+      "id": "stale_ref_and_recovery",
+      "mode": "actual + fixture",
+      "status": "pending",
+      "note": "",
+      "attempts": []
+    },
+    {
+      "id": "review_and_drift_reminders",
+      "mode": "actual",
+      "status": "pending",
+      "attempts": [],
+      "note": ""
+    },
+    {
+      "id": "chat_table_readability",
+      "mode": "actual",
+      "status": "pending",
+      "note": "",
+      "attempts": []
+    },
+    {
+      "id": "normal_and_reduced_motion_effects",
+      "mode": "actual",
+      "status": "pending",
+      "note": "",
+      "attempts": []
+    },
+    {
+      "id": "graph_keyboard_and_methods",
+      "mode": "actual",
+      "status": "pending",
+      "note": "",
+      "attempts": []
+    },
+    {
+      "id": "empty_account_build_action",
+      "mode": "fixture",
+      "status": "pending",
+      "note": "",
+      "attempts": []
+    },
+    {
+      "id": "composer_keyboard_permission_error",
+      "mode": "actual",
+      "status": "pending",
+      "note": "",
+      "attempts": []
+    }
+  ],
+  "model_semantics": "UI/transport passes do not establish semantic correctness; separate rubric and attempts live in ../live. Last freeform full-review narrative grade is controlled by the root validation report."
+}
