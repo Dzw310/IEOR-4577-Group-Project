@@ -12,6 +12,23 @@ import {
   Status,
 } from "./ui";
 
+const DECIMAL_DRAFT = /^\d*\.?\d*$/;
+const DECIMAL_VALUE = /^(?:\d+\.?\d*|\.\d+)$/;
+
+function decimalInputValue(value: number): string {
+  return value.toLocaleString("en-US", {
+    useGrouping: false,
+    maximumSignificantDigits: 21,
+  });
+}
+
+function isValidAmount(value: string): boolean {
+  const amount = Number(value);
+  return DECIMAL_VALUE.test(value) && Number.isFinite(amount)
+    && amount >= 0 && amount <= 1e12
+    && !(amount === 0 && /[1-9]/.test(value));
+}
+
 export function HoldingsEditor({
   holdings,
   cash,
@@ -24,9 +41,9 @@ export function HoldingsEditor({
   onSaved: () => void;
 }) {
   const [rows, setRows] = useState(
-      holdings.map((h) => ({ symbol: h.symbol, quantity: String(h.quantity) })),
+      holdings.map((h) => ({ symbol: h.symbol, quantity: decimalInputValue(h.quantity) })),
     ),
-    [cashValue, setCash] = useState(String(cash)),
+    [cashValue, setCash] = useState(decimalInputValue(cash)),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false);
   async function save() {
@@ -37,13 +54,12 @@ export function HoldingsEditor({
         rows.some(
           (r) =>
             !r.symbol.trim() ||
-            r.quantity === "" ||
-            !Number.isFinite(Number(r.quantity)),
+            !isValidAmount(r.quantity),
         )
       )
-        throw Error("Complete each holding.");
-      if (cashValue === "" || !Number.isFinite(Number(cashValue)))
-        throw Error("Enter a cash balance.");
+        throw Error("Enter each symbol and a quantity between 0 and 1 trillion.");
+      if (!isValidAmount(cashValue))
+        throw Error("Enter a cash balance between 0 and 1 trillion USD.");
       await api(
         "/holdings",
         json("PUT", {
@@ -93,17 +109,19 @@ export function HoldingsEditor({
                 Quantity
                 <input
                   aria-label={`Quantity ${i + 1}`}
-                  type="number"
-                  min="0"
-                  step="any"
+                  type="text"
+                  inputMode="decimal"
+                  pattern={DECIMAL_VALUE.source}
                   value={r.quantity}
-                  onChange={(e) =>
+                  onChange={(e) => {
+                    const value = e.target.value;
+                    if (!DECIMAL_DRAFT.test(value)) return;
                     setRows(
                       rows.map((x, n) =>
-                        n === i ? { ...x, quantity: e.target.value } : x,
+                        n === i ? { ...x, quantity: value } : x,
                       ),
-                    )
-                  }
+                    );
+                  }}
                   required
                 />
               </label>
@@ -124,11 +142,13 @@ export function HoldingsEditor({
           <label className="form-label">
             Cash · USD
             <input
-              type="number"
-              min="0"
-              step="any"
+              type="text"
+              inputMode="decimal"
+              pattern={DECIMAL_VALUE.source}
               value={cashValue}
-              onChange={(e) => setCash(e.target.value)}
+              onChange={(e) => {
+                if (DECIMAL_DRAFT.test(e.target.value)) setCash(e.target.value);
+              }}
               required
             />
           </label>

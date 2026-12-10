@@ -55,13 +55,31 @@ export interface Allocation {
   holdings_version: number;
   source_run_id?: string;
 }
+export type AnalysisYears = 1 | 3 | 5;
+export interface AnalysisWindow {
+  years: AnalysisYears;
+  version: number;
+}
 export interface Artifact {
   id: string;
   widget_id: string;
   title: string;
-  kind: "line" | "allocation" | "scenario" | "risk";
+  kind: "line" | "allocation" | "scenario" | "risk" | "correlation";
   portfolio_state: "actual" | "target" | "proposal";
-  analysis_kind: "valuation" | "backtest" | "scenario" | "risk";
+  analysis_kind:
+    | "valuation"
+    | "backtest"
+    | "drawdown"
+    | "scenario"
+    | "risk"
+    | "correlation";
+  source_artifact_id?: string;
+  analysis_window?: AnalysisWindow & { start: string; end: string };
+  analysis_weights?: Record<string, number>;
+  allocation_id?: string;
+  allocation_version?: number;
+  allocation_source_run_id?: string;
+  holdings_version?: number;
   snapshot_id: string;
   run_id: string;
   revision: number;
@@ -88,6 +106,19 @@ export interface Artifact {
       proposal?: number | null;
     }[];
     historical_count?: number;
+    performance?: {
+      annualized_return: number;
+      annualized_volatility: number;
+      sharpe_ratio: number | null;
+      max_drawdown: number;
+      beta: number | null;
+      sortino_ratio: number | null;
+    };
+    correlation?: {
+      symbols: string[];
+      values: (number | null)[][];
+      observations: number;
+    };
   };
 }
 export interface ContextRef {
@@ -117,6 +148,7 @@ export interface Upload {
   mime_type: string;
 }
 export interface Dashboard {
+  analysis_window?: AnalysisWindow;
   notices?: {
     id: string;
     kind: "allocation_drift" | "review_due";

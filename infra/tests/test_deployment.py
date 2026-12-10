@@ -160,6 +160,11 @@ def test_gke_environment_and_agent_discovery_references_resolve(manifests):
                     assert value["configMapKeyRef"]["key"] in config
             if container["name"] in {"planner", "research", "quant"}:
                 assert any(e["name"] == container["name"].upper() + "_URL" for e in container["env"])
+            if container["name"] == "api":
+                mcp = next(e for e in container["env"] if e["name"] == "MCP_URL")
+                assert config[mcp["valueFrom"]["configMapKeyRef"]["key"]] == "http://mcp:8200/mcp"
+                quant = next(e for e in container["env"] if e["name"] == "QUANT_URL")
+                assert config[quant["valueFrom"]["configMapKeyRef"]["key"]] == "http://quant:8103"
 
 
 def test_compose_exposes_only_local_web_and_mounts_worker_read_only():
@@ -170,6 +175,10 @@ def test_compose_exposes_only_local_web_and_mounts_worker_read_only():
             assert all(str(port).startswith("127.0.0.1:") for port in service["ports"])
     assert "uploads:/data" in services["api"]["volumes"]
     assert "uploads:/data:ro" in services["worker"]["volumes"]
+    assert services["api"]["environment"]["MCP_URL"] == "http://mcp:8200/mcp"
+    assert services["api"]["depends_on"]["mcp"]["condition"] == "service_healthy"
+    assert services["api"]["environment"]["QUANT_URL"] == "http://quant:8103"
+    assert services["api"]["depends_on"]["quant"]["condition"] == "service_healthy"
     for name in ("planner", "research", "quant"):
         assert services[name]["environment"][name.upper() + "_URL"].startswith(f"http://{name}:")
 

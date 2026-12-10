@@ -34,6 +34,7 @@ import { api, ApiError, json, runEvents, setCsrfToken } from "./api";
 import type {
   Activity,
   Allocation,
+  AnalysisYears,
   Artifact,
   ContextItem,
   Dashboard,
@@ -55,6 +56,7 @@ import {
   Status,
   dateLabel,
   number,
+  visibleDataSource,
 } from "./components/ui";
 import {
   FlapNumber,
@@ -74,6 +76,16 @@ type Menu = {
   items: ContextItem[];
   widget?: string;
   artifact?: Artifact;
+};
+// Keep the exchange UI out of the course presentation until live sync is needed.
+const SHOW_OKX_CONNECTION = false;
+const DEFAULT_ANALYSIS_WINDOW = { years: 3, version: 0 } as const;
+const analysisWindow = (data: Dashboard | null) =>
+  data?.analysis_window ?? DEFAULT_ANALYSIS_WINDOW;
+const matchesAnalysisWindow = (artifact: Artifact, data: Dashboard) => {
+  const expected = analysisWindow(data);
+  const actual = artifact.analysis_window ?? DEFAULT_ANALYSIS_WINDOW;
+  return actual.years === expected.years && actual.version === expected.version;
 };
 
 export default function App() {
@@ -141,6 +153,27 @@ function Workspace({ user, onLogout }: { user: User; onLogout: () => void }) {
     [accepting, setAccepting] = useState(false),
     [filter, setFilter] = useState("");
   const [noticesOpen, setNoticesOpen] = useState(false);
+  const [valuationBusy, setValuationBusy] = useState(false);
+  const [valuationError, setValuationError] = useState("");
+  const [analysisPending, setAnalysisPending] = useState<AnalysisYears | null>(null);
+  const [analysisFailure, setAnalysisFailure] = useState<{
+    years: AnalysisYears;
+    message: string;
+  } | null>(null);
+  const analysisRequest = useRef<{
+    years: AnalysisYears;
+    windowVersion: number;
+    holdingsVersion: number;
+    profileVersion: number;
+    portfolioVersion: number;
+    controller: AbortController;
+  } | null>(null);
+  const valuationAttempts = useRef(new Set<number>());
+  const valuationRequest = useRef<{
+    version: number;
+    controller: AbortController;
+  } | null>(null);
+  const loadSequence = useRef(0);
   const noticeRef = useRef<HTMLDivElement>(null);
   const activeRun = useRef<string | null>(null),
     stateRef = useRef<Dashboard | null>(null),
@@ -169,6 +202,7 @@ function Workspace({ user, onLogout }: { user: User; onLogout: () => void }) {
   }, [noticesOpen]);
   const load = useCallback(
     async (initial = false) => {
+      const sequence = ++loadSequence.current;
       if (initial) setLoading(true);
       else setRefreshing(true);
       setError("");
@@ -178,6 +212,9 @@ function Workspace({ user, onLogout }: { user: User; onLogout: () => void }) {
           api<Profile>("/profile"),
           api<Questionnaire>("/questionnaire"),
         ]);
+        if (sequence !== loadSequence.current) return;
+        if (stateRef.current && data.holdings_version < stateRef.current.holdings_version) return;
+        stateRef.current = data;
         setDashboard(data);
         setProfile(p);
         setQuestionnaire(q);
@@ -191,18 +228,199 @@ function Workspace({ user, onLogout }: { user: User; onLogout: () => void }) {
           }
         }
       } catch (e) {
+        if (sequence !== loadSequence.current) return;
         if (e instanceof ApiError && e.status === 401) {
           onLogout();
           return;
         }
         setError((e as Error).message);
       } finally {
-        setLoading(false);
-        setRefreshing(false);
+        if (sequence === loadSequence.current) {
+          setLoading(false);
+          setRefreshing(false);
+        }
       }
     },
     [onLogout],
   );
+  const refreshValuation = useCallback(async (refresh = true) => {
+    const current = stateRef.current;
+    if (!current?.holdings.length) {
+      if (refresh) await load();
+      return;
+    }
+    const version = current.holdings_version;
+    if (valuationRequest.current?.version === version) return;
+    valuationRequest.current?.controller.abort();
+    const request = { version, controller: new AbortController() };
+    valuationRequest.current = request;
+    valuationAttempts.current.add(version);
+    const sequence = loadSequence.current;
+    setValuationBusy(true);
+    setValuationError("");
+    try {
+      const result = await api<Dashboard>("/holdings/refresh", {
+        ...json("POST", { expected_holdings_version: version, refresh }),
+        signal: request.controller.signal,
+      });
+      if (valuationRequest.current !== request) return;
+      if (sequence !== loadSequence.current) {
+        await load();
+        return;
+      }
+      setDashboard((latest) => {
+        if (!latest || latest.holdings_version !== version || result.holdings_version !== version) return latest;
+        const samePlan = latest.profile_version === result.profile_version
+          && latest.portfolio_version === result.portfolio_version;
+        // Merge valuation only: SSE messages, charts, layout and new plan state may
+        // have changed while the price request was in flight.
+        return {
+          ...latest,
+          holdings: result.holdings,
+          metrics: result.metrics,
+          valuation_as_of: result.valuation_as_of,
+          coverage: result.coverage,
+          ...(samePlan ? {
+            notices: result.notices,
+            artifacts: [
+              ...latest.artifacts.filter((a) => a.widget_id !== "allocation"),
+              ...result.artifacts.filter((a) => a.widget_id === "allocation"),
+            ],
+          } : {}),
+        };
+      });
+    } catch (e) {
+      if (request.controller.signal.aborted || valuationRequest.current !== request) return;
+      if (e instanceof ApiError && e.status === 401) {
+        onLogout();
+      } else if (e instanceof ApiError && e.status === 409) {
+        await load();
+        if (stateRef.current?.holdings_version === version
+          && stateRef.current.holdings.some((holding) => holding.price == null || holding.value == null)) {
+          setValuationError("Prices could not be updated. Try again.");
+        }
+      } else if (sequence === loadSequence.current && stateRef.current?.holdings_version === version) {
+        setValuationError("Prices could not be updated. Try again.");
+      }
+    } finally {
+      if (valuationRequest.current === request) {
+        valuationRequest.current = null;
+        setValuationBusy(false);
+      }
+    }
+  }, [load, onLogout]);
+  const changeAnalysisWindow = useCallback(async (years: AnalysisYears) => {
+    const current = stateRef.current;
+    if (!current || analysisRequest.current || years === analysisWindow(current).years) return;
+    const request = {
+      years,
+      windowVersion: analysisWindow(current).version,
+      holdingsVersion: current.holdings_version,
+      profileVersion: current.profile_version,
+      portfolioVersion: current.portfolio_version,
+      controller: new AbortController(),
+    };
+    const sameInputs = (data: Dashboard | null) => data
+      && data.holdings_version === request.holdingsVersion
+      && data.profile_version === request.profileVersion
+      && data.portfolio_version === request.portfolioVersion;
+    analysisRequest.current = request;
+    const sequence = loadSequence.current;
+    setAnalysisPending(years);
+    setAnalysisFailure(null);
+    try {
+      const result = await api<Dashboard>("/analysis/window", {
+        ...json("POST", {
+          years,
+          expected_version: request.windowVersion,
+          expected_holdings_version: request.holdingsVersion,
+          expected_profile_version: request.profileVersion,
+          expected_portfolio_version: request.portfolioVersion,
+        }),
+        signal: request.controller.signal,
+      });
+      if (analysisRequest.current !== request) return;
+      if (sequence !== loadSequence.current || !sameInputs(stateRef.current)) {
+        await load();
+        return;
+      }
+      if (!sameInputs(result)
+        || result.analysis_window?.years !== years
+        || result.analysis_window.version !== request.windowVersion + 1
+        || result.artifacts.some((artifact) => artifact.analysis_kind !== "valuation"
+          && !matchesAnalysisWindow(artifact, result))) {
+        throw new Error("Analysis response does not match the requested window.");
+      }
+      setDashboard((latest) => {
+        if (!latest || !sameInputs(latest)
+          || analysisWindow(latest).version !== request.windowVersion) return latest;
+        // Replace the analysis set together. Quotes, conversation and layout may
+        // have changed independently while the numerical analysis was running.
+        return {
+          ...latest,
+          analysis_window: result.analysis_window,
+          artifacts: [
+            ...latest.artifacts.filter((artifact) => artifact.analysis_kind === "valuation"),
+            ...result.artifacts.filter((artifact) => artifact.analysis_kind !== "valuation"),
+          ],
+        };
+      });
+      setMenu(null);
+      setMethod(null);
+    } catch (e) {
+      if (request.controller.signal.aborted || analysisRequest.current !== request) return;
+      if (e instanceof ApiError && e.status === 401) {
+        onLogout();
+      } else if (e instanceof ApiError && e.status === 409) {
+        await load();
+        if (analysisWindow(stateRef.current).years !== years) {
+          setAnalysisFailure({ years, message: "Portfolio changed. Try again." });
+        }
+      } else if (sequence === loadSequence.current && sameInputs(stateRef.current)) {
+        setAnalysisFailure({ years, message: "Analysis could not be updated. Try again." });
+      }
+    } finally {
+      if (analysisRequest.current === request) {
+        analysisRequest.current = null;
+        setAnalysisPending(null);
+      }
+    }
+  }, [load, onLogout]);
+  useEffect(() => {
+    if (!dashboard || !analysisRequest.current) return;
+    const request = analysisRequest.current;
+    if (dashboard.holdings_version !== request.holdingsVersion
+      || dashboard.profile_version !== request.profileVersion
+      || dashboard.portfolio_version !== request.portfolioVersion
+      || analysisWindow(dashboard).version !== request.windowVersion) {
+      request.controller.abort();
+      analysisRequest.current = null;
+      setAnalysisPending(null);
+      setAnalysisFailure(null);
+    }
+  }, [dashboard]);
+  useEffect(() => {
+    if (!dashboard) return;
+    if (valuationRequest.current && valuationRequest.current.version !== dashboard.holdings_version) {
+      valuationRequest.current.controller.abort();
+      valuationRequest.current = null;
+      setValuationBusy(false);
+      setValuationError("");
+    }
+    if (!dashboard.holdings.length) {
+      setValuationError("");
+      return;
+    }
+    if (!valuationAttempts.current.has(dashboard.holdings_version)
+      && dashboard.holdings.some((holding) => holding.price == null || holding.value == null)) {
+      void refreshValuation(false);
+    }
+  }, [dashboard, refreshValuation]);
+  useEffect(() => () => {
+    ++loadSequence.current;
+    valuationRequest.current?.controller.abort();
+    analysisRequest.current?.controller.abort();
+  }, []);
   useEffect(() => {
     void load(
       true,
@@ -265,15 +483,23 @@ function Workspace({ user, onLogout }: { user: User; onLogout: () => void }) {
         });
       if (event.type === "artifact_ready" && p.artifact) {
         const artifact = p.artifact as Artifact;
+        if (!stateRef.current || !matchesAnalysisWindow(artifact, stateRef.current)) return;
+        const derivedWidget =
+          artifact.analysis_kind === "backtest"
+            ? "drawdown"
+            : artifact.analysis_kind === "risk"
+              ? "correlation"
+              : null;
         setDashboard((data) =>
-          data
+          data && matchesAnalysisWindow(artifact, data)
             ? {
                 ...data,
                 artifacts: [
                   ...data.artifacts.filter(
                     (a) =>
-                      a.widget_id !== artifact.widget_id ||
-                      a.portfolio_state !== artifact.portfolio_state,
+                      a.portfolio_state !== artifact.portfolio_state ||
+                      (a.widget_id !== artifact.widget_id &&
+                        a.widget_id !== derivedWidget),
                   ),
                   artifact,
                 ],
@@ -352,7 +578,9 @@ function Workspace({ user, onLogout }: { user: User; onLogout: () => void }) {
       snapshot_id: a.snapshot_id,
       revision: a.revision,
     },
-    label: a.title,
+    label: a.analysis_kind === "valuation"
+      ? a.title
+      : `${a.title} · ${a.analysis_window?.years ?? 3}Y`,
   });
   const widgetContexts = (id: string): ContextItem[] => {
     if (id === "holdings")
@@ -715,10 +943,12 @@ function Workspace({ user, onLogout }: { user: User; onLogout: () => void }) {
             <LayoutDashboard size={20} />
             <span>Portfolio</span>
           </button>
-          <button className="nav-item" onClick={() => setDialog("connections")}>
-            <Link2 size={20} />
-            <span>Connections</span>
-          </button>
+          {SHOW_OKX_CONNECTION && (
+            <button className="nav-item" onClick={() => setDialog("connections")}>
+              <Link2 size={20} />
+              <span>Connections</span>
+            </button>
+          )}
           <button className="nav-item" onClick={() => setDialog("profile")}>
             <Settings2 size={20} />
             <span>Settings</span>
@@ -807,11 +1037,11 @@ function Workspace({ user, onLogout }: { user: User; onLogout: () => void }) {
               )}
             </div>
             <IconButton
-              label="Reload workspace"
-              onClick={() => void load()}
-              disabled={refreshing}
+              label="Refresh prices"
+              onClick={() => void refreshValuation()}
+              disabled={loading || refreshing || valuationBusy}
             >
-              {refreshing ? <Spinner /> : <RefreshCw size={17} />}
+              {refreshing || valuationBusy ? <Spinner /> : <RefreshCw size={17} />}
             </IconButton>
             <Button
               className={`primary ${needsPortfolio ? "build-portfolio-action" : ""}`}
@@ -846,16 +1076,47 @@ function Workspace({ user, onLogout }: { user: User; onLogout: () => void }) {
               </button>
             ))}
           </div>
+          <div className="analysis-window-control">
+            <span className="analysis-window-label" id="analysis-window-label">Analysis window</span>
+            <div
+              className="segmented analysis-window-options time-tabs"
+              role="group"
+              aria-labelledby="analysis-window-label"
+              aria-busy={analysisPending !== null}
+            >
+              {([1, 3, 5] as const).map((years) => (
+                <Button
+                  key={years}
+                  aria-label={`${years} ${years === 1 ? "year" : "years"}`}
+                  aria-pressed={analysisWindow(dashboard).years === years}
+                  className={[
+                    analysisWindow(dashboard).years === years ? "selected" : "",
+                    analysisPending === years ? "pending" : "",
+                  ].join(" ")}
+                  disabled={loading || refreshing || analysisPending !== null}
+                  onClick={() => void changeAnalysisWindow(years)}
+                >
+                  <span>{years}Y</span>
+                  {analysisPending === years && <span className="analysis-window-spinner"><Spinner /></span>}
+                </Button>
+              ))}
+            </div>
+            <span className="sr-only" role="status" aria-live="polite">
+              {analysisPending !== null ? `Recalculating ${analysisPending}Y analysis` : ""}
+            </span>
+          </div>
           <span className="as-of">
-            {dashboard?.valuation_as_of
+            {valuationBusy ? "Updating prices…" : dashboard?.valuation_as_of
               ? dateLabel(dashboard.valuation_as_of)
               : "No valuation"}
-            {dashboard?.coverage.status === "partial" && (
+            {!valuationBusy && dashboard?.coverage.status === "partial" && (
               <Status tone="warn">Partial</Status>
             )}
           </span>
         </div>
         {error && <ErrorNotice error={error} onRetry={() => void load()} />}
+        {valuationError && <ErrorNotice error={valuationError} onRetry={() => void refreshValuation()} />}
+        {analysisFailure && <ErrorNotice error={analysisFailure.message} onRetry={() => void changeAnalysisWindow(analysisFailure.years)} />}
         {loading ? (
           <div className="dashboard-loading" aria-label="Loading workspace">
             <div className="skeleton kpi-skeleton" />
@@ -992,23 +1253,20 @@ function Workspace({ user, onLogout }: { user: User; onLogout: () => void }) {
                   if (id !== "holdings" && !artifact) return null;
                   const title =
                     id === "holdings" ? "Holdings" : artifact!.title;
+                  const source = visibleDataSource(artifact?.source);
                   const renderHeader = (action?: React.ReactNode) => (
                     <div className="widget-header">
                       <div>
                         <h2>{title}</h2>
-                        {artifact && (
-                          <span className="artifact-meta">
-                            {artifact.portfolio_state} ·{" "}
-                            {artifact.analysis_kind} · r{artifact.revision}
-                          </span>
-                        )}
                       </div>
                       <div className="widget-actions">
                         {action}
-                        {artifact && (
+                        {(source || artifact?.status === "partial") && (
                           <span className="source-label">
-                            {artifact.source}
-                            {artifact.status === "partial" ? " · Partial" : ""}
+                            {source}
+                            {artifact?.status === "partial"
+                              ? `${source ? " · " : ""}Partial`
+                              : ""}
                           </span>
                         )}
                         {id === "holdings" && (
@@ -1127,8 +1385,12 @@ function Workspace({ user, onLogout }: { user: User; onLogout: () => void }) {
                                         </span>
                                       </td>
                                       <td>{number(h.quantity)}</td>
-                                      <td>{number(h.price, "currency")}</td>
-                                      <td>{number(h.value, "currency")}</td>
+                                      <td>{valuationBusy && h.price == null
+                                        ? <span className="skeleton valuation-cell" aria-label={`Updating ${h.symbol} price`} />
+                                        : number(h.price, "currency")}</td>
+                                      <td>{valuationBusy && h.value == null
+                                        ? <span className="skeleton valuation-cell" aria-label={`Updating ${h.symbol} value`} />
+                                        : number(h.value, "currency")}</td>
                                       <td>
                                         <span className="weight-cell">
                                           <span>
@@ -1173,8 +1435,8 @@ function Workspace({ user, onLogout }: { user: User; onLogout: () => void }) {
                               <strong>
                                 {number(dashboard.cash, "currency")}
                               </strong>
-                              <span className="table-coverage">
-                                {dashboard.coverage.status}
+                              <span className="table-coverage" role={valuationBusy ? "status" : undefined}>
+                                {valuationBusy ? "Updating prices…" : dashboard.coverage.status}
                               </span>
                             </div>
                           </>
@@ -1376,7 +1638,7 @@ function Workspace({ user, onLogout }: { user: User; onLogout: () => void }) {
           onSaved={() => void load()}
         />
       )}
-      {dialog === "connections" && dashboard && (
+      {SHOW_OKX_CONNECTION && dialog === "connections" && dashboard && (
         <Connections
           dashboard={dashboard}
           onClose={() => setDialog(null)}
@@ -1407,10 +1669,20 @@ function Workspace({ user, onLogout }: { user: User; onLogout: () => void }) {
               <dd>{method.method.name}</dd>
               <dt>Version</dt>
               <dd>{method.method.version}</dd>
-              <dt>Source</dt>
-              <dd>{method.source}</dd>
+              {visibleDataSource(method.source) && (
+                <>
+                  <dt>Source</dt>
+                  <dd>{visibleDataSource(method.source)}</dd>
+                </>
+              )}
               <dt>Data as of</dt>
               <dd>{dateLabel(method.data_as_of)}</dd>
+              {method.analysis_window && (
+                <>
+                  <dt>Analysis window</dt>
+                  <dd>{method.analysis_window.years}Y · {dateLabel(method.analysis_window.start)} — {dateLabel(method.analysis_window.end)}</dd>
+                </>
+              )}
               <dt>Snapshot</dt>
               <dd>{method.snapshot_id}</dd>
             </dl>

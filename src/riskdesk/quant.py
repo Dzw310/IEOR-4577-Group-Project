@@ -47,6 +47,50 @@ def benchmark_index(market: dict, symbol: str, dates: list[str]) -> list[float |
     return [round(price / base * 100, 6) if price is not None else None for price in valid]
 
 
+RETURN_STD_FLOOR = 1e-12
+
+
+def benchmark_beta(market: dict, dates: list[str], growth: np.ndarray) -> float | None:
+    """Compare portfolio and SPY moves over matching equity-session intervals."""
+    benchmark_prices = market.get("prices", {}).get("SPY", [])
+    if len(benchmark_prices) != len(market["dates"]):
+        return None
+    prices_by_date = dict(zip(market["dates"], benchmark_prices))
+    sessions = set(market.get("equity_session_dates") or [])
+    equity = np.array([
+        day in sessions if sessions else date.fromisoformat(day[:10]).weekday() < 5
+        for day in dates
+    ])
+    prices = np.array([prices_by_date[day] for day in dates], dtype=float)[equity]
+    portfolio = growth[equity]
+    valid = np.isfinite(prices) & (prices > 0)
+    pairs = valid[1:] & valid[:-1]
+    if pairs.sum() < 60:
+        return None
+    benchmark_returns = prices[1:][pairs] / prices[:-1][pairs] - 1
+    if np.std(benchmark_returns, ddof=1) <= RETURN_STD_FLOOR:
+        return None
+    paired_returns = portfolio[1:][pairs] / portfolio[:-1][pairs] - 1
+    covariance = np.cov(paired_returns, benchmark_returns, ddof=1)
+    return float(covariance[0, 1] / covariance[1, 1])
+
+
+def asset_correlation(symbols: list[str], returns: np.ndarray) -> dict:
+    centered = returns - returns.mean(axis=0)
+    scales = np.linalg.norm(centered, axis=0)
+    valid = scales > RETURN_STD_FLOOR * math.sqrt(len(returns) - 1)
+    normalized = np.divide(centered, scales, where=valid, out=np.zeros_like(centered))
+    coefficients = np.clip(normalized.T @ normalized, -1, 1)
+    return {
+        "symbols": symbols,
+        "values": [
+            [round(float(value), 8) if valid[i] and valid[j] else None for j, value in enumerate(row)]
+            for i, row in enumerate(coefficients)
+        ],
+        "observations": len(returns),
+    }
+
+
 def analyze_market(market: dict, weights: dict, profile: dict, metadata: dict) -> dict:
     constraint_warnings = []
     if metadata.get("portfolio_state") == "actual":
@@ -100,8 +144,19 @@ def analyze_market(market: dict, weights: dict, profile: dict, metadata: dict) -
     portfolio_returns = asset_returns @ np.array(list(weights.values()))
     growth = np.concatenate([[1.0], np.cumprod(1 + portfolio_returns)])
     annual_sessions = 365 if all_crypto else 252
-    volatility = float(np.std(portfolio_returns, ddof=1) * np.sqrt(annual_sessions))
+    annual_scale = math.sqrt(annual_sessions)
+    daily_mean = float(portfolio_returns.mean())
+    daily_volatility = float(np.std(portfolio_returns, ddof=1))
+    downside = float(np.sqrt(np.mean(np.minimum(portfolio_returns, 0) ** 2)))
     drawdown = growth / np.maximum.accumulate(growth) - 1
+    performance = {
+        "annualized_return": float(growth[-1] ** (annual_sessions / len(portfolio_returns)) - 1),
+        "annualized_volatility": daily_volatility * annual_scale,
+        "sharpe_ratio": daily_mean * annual_scale / daily_volatility if daily_volatility > RETURN_STD_FLOOR else None,
+        "max_drawdown": float(drawdown.min()),
+        "beta": benchmark_beta(market, aligned_dates, growth),
+        "sortino_ratio": daily_mean * annual_scale / downside if downside > RETURN_STD_FLOOR else None,
+    }
     warnings = constraint_warnings
     if available < requested:
         warnings.append(f"{available} of {requested} common-calendar observations available.")
@@ -141,9 +196,17 @@ def analyze_market(market: dict, weights: dict, profile: dict, metadata: dict) -
         "kind": "line",
         "analysis_kind": "backtest",
         "unit": "Index (100)",
-        "method": {"name": "Fixed-weight daily rebalanced", "version": "1", "assumptions": assumptions},
+        "method": {
+            "name": "Fixed-weight daily rebalanced",
+            "version": "2",
+            "assumptions": assumptions + [
+                "Sharpe and Sortino use a 0% annual risk-free rate and downside target",
+                "Beta uses SPY over matching equity-session intervals",
+            ],
+        },
         "data": {
             "dates": aligned_dates,
+            "performance": performance,
             "series": [{"id": "portfolio", "label": "Portfolio", "values": history}],
         },
     }
@@ -208,15 +271,19 @@ def analyze_market(market: dict, weights: dict, profile: dict, metadata: dict) -
         "kind": "risk",
         "analysis_kind": "risk",
         "unit": "Variance share",
-        "method": {"name": "Covariance contribution", "version": "1", "assumptions": assumptions},
+        "method": {
+            "name": "Covariance contribution",
+            "version": "2",
+            "assumptions": assumptions + ["Pearson correlation of aligned asset returns"],
+        },
         "data": {
-            "rows": [{"symbol": s, "actual": round(float(v), 8)} for s, v in zip(symbols, contributions)]
+            "rows": [{"symbol": s, "actual": round(float(v), 8)} for s, v in zip(symbols, contributions)],
+            "correlation": asset_correlation(symbols, asset_returns),
         },
     }
     metrics = {
         "total_return": float(growth[-1] - 1),
-        "annualized_volatility": volatility,
-        "max_drawdown": float(drawdown.min()),
+        **performance,
         "observations": available,
         "annual_sessions": annual_sessions,
     }

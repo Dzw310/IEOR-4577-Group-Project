@@ -1,7 +1,7 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { api } from "../api";
 import type { Artifact } from "../types";
-import { Empty, number, dateLabel } from "./ui";
+import { Empty, number, dateLabel, visibleDataSource } from "./ui";
 
 const colors = ["#70ead4", "#7e9bea", "#d6af77", "#b3c1ce", "#ba8be6"];
 type Benchmark = {
@@ -131,52 +131,106 @@ export function BacktestChart({
           </div>
         </fieldset>
       )}
+      {artifact.data.performance && (
+        <PerformanceMetrics metrics={artifact.data.performance} />
+      )}
       <LineChart
         artifact={artifact}
         benchmarks={benchmarks}
         onRemoveBenchmark={(symbol) => void toggleBenchmark(symbol, "", false)}
       />
-      <PortfolioDrawdown artifact={artifact} />
     </>
   );
 }
 
-function PortfolioDrawdown({ artifact }: { artifact: Artifact }) {
-  const portfolio = artifact.data.series?.find(({ id }) => id === "portfolio");
-  if (!portfolio) return null;
-
-  let peak = 0;
-  const values = portfolio.values.map((value) => {
-    if (value === null || !Number.isFinite(value) || value < 0) return null;
-    peak = Math.max(peak, value);
-    return peak > 0 ? value / peak - 1 : null;
-  });
+function PerformanceMetrics({
+  metrics,
+}: {
+  metrics: NonNullable<Artifact["data"]["performance"]>;
+}) {
+  const items = [
+    ["Annualized return", number(metrics.annualized_return, "percent")],
+    ["Annualized volatility", number(metrics.annualized_volatility, "percent")],
+    ["Sharpe ratio", metrics.sharpe_ratio?.toFixed(2)],
+    ["Maximum drawdown", number(metrics.max_drawdown, "percent")],
+    ["Beta vs. SPY", metrics.beta?.toFixed(2)],
+    ["Sortino ratio", metrics.sortino_ratio?.toFixed(2)],
+  ];
   return (
-    <section className="backtest-drawdown" aria-label="Portfolio drawdown">
-      <h3>Drawdown</h3>
-      <LineChart
-        artifact={{
-          ...artifact,
-          id: `${artifact.id}-drawdown`,
-          title: "Portfolio drawdown",
-          unit: "Percent",
-          data: {
-            dates: artifact.data.dates,
-            series: [{ ...portfolio, values, color: "#dfb982" }],
-          },
-        }}
-        drawdown
-      />
+    <section className="performance-summary" aria-label="Portfolio performance metrics">
+      <h3>Performance metrics</h3>
+      <dl>
+        {items.map(([label, value]) => (
+          <div key={label}>
+            <dt>{label}</dt>
+            <dd>{value ?? <abbr title="Unavailable">—</abbr>}</dd>
+          </div>
+        ))}
+      </dl>
     </section>
   );
 }
 
+function CorrelationMatrix({
+  matrix,
+}: {
+  matrix: NonNullable<Artifact["data"]["correlation"]>;
+}) {
+  const { symbols, values, observations } = matrix;
+  return (
+    <div className="correlation-chart">
+      <div className="correlation-scroll" tabIndex={0} role="region" aria-label="Asset correlations">
+        <table>
+          <caption>Pearson · {number(observations)} return observations</caption>
+          <thead>
+            <tr>
+              <th scope="col">Asset</th>
+              {symbols.map((symbol) => <th key={symbol} scope="col">{symbol}</th>)}
+            </tr>
+          </thead>
+          <tbody>
+            {symbols.map((symbol, row) => (
+              <tr key={symbol}>
+                <th scope="row">{symbol}</th>
+                {symbols.map((column, col) => {
+                  const value = values[row][col];
+                  const color = value === null ? undefined : value < 0 ? "224 160 107" : "76 211 187";
+                  return (
+                    <td
+                      key={column}
+                      style={value === null ? undefined : {
+                        backgroundColor: `rgb(${color} / ${0.06 + Math.abs(value) * 0.35})`,
+                      }}
+                    >
+                      {value === null ? <abbr title="Unavailable">—</abbr> : value.toFixed(2)}
+                    </td>
+                  );
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
 export function ArtifactChart({ artifact }: { artifact: Artifact }) {
-  if (artifact.kind === "allocation")
+  if (artifact.kind === "allocation" || artifact.kind === "risk")
     return <AllocationChart artifact={artifact} />;
-  if (artifact.kind === "risk" && artifact.data.rows)
-    return <AllocationChart artifact={artifact} />;
-  return <LineChart key={artifact.id} artifact={artifact} />;
+  if (artifact.kind === "correlation")
+    return artifact.data.correlation ? (
+      <CorrelationMatrix matrix={artifact.data.correlation} />
+    ) : (
+      <Empty title="Correlation unavailable" />
+    );
+  return (
+    <LineChart
+      key={artifact.id}
+      artifact={artifact}
+      drawdown={artifact.analysis_kind === "drawdown"}
+    />
+  );
 }
 function AllocationChart({ artifact }: { artifact: Artifact }) {
   const rows = artifact.data.rows ?? [];
@@ -337,12 +391,14 @@ function LineChart({
     Math.floor(((dates.length - 1) * 2) / 3),
     dates.length - 1,
   ];
+  const lineColor = (color: string | undefined, index: number) =>
+    color ?? (drawdown ? "#dfb982" : colors[index % colors.length]);
   return (
     <div className="line-chart">
       <div className="chart-legend">
         {artifactSeries?.map((s, i) => (
           <span key={s.id}>
-            <i style={{ background: s.color ?? colors[i % colors.length] }} />
+            <i style={{ background: lineColor(s.color, i) }} />
             {s.label}
           </span>
         ))}
@@ -354,9 +410,10 @@ function LineChart({
               aria-label={`Remove ${series.label} benchmark`}
               onClick={() => onRemoveBenchmark?.(series.label)}
               title={
-                delivery_source === "stale_snapshot"
-                  ? `${source} · Stored snapshot`
-                  : source
+                [
+                  visibleDataSource(source),
+                  delivery_source === "stale_snapshot" ? "Stored snapshot" : undefined,
+                ].filter(Boolean).join(" · ") || undefined
               }
             >
               <i style={{ background: series.color }} />
@@ -477,7 +534,7 @@ function LineChart({
             key={s.id}
             d={path(s.values)}
             fill="none"
-            stroke={s.color ?? colors[i % colors.length]}
+            stroke={lineColor(s.color, i)}
             strokeWidth={i === 0 ? 2.5 : 1.5}
             strokeDasharray={
               artifact.kind === "scenario" && i > 0 ? "5 5" : undefined
@@ -502,7 +559,7 @@ function LineChart({
                   cx={x(hover)}
                   cy={y(s.values[hover]!)}
                   r="4"
-                  fill={s.color ?? colors[i % colors.length]}
+                  fill={lineColor(s.color, i)}
                   stroke="#0c121a"
                   strokeWidth="2"
                 />

@@ -23,7 +23,7 @@ import {
 } from "lucide-react";
 import { api } from "../api";
 import type { Activity, ContextItem, Message, Upload } from "../types";
-import { Button, IconButton, Spinner, dateLabel } from "./ui";
+import { Button, IconButton, Spinner, dateLabel, visibleDataSource } from "./ui";
 
 interface Props {
   messages: Message[];
@@ -360,7 +360,7 @@ export function Advisor(props: Props) {
                                 ? "Cached"
                                 : a.upstream_succeeded
                                   ? "Live"
-                                  : (a.source ?? a.status)}
+                                  : (visibleDataSource(a.source) ?? a.status)}
                       </span>
                     </summary>
                     <div className="tool-detail">

@@ -6,6 +6,12 @@ import {
 } from "react";
 import { X, Activity, LoaderCircle } from "lucide-react";
 
+export function visibleDataSource(source?: string): string | undefined {
+  return source && !/^yahoo(?:\s+finance)?$/i.test(source.trim())
+    ? source
+    : undefined;
+}
+
 export function Logo({ compact = false }: { compact?: boolean }) {
   return (
     <div className="brand" aria-label={compact ? "Risk Desk" : undefined}>
