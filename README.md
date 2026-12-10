@@ -6,7 +6,7 @@ An English portfolio workbench for investors who want a complete allocation and 
 
 The 90-second film below is built from the real application UI: every dashboard number, chart and activity line is transcribed from captured stack state — no invented figures. The two product journeys it covers are the drift-review flow and the generate-then-accept flow, ending with the rule the app enforces: accepting a proposal updates the target only, never trades.
 
-<video src="docs/pitch-film.mp4" controls muted playsinline width="100%" title="Risk Desk pitch film (90 s)"></video>
+[![Risk Desk pitch film — 90 seconds, 1080p. Click to play.](docs/pitch-film-thumb.jpg)](docs/pitch-film.mp4)
 
 ## Run locally
 
