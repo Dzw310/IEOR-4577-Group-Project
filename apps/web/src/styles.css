@@ -108,7 +108,6 @@ button {
 .metric-status,
 .as-of,
 .source-label,
-.artifact-meta,
 .allocation-version {
   font-family: var(--mono);
   font-size: 10px;
@@ -467,6 +466,45 @@ button {
   color: #8398aa;
   font-size: 9px;
 }
+.analysis-window-control {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+  min-width: 0;
+}
+.analysis-window-label {
+  color: #8398aa;
+  font: 9px var(--mono);
+  white-space: nowrap;
+}
+.analysis-window-options {
+  flex-shrink: 0;
+}
+.analysis-window-options button {
+  position: relative;
+  min-width: 42px;
+  padding: 8px 9px;
+  justify-content: center;
+  font-family: var(--mono);
+}
+.analysis-window-options button:disabled {
+  opacity: 0.5;
+}
+.analysis-window-options button.selected:disabled,
+.analysis-window-options button.pending {
+  opacity: 1;
+}
+.analysis-window-options button.pending > span:first-child {
+  visibility: hidden;
+}
+.analysis-window-spinner {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--accent);
+}
 .metrics {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -591,11 +629,6 @@ button {
   gap: 12px;
   flex-wrap: wrap;
 }
-.artifact-meta {
-  color: #7c91a3;
-  font-size: 8px;
-  text-transform: capitalize;
-}
 .widget-actions {
   display: flex;
   align-items: center;
@@ -703,15 +736,75 @@ button {
 .line-chart {
   padding: 0 16px 0;
 }
-.backtest-drawdown {
-  margin-top: 10px;
-  padding-top: 12px;
-  border-top: 1px solid #243443;
+.performance-summary {
+  min-width: 0;
+  margin: 12px 16px;
 }
-.backtest-drawdown h3 {
-  padding: 0 18px;
+.performance-summary h3 {
   font-size: 13px;
   font-weight: 500;
+  margin: 0 0 8px;
+}
+.performance-summary dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 125px), 1fr));
+  gap: 1px;
+  overflow: hidden;
+  margin: 0;
+  border: 1px solid #243443;
+  border-radius: 6px;
+  background: #243443;
+}
+.performance-summary dl > div {
+  padding: 8px 10px;
+  background: #13222c;
+}
+.performance-summary dt,
+.correlation-scroll caption {
+  color: #aebfcb;
+  font-size: 11px;
+}
+.performance-summary dd {
+  margin: 4px 0 0;
+  font: 14px var(--mono);
+}
+.correlation-chart {
+  min-width: 0;
+  margin: 0 16px 16px;
+}
+.correlation-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+.correlation-scroll:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.correlation-scroll table {
+  min-width: 100%;
+  border-spacing: 2px;
+  font: 11px var(--mono);
+  white-space: nowrap;
+}
+.correlation-scroll caption {
+  text-align: left;
+  padding-bottom: 6px;
+}
+.correlation-scroll th,
+.correlation-scroll td {
+  padding: 6px 8px;
+  text-align: center;
+}
+.correlation-scroll th[scope="row"] {
+  position: sticky;
+  left: 0;
+  text-align: left;
+  background: #13222c;
+}
+.correlation-scroll td {
+  border-radius: 3px;
+  background: #13222c;
 }
 .benchmark-picker {
   min-inline-size: 0;
@@ -973,6 +1066,12 @@ button {
   height: 4px;
   background: #64849c;
   border-radius: 2px;
+}
+.valuation-cell {
+  display: inline-block;
+  width: 64px;
+  height: 12px;
+  vertical-align: middle;
 }
 .holdings-footer {
   display: flex;
@@ -2154,6 +2253,18 @@ button {
     font-size: 8px;
     justify-content: space-between;
   }
+  .analysis-window-control {
+    width: 100%;
+    justify-content: space-between;
+    margin-left: 0;
+  }
+  .analysis-window-options {
+    width: auto;
+  }
+  .analysis-window-options button {
+    min-width: 44px;
+    min-height: 38px;
+  }
   .metrics {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 19px 15px;
@@ -2182,9 +2293,6 @@ button {
   .widget-header > div:first-child {
     gap: 5px;
     flex-direction: column;
-  }
-  .artifact-meta {
-    font-size: 7px;
   }
   .source-label {
     max-width: 72px;

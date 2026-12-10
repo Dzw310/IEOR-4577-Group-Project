@@ -11,7 +11,7 @@ import math
 import os
 import socket
 from contextlib import asynccontextmanager
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import TypedDict
 from uuid import uuid4
@@ -21,6 +21,7 @@ from langgraph.errors import NodeCancelledError
 
 from riskdesk import store
 from riskdesk.agent_client import call_mcp, delegate
+from riskdesk.analysis_window import window_dates
 from riskdesk.agent_models import (
     ADVISOR_SYSTEM,
     FOLLOWUP_SYSTEM,
@@ -209,8 +210,9 @@ async def execute_run(run: dict) -> dict:
         if not selected:
             return {"market": {}}
         selected.add("SPY")
-        last = datetime.now(timezone.utc).date()
-        first = last - timedelta(days=365 * 3)
+        first, last = window_dates(
+            run.get("analysis_window", {}).get("years", 3), datetime.now(timezone.utc).date()
+        )
         result = await stage(
             "market",
             lambda: call_mcp(
@@ -253,12 +255,22 @@ async def execute_run(run: dict) -> dict:
                     "warnings": ["The portfolio has no invested assets."],
                 }
             }
+        window = run.get("analysis_window", {"years": 3, "version": 0})
+        first, last = window_dates(window["years"], datetime.now(timezone.utc).date())
+        coverage = state["market"].get("coverage") or {}
         metadata = {
             "run_id": run_id,
             "revision": run["revision"],
             "profile_version": run["profile"]["version"],
             "portfolio_version": run["portfolio_version"] + (1 if proposal else 0),
             "portfolio_state": "proposal" if proposal else "actual",
+            "holdings_version": run["holdings_version"],
+            "analysis_weights": weights,
+            "analysis_window": {
+                **window,
+                "start": coverage.get("requested_start", first.isoformat()),
+                "end": coverage.get("requested_end", last.isoformat()),
+            },
         }
         result = await stage(
             "quant",
@@ -746,6 +758,7 @@ async def _respond(run: dict, state: AnalysisState, emit) -> dict:
         result["valuation"] = {
             "prices": market.get("latest_prices", {}),
             "prices_as_of": market.get("latest_prices_as_of", {}),
+            "fetched_at": market.get("fetched_at"),
             "data_as_of": market["data_as_of"],
             "source": market["source"],
             "snapshot_id": market["snapshot_id"],

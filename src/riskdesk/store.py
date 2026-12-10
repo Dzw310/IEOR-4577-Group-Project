@@ -13,9 +13,10 @@ import uuid
 from sqlalchemy import create_engine, Column, String, Integer, Float, Boolean, JSON, select, or_, delete
 from sqlalchemy.orm import DeclarativeBase, Session
 from riskdesk.config import settings
+from riskdesk.chart_views import derived_parent_id, expand_chart_views
 from riskdesk.profiles import profile_envelope, validate_answers, asset_catalog
 
-DEFAULT_WIDGETS = ["performance", "allocation", "scenario", "risk", "holdings"]
+DEFAULT_WIDGETS = ["performance", "drawdown", "allocation", "scenario", "risk", "correlation", "holdings"]
 
 
 def now_iso():
@@ -55,6 +56,13 @@ class Version(Base):
     version = Column(Integer)
     payload = Column(JSON)
     created_at = Column(String, default=now_iso)
+
+
+class AnalysisWindowPreference(Base):
+    __tablename__ = "analysis_window_preferences"
+    user_id = Column(String, primary_key=True)
+    years = Column(Integer, nullable=False, default=3)
+    version = Column(Integer, nullable=False, default=0)
 
 
 class Run(Base):
@@ -204,6 +212,16 @@ def update_profile(user_id, expected_version, answers):
         return _profile(a)
 
 
+def _layout_order(order):
+    """Add new views beside their parent without moving explicitly saved widgets."""
+    result = list(order or [])
+    for parent, child in (("performance", "drawdown"), ("risk", "correlation")):
+        if child not in result and parent in result:
+            result.insert(result.index(parent) + 1, child)
+    result.extend(name for name in DEFAULT_WIDGETS if name not in result)
+    return result
+
+
 def save_layout(user_id, order):
     if (
         not order
@@ -212,10 +230,52 @@ def save_layout(user_id, order):
         or set(order) - set(DEFAULT_WIDGETS)
     ):
         raise ValueError("Layout must contain unique supported widgets.")
-    order = list(order) + [name for name in DEFAULT_WIDGETS if name not in order]
+    order = _layout_order(order)
     with transaction() as s:
         account(s, user_id, True).widget_order = list(order)
     return {"widget_order": order}
+
+
+def _analysis_window(s, a):
+    preference = s.get(AnalysisWindowPreference, a.id)
+    return {"years": preference.years, "version": preference.version} if preference else {"years": 3, "version": 0}
+
+
+def _artifact_matches_window(payload, window):
+    recorded = payload.get("analysis_window") or {"years": 3, "version": 0}
+    return all(recorded.get(key) == window[key] for key in ("years", "version"))
+
+
+def _allocation_artifact_matches(payload, allocation):
+    if payload.get("allocation_id") and payload.get("analysis_window"):
+        return (
+            payload["allocation_id"] == allocation["id"]
+            and payload.get("allocation_version") == allocation["version"]
+            and payload.get("allocation_source_run_id") == allocation.get("source_run_id")
+        )
+    return bool(allocation.get("source_run_id")) and payload.get("run_id") == allocation["source_run_id"]
+
+
+def _current_target_artifacts(s, a):
+    """Resolve the accepted target independently of editable actual holdings."""
+    target = a.target or {}
+    if not target or target.get("version") != a.portfolio_version:
+        return []
+    window = _analysis_window(s, a)
+    candidates = s.scalars(select(Artifact).where(
+        Artifact.user_id == a.id,
+        Artifact.payload["portfolio_state"].as_string() == "target",
+    ).order_by(Artifact.id))
+    matching = [artifact for artifact in candidates if (
+        artifact.payload.get("portfolio_version") == target["version"]
+        and _allocation_artifact_matches(artifact.payload, target)
+        and artifact.payload.get("revision") == a.generation
+        and _artifact_matches_window(artifact.payload, window)
+    )]
+    active = [artifact for artifact in matching if artifact.id in (a.artifact_ids or [])]
+    # Only the legacy default needs history recovery; newer windows have explicit
+    # committed references and must never resurrect a superseded calculation.
+    return active or (matching if window == {"years": 3, "version": 0} else [])
 
 
 def set_holdings(user_id, positions, cash, source="Manual", ledger=None):
@@ -248,7 +308,9 @@ def set_holdings(user_id, positions, cash, source="Manual", ledger=None):
         a.positions = normalized
         a.cash = float(cash)
         a.holdings_version += 1
-        a.artifact_ids = []  # Old artifacts remain immutable, but aren't current holdings charts.
+        # Only actual/draft analysis depends on the edited holdings. Accepted
+        # target charts describe a fixed allocation and retain their snapshot.
+        a.artifact_ids = [artifact.id for artifact in _current_target_artifacts(s, a)]
         a.ledger = ledger or []
         s.add(
             Version(
@@ -260,6 +322,73 @@ def set_holdings(user_id, positions, cash, source="Manual", ledger=None):
         )
         _retain_allocation(s, a)
     return {"holdings_version": a.holdings_version}
+
+
+def _quote_timestamp(value):
+    try:
+        timestamp = datetime.fromisoformat(value)
+        return timestamp if timestamp.tzinfo else None
+    except (TypeError, ValueError):
+        return None
+
+
+def _apply_holding_quotes(a, quotes):
+    """Apply quotes without regressing their date or confusing missing value with zero."""
+    positions = deepcopy(a.positions)
+    for position in positions:
+        quote = quotes.get(position["symbol"])
+        if not quote:
+            continue
+        price = quote.get("price")
+        if (
+            isinstance(price, bool)
+            or not isinstance(price, (float, int))
+            or not math.isfinite(price)
+            or price <= 0
+            or not math.isfinite(position["quantity"] * price)
+        ):
+            continue
+        if position.get("price") is not None and position.get("data_as_of"):
+            old_date, new_date = position["data_as_of"], quote.get("data_as_of") or ""
+            if new_date < old_date:
+                continue
+            if new_date == old_date:
+                old_time = _quote_timestamp(position.get("valuation_fetched_at"))
+                new_time = _quote_timestamp(quote.get("valuation_fetched_at"))
+                if old_time and (new_time is None or new_time < old_time):
+                    continue
+        position.update(quote, value=position["quantity"] * price)
+    complete = all(position.get("value") is not None for position in positions)
+    total = a.cash + sum(position["value"] for position in positions) if complete else None
+    if total is not None and not math.isfinite(total):
+        raise ValueError("Invalid account value.")
+    for position in positions:
+        position["weight"] = position["value"] / total if total else None
+    a.positions = positions
+
+
+def record_valuation_attempt(user_id, holdings_version, generation, events, status):
+    with transaction() as s:
+        account(s, user_id)
+        s.add(Version(user_id=user_id, kind="valuation", version=holdings_version, payload={
+            "generation": generation, "status": status, "events": deepcopy(events),
+        }))
+
+
+def apply_valuation(user_id, holdings_version, generation, quotes, events):
+    with transaction() as s:
+        a = account(s, user_id, True)
+        if a.holdings_version != holdings_version or a.generation != generation:
+            raise ValueError("Holdings changed. Reload and try again.")
+        if set(quotes) != {position["symbol"] for position in a.positions}:
+            raise ValueError("Incomplete holdings valuation.")
+        _apply_holding_quotes(a, quotes)
+        _retain_allocation(s, a)
+        if events:
+            s.add(Version(user_id=user_id, kind="valuation", version=holdings_version, payload={
+                "generation": generation, "status": "completed", "events": deepcopy(events),
+                "quotes": deepcopy(quotes),
+            }))
 
 
 def _message(s, uid, role, content, **extras):
@@ -288,6 +417,7 @@ def _portfolio(a, s):
     )
     return {
         "revision": a.generation,
+        "analysis_window": _analysis_window(s, a),
         "profile": _profile(a),
         "holdings": deepcopy(a.positions),
         "cash": a.cash,
@@ -301,6 +431,110 @@ def _portfolio(a, s):
 def get_user_portfolio(user_id):
     with transaction() as s:
         return _portfolio(account(s, user_id), s)
+
+
+def _allocation_profile(s, a, allocation):
+    source = s.get(Run, allocation.get("source_run_id")) if allocation.get("source_run_id") else None
+    if source and source.user_id == a.id and source.generation == a.generation:
+        profile = source.envelope.get("profile")
+        if profile and profile.get("version") == allocation["profile_version"]:
+            return deepcopy(profile)
+    if allocation["profile_version"] == a.profile_version:
+        return _profile(a)
+    version = s.scalar(select(Version).where(
+        Version.user_id == a.id, Version.kind == "profile", Version.version == allocation["profile_version"]
+    ).order_by(Version.created_at.desc()))
+    if version:
+        return deepcopy(version.payload)
+    # Seeded target profiles are retained in the seed audit rather than profile history.
+    seed = s.scalar(select(Version).where(
+        Version.user_id == a.id, Version.kind == "demo_seed", Version.version == a.generation
+    ))
+    if seed and seed.payload.get("profile", {}).get("version") == allocation["profile_version"]:
+        return deepcopy(seed.payload["profile"])
+    raise ValueError("The allocation's original profile is unavailable.")
+
+
+def analysis_window_input(user_id, expected_version, expected_holdings_version,
+                          expected_profile_version, expected_portfolio_version):
+    with transaction() as s:
+        a = account(s, user_id)
+        portfolio = _portfolio(a, s)
+        expected = (expected_version, expected_holdings_version, expected_profile_version, expected_portfolio_version)
+        current = (portfolio["analysis_window"]["version"], a.holdings_version, a.profile_version, a.portfolio_version)
+        if current != expected:
+            raise ValueError("Workspace changed. Reload and try again.")
+        portfolio["proposal_id"] = a.proposal_id
+        scopes = []
+        if a.positions:
+            values = {p["symbol"]: p.get("value") for p in a.positions}
+            complete = all(type(v) in (int, float) and math.isfinite(v) and v > 0 for v in values.values())
+            total = sum(values.values()) if complete else 0
+            scopes.append({"state": "actual", "profile": portfolio["profile"],
+                           "weights": {key: value / total for key, value in values.items()} if total else None})
+        for state in ("target", "proposal"):
+            allocation = portfolio.get(state)
+            if allocation:
+                scopes.append({"state": state, "profile": _allocation_profile(s, a, allocation),
+                               "weights": deepcopy(allocation["weights"]), "allocation": deepcopy(allocation)})
+        return {**portfolio, "scopes": scopes}
+
+
+def record_analysis_window_attempt(user_id, snapshot, window, events, status):
+    with transaction() as s:
+        account(s, user_id)
+        s.add(Version(user_id=user_id, kind="analysis_window", version=window["version"], payload={
+            "status": status, "analysis_window": deepcopy(window), "generation": snapshot["revision"],
+            "events": deepcopy(events),
+        }))
+
+
+def publish_analysis_window(user_id, snapshot, window, artifacts, events):
+    json.dumps(artifacts, allow_nan=False)
+    with transaction() as s:
+        a = account(s, user_id, True)
+        if (
+            a.generation != snapshot["revision"]
+            or a.holdings_version != snapshot["holdings_version"]
+            or a.profile_version != snapshot["profile"]["version"]
+            or a.portfolio_version != snapshot["portfolio_version"]
+            or a.proposal_id != snapshot["proposal_id"]
+            or _analysis_window(s, a) != snapshot["analysis_window"]
+        ):
+            raise ValueError("Workspace changed. Reload and try again.")
+        scopes = {scope["state"]: scope for scope in snapshot["scopes"]}
+        expected = {(state, kind) for state in scopes for kind in ("backtest", "scenario", "risk")}
+        actual = {(x.get("portfolio_state"), x.get("analysis_kind")) for x in artifacts}
+        if actual != expected or len(artifacts) != len(expected):
+            raise ValueError("Incomplete analysis result.")
+        for artifact in artifacts:
+            scope = scopes[artifact["portfolio_state"]]
+            if (
+                artifact.get("analysis_window") != window
+                or artifact.get("revision") != a.generation
+                or artifact.get("holdings_version") != a.holdings_version
+                or artifact.get("profile_version") != scope["profile"]["version"]
+                or artifact.get("analysis_weights") != scope["weights"]
+                or (scope.get("allocation") and not _allocation_artifact_matches(artifact, scope["allocation"]))
+            ):
+                raise ValueError("Analysis input versions do not match.")
+            old = s.get(Artifact, artifact["id"])
+            if old and (old.user_id != user_id or old.payload != artifact):
+                raise ValueError("Artifact identifier collision.")
+            if old is None:
+                s.add(Artifact(id=artifact["id"], user_id=user_id, payload=deepcopy(artifact)))
+        preference = s.get(AnalysisWindowPreference, user_id)
+        if preference is None:
+            preference = AnalysisWindowPreference(user_id=user_id)
+            s.add(preference)
+        preference.years, preference.version = window["years"], window["version"]
+        a.artifact_ids = [artifact["id"] for artifact in artifacts]
+        s.add(Version(user_id=user_id, kind="analysis_window", version=window["version"], payload={
+            "status": "completed", "analysis_window": deepcopy(window), "generation": a.generation,
+            "holdings_version": a.holdings_version, "profile_version": a.profile_version,
+            "portfolio_version": a.portfolio_version, "artifact_ids": a.artifact_ids,
+            "events": deepcopy(events),
+        }))
 
 
 def _allocation_artifact(a):
@@ -371,14 +605,22 @@ def dashboard(user_id):
 
     with transaction() as s:
         a = account(s, user_id)
+        selected_window = _analysis_window(s, a)
         artifacts = [
             x.payload
             for x in s.scalars(
                 select(Artifact).where(Artifact.user_id == user_id, Artifact.id.in_(a.artifact_ids or []))
             )
         ]
+        artifacts = [x for x in artifacts if _artifact_matches_window(x, selected_window)]
+        # Older saves cleared every artifact link. Restore only the current
+        # accepted target's owned records, without rewriting account/history.
+        artifacts = [x for x in artifacts if x.get("portfolio_state") != "target"] + [
+            artifact.payload for artifact in _current_target_artifacts(s, a)
+        ]
         if a.positions or a.target:
             artifacts = [x for x in artifacts if x["widget_id"] != "allocation"] + [_allocation_artifact(a)]
+        artifacts = [view for artifact in artifacts for view in expand_chart_views(artifact)]
         proposal = s.get(Proposal, a.proposal_id) if a.proposal_id else None
         messages = list(
             s.scalars(
@@ -420,6 +662,7 @@ def dashboard(user_id):
         )
         return {
             "user": {"name": a.name, "email": a.email, "is_demo": a.is_demo},
+            "analysis_window": selected_window,
             "profile_version": a.profile_version,
             "holdings_version": a.holdings_version,
             "portfolio_version": a.portfolio_version,
@@ -456,10 +699,7 @@ def dashboard(user_id):
             "target": a.target,
             "proposal": proposal.payload if proposal else None,
             "artifacts": artifacts,
-            "layout": {
-                "widget_order": a.widget_order
-                + [name for name in DEFAULT_WIDGETS if name not in a.widget_order]
-            },
+            "layout": {"widget_order": _layout_order(a.widget_order)},
             "messages": [m.payload for m in reversed(messages)],
             "active_run_id": active.id if active else None,
             "connections": connections,
@@ -472,12 +712,25 @@ def dashboard(user_id):
         }
 
 
+def _artifact_view(session, user_id: str, artifact_id: str) -> dict | None:
+    artifact = session.get(Artifact, artifact_id)
+    if artifact is not None:
+        return artifact.payload if artifact.user_id == user_id else None
+    parent_id = derived_parent_id(artifact_id)
+    if parent_id is None:
+        return None
+    parent = session.get(Artifact, parent_id)
+    if parent is None or parent.user_id != user_id:
+        return None
+    return next((view for view in expand_chart_views(parent.payload) if view["id"] == artifact_id), None)
+
+
 def read_artifact(user_id: str, artifact_id: str) -> dict:
     with transaction() as s:
-        artifact = s.get(Artifact, artifact_id)
-        if artifact is None or artifact.user_id != user_id:
+        artifact = _artifact_view(s, user_id, artifact_id)
+        if artifact is None:
             raise KeyError(artifact_id)
-        return artifact.payload
+        return artifact
 
 
 def create_run(user_id, payload):
@@ -495,14 +748,7 @@ def create_run(user_id, payload):
             identifier = ref.get("id")
             if kind == "artifact":
                 current = _allocation_artifact(a)
-                artifact = s.get(Artifact, identifier)
-                data = (
-                    current
-                    if identifier == current["id"]
-                    else artifact.payload
-                    if artifact and artifact.user_id == user_id
-                    else None
-                )
+                data = current if identifier == current["id"] else _artifact_view(s, user_id, identifier)
                 if (
                     data is None
                     or (ref.get("snapshot_id") and data["snapshot_id"] != ref["snapshot_id"])
@@ -727,6 +973,12 @@ def complete_run(run_id, lease_token, result):
     with transaction() as s:
         r = _leased(s, run_id, lease_token)
         a = account(s, r.user_id, True)
+        run_window = r.envelope.get("analysis_window", {"years": 3, "version": 0})
+        versions_current = (
+            a.holdings_version == r.envelope["holdings_version"]
+            and a.profile_version == r.envelope["profile"]["version"]
+            and _analysis_window(s, a) == run_window
+        )
         artifacts = result.get("artifacts", [])
         current = dict()
         for identifier in a.artifact_ids or []:
@@ -738,6 +990,7 @@ def complete_run(run_id, lease_token, result):
                 artifact.get("run_id") != run_id
                 or artifact.get("profile_version") != r.envelope["profile"]["version"]
                 or artifact.get("revision") != r.envelope["revision"]
+                or not _artifact_matches_window(artifact, run_window)
             ):
                 raise ValueError("Artifact input versions do not match this run.")
             old = s.get(Artifact, artifact["id"])
@@ -746,32 +999,27 @@ def complete_run(run_id, lease_token, result):
             if old is None:
                 s.add(Artifact(id=artifact["id"], user_id=r.user_id, payload=artifact))
             current[(artifact["widget_id"], artifact["portfolio_state"])] = artifact["id"]
-            _event(s, run_id, "artifact_ready", {"artifact": artifact})
-        versions_current = (
-            a.holdings_version == r.envelope["holdings_version"]
-            and a.profile_version == r.envelope["profile"]["version"]
-        )
+            if versions_current:
+                for view in expand_chart_views(artifact):
+                    _event(s, run_id, "artifact_ready", {"artifact": view})
         if versions_current:
             a.artifact_ids = list(current.values())
         valuation = result.get("valuation")
         if valuation and a.holdings_version == r.envelope["holdings_version"]:
-            positions = deepcopy(a.positions)
-            for position in positions:
-                price = valuation.get("prices", {}).get(position["symbol"])
-                if isinstance(price, (float, int)) and math.isfinite(price) and price > 0:
-                    position.update(
-                        price=float(price),
-                        value=position["quantity"] * price,
-                        data_as_of=valuation.get("prices_as_of", {}).get(position["symbol"])
-                        or valuation["data_as_of"],
-                        valuation_source=valuation["source"],
-                    )
-            total = a.cash + sum(p.get("value") or 0 for p in positions)
-            for position in positions:
-                position["weight"] = (
-                    (position["value"] / total) if position.get("value") is not None and total else None
-                )
-            a.positions = positions
+            _apply_holding_quotes(a, {
+                symbol: {
+                    "price": price,
+                    "data_as_of": valuation.get("prices_as_of", {}).get(symbol) or valuation["data_as_of"],
+                    "valuation_source": valuation["source"],
+                    "valuation_snapshot_id": valuation.get("snapshot_id"),
+                    "valuation_fetched_at": valuation.get("fetched_at"),
+                    "valuation_delivery_source": valuation.get("delivery_source"),
+                    "valuation_cache_hit": valuation.get("cache_hit"),
+                    "valuation_upstream_attempted": valuation.get("upstream_attempted"),
+                    "valuation_upstream_succeeded": valuation.get("upstream_succeeded"),
+                }
+                for symbol, price in valuation.get("prices", {}).items()
+            })
             _retain_allocation(s, a)
         proposal = result.get("proposal")
         if proposal:
@@ -788,8 +1036,9 @@ def complete_run(run_id, lease_token, result):
                 "source_run_id": run_id,
             }
             s.add(Proposal(id=pid, user_id=r.user_id, generation=a.generation, payload=value))
-            a.proposal_id = pid
-            _event(s, run_id, "proposal_ready", {"proposal": value})
+            if versions_current:
+                a.proposal_id = pid
+                _event(s, run_id, "proposal_ready", {"proposal": value})
         content = result.get("content", "")
         if content:
             _message(s, r.user_id, "assistant", content)
@@ -868,15 +1117,18 @@ def accept_proposal(user_id, proposal_id, expected_profile_version, expected_hol
                 continue
             if artifact.payload["portfolio_state"] not in {"target", "proposal"}:
                 retained.append(identifier)
-            if artifact.payload["portfolio_state"] == "proposal" and artifact.payload[
-                "run_id"
-            ] == p.payload.get("source_run_id"):
+            if (artifact.payload["portfolio_state"] == "proposal"
+                    and _allocation_artifact_matches(artifact.payload, p.payload)
+                    and _artifact_matches_window(artifact.payload, _analysis_window(s, a))):
                 new_id = f"{identifier}:target:{a.portfolio_version}"
                 cloned = {
                     **artifact.payload,
                     "id": new_id,
                     "portfolio_state": "target",
                     "portfolio_version": a.portfolio_version,
+                    "allocation_id": a.target["id"],
+                    "allocation_version": a.portfolio_version,
+                    "allocation_source_run_id": a.target.get("source_run_id"),
                 }
                 s.add(Artifact(id=new_id, user_id=user_id, payload=cloned))
                 accepted.append(new_id)
@@ -921,6 +1173,9 @@ def seed_demo(reset=False):
             r.lease_until = 0
             _event(s, r.id, "run_cancelled", {"run_id": r.id})
         a.generation += 1
+        preference = s.get(AnalysisWindowPreference, uid)
+        if preference is not None:
+            preference.years, preference.version = 3, preference.version + 1
         a.profile_version += 1
         a.holdings_version += 1
         a.portfolio_version += 1
@@ -1026,6 +1281,7 @@ def publish_demo_snapshot(user_id, result):
             a.profile_version != result["expected_profile_version"]
             or a.holdings_version != result["expected_holdings_version"]
             or a.generation != result["expected_revision"]
+            or _analysis_window(s, a) != result.get("expected_analysis_window", {"years": 3, "version": 0})
         ):
             raise ValueError("Demo data changed during initialization. Retry the warm-up.")
         artifacts = result["artifacts"]
@@ -1041,7 +1297,9 @@ def publish_demo_snapshot(user_id, result):
                 raise ValueError("Artifact identifier collision.")
             if old is None:
                 s.add(Artifact(id=artifact["id"], user_id=user_id, payload=artifact))
-        a.artifact_ids = [artifact["id"] for artifact in artifacts]
+        a.artifact_ids = [artifact.id for artifact in _current_target_artifacts(s, a)] + [
+            artifact["id"] for artifact in artifacts
+        ]
         valuation = result["valuation"]
         positions = deepcopy(a.positions)
         for position in positions:

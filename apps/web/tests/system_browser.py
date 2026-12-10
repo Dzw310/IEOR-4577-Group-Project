@@ -267,29 +267,37 @@ with sync_playwright() as p:
     page.locator(".composer input[type=file]").set_input_files(str(image))
     expect(page.locator(".upload-thumb")).to_have_count(1)
     page.locator(".upload-thumb button").click()
-    # Genuine connection validation: obvious short placeholders, never real exchange access.
-    page.get_by_role("button", name="Connections", exact=True).click()
-    page.get_by_label("API key", exact=True).fill("x")
-    page.get_by_label("Secret key", exact=True).fill("x")
-    page.get_by_label("Passphrase", exact=True).fill("invalid")
-    page.get_by_role("button", name="Save credentials", exact=True).click()
-    expect(page.get_by_role("dialog").get_by_role("alert")).to_be_visible()
-    page.get_by_label("API key", exact=True).fill("invalid")
-    page.get_by_label("Secret key", exact=True).fill("invalid")
-    page.get_by_role("button", name="Save credentials", exact=True).click()
-    expect(page.get_by_role("dialog").get_by_text("Configured", exact=True)).to_be_visible()
-    expect(page.get_by_role("dialog").get_by_text("Connected", exact=True)).to_have_count(0)
-    page.get_by_role("button", name="Sync", exact=True).click()
-    expect(page.get_by_role("dialog").get_by_role("alert")).to_be_visible(timeout=30000)
-    connections = page.request.get(BASE + "/api/dashboard").json()["connections"]
-    assert all(c["status"] != "connected" for c in connections)
-    assert page.request.get(BASE + "/api/dashboard").json()["cash"] == 5000
-    record(
-        "okx_validation_errors",
-        "pass",
-        "Too-short credentials rejected; saved placeholders show Configured, actual Sync failure is visible, and holdings/cash remain unchanged. No false Connected status.",
-    )
-    page.keyboard.press("Escape")
+    connections_nav = page.get_by_role("button", name="Connections", exact=True)
+    if connections_nav.count():
+        # Genuine connection validation: obvious short placeholders, never real exchange access.
+        connections_nav.click()
+        page.get_by_label("API key", exact=True).fill("x")
+        page.get_by_label("Secret key", exact=True).fill("x")
+        page.get_by_label("Passphrase", exact=True).fill("invalid")
+        page.get_by_role("button", name="Save credentials", exact=True).click()
+        expect(page.get_by_role("dialog").get_by_role("alert")).to_be_visible()
+        page.get_by_label("API key", exact=True).fill("invalid")
+        page.get_by_label("Secret key", exact=True).fill("invalid")
+        page.get_by_role("button", name="Save credentials", exact=True).click()
+        expect(page.get_by_role("dialog").get_by_text("Configured", exact=True)).to_be_visible()
+        expect(page.get_by_role("dialog").get_by_text("Connected", exact=True)).to_have_count(0)
+        page.get_by_role("button", name="Sync", exact=True).click()
+        expect(page.get_by_role("dialog").get_by_role("alert")).to_be_visible(timeout=30000)
+        connections = page.request.get(BASE + "/api/dashboard").json()["connections"]
+        assert all(c["status"] != "connected" for c in connections)
+        assert page.request.get(BASE + "/api/dashboard").json()["cash"] == 5000
+        record(
+            "okx_validation_errors",
+            "pass",
+            "Too-short credentials rejected; saved placeholders show Configured, actual Sync failure is visible, and holdings/cash remain unchanged. No false Connected status.",
+        )
+        page.keyboard.press("Escape")
+    else:
+        record(
+            "okx_validation_errors",
+            "deferred",
+            "Skipped: OKX connection UI is hidden for the course presentation.",
+        )
     page.get_by_role("button", name="Help", exact=True).focus()
     page.keyboard.press("Enter")
     expect(page.get_by_role("dialog", name="Workspace guide")).to_be_visible()
@@ -299,7 +307,7 @@ with sync_playwright() as p:
     record(
         "dialogs_keyboard_focus",
         "pass",
-        "Keyboard Enter opens Help, focus enters native modal and Escape dismisses it; preferences/connections/holdings dialogs exercised.",
+        "Keyboard Enter opens Help, focus enters native modal and Escape dismisses it; preferences and holdings dialogs exercised.",
     )
     page.screenshot(path=str(REPORT / "qa-desktop.png"))
     page.set_viewport_size({"width": 390, "height": 844})

@@ -33,6 +33,13 @@ def test_known_return_and_scenario_are_reproducible():
     assert a == b
     assert a["metrics"]["total_return"] == pytest.approx(1.001**80 - 1)
     assert a["metrics"]["max_drawdown"] == 0
+    assert a["metrics"]["annualized_return"] == pytest.approx(1.001**252 - 1)
+    assert a["metrics"]["beta"] is None
+    assert a["metrics"]["sharpe_ratio"] is None
+    assert a["metrics"]["sortino_ratio"] is None
+    assert a["artifacts"][2]["data"]["correlation"] == {
+        "symbols": ["AAPL"], "values": [[None]], "observations": 80,
+    }
     assert {x["snapshot_id"] for x in a["artifacts"]} == {"test-snapshot"}
     assert any(x["analysis_kind"] == "scenario" for x in a["artifacts"])
     broken = {**market, "prices": {"AAPL": [None] * 81}}
@@ -100,6 +107,7 @@ def test_hedged_variance_shares_and_rebalanced_return_have_closed_form():
         "prices": {
             "AAPL": (100 * np.r_[1, np.cumprod(1 + moves)]).tolist(),
             "MSFT": (100 * np.r_[1, np.cumprod(1 - moves / 2)]).tolist(),
+            "SPY": (100 * np.r_[1, np.cumprod(1 + moves)]).tolist(),
         },
         "equity_session_dates": dates,
         "snapshot_id": "closed-form-hedge",
@@ -116,6 +124,16 @@ def test_hedged_variance_shares_and_rebalanced_return_have_closed_form():
         0.007 * np.sqrt(80 / 79) * np.sqrt(252)
     )
     assert result["metrics"]["max_drawdown"] == pytest.approx(final_growth / 1.007 - 1)
+    performance = result["artifacts"][0]["data"]["performance"]
+    assert performance["annualized_return"] == pytest.approx(final_growth ** (252 / 80) - 1)
+    assert performance["sharpe_ratio"] == pytest.approx(0)
+    assert performance["sortino_ratio"] == pytest.approx(0)
+    assert performance["beta"] == pytest.approx(0.7)
+    assert result["artifacts"][2]["data"]["correlation"] == {
+        "symbols": ["AAPL", "MSFT"],
+        "values": [[1.0, -1.0], [-1.0, 1.0]],
+        "observations": 80,
+    }
     risk = result["artifacts"][2]["data"]["rows"]
     assert [row["actual"] for row in risk] == pytest.approx([8 / 7, -1 / 7])
     scenario = result["artifacts"][1]["data"]

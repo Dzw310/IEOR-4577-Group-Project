@@ -129,10 +129,14 @@ services:
       KEYCLOAK_CLIENT_ID: ${KEYCLOAK_CLIENT_ID:-riskdesk-web}
       KEYCLOAK_CLIENT_SECRET: ${KEYCLOAK_CLIENT_SECRET:?Missing KEYCLOAK_CLIENT_SECRET}
       SESSION_SECRET: ${SESSION_SECRET:?Missing SESSION_SECRET}
+      MCP_URL: http://mcp:8200/mcp
+      QUANT_URL: http://quant:8103
     volumes: [uploads:/data]
     depends_on:
       seed: {condition: service_completed_successfully}
       keycloak: {condition: service_healthy}
+      mcp: {condition: service_healthy}
+      quant: {condition: service_healthy}
     healthcheck:
       test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=3)"]
       interval: 10s

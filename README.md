@@ -80,7 +80,6 @@ flowchart LR
 
 The initial allowlist contains US stocks, ETFs and opt-in BTC/ETH/SOL spot assets. Unsupported currencies are not silently converted to USD. OKX imports supported balances and a bounded recent transaction window using read-only credentials; this is not a complete lifetime trading ledger.
 
-The OKX Connections entry and dialog are temporarily hidden for the course presentation; the integration remains available in the backend.
 
 Graphs come from versioned numeric artifacts, not generated pictures. Adjusted historical prices produce a fixed-weight hypothetical backtest, covariance risk contribution and reproducible bootstrap scenario bands. Actual-portfolio analyses cover invested assets and exclude cash; valuation cards include cash. Scenario percentiles are samples, not calibrated forecast probabilities. Every artifact retains its snapshot, date, method and input versions.
 
