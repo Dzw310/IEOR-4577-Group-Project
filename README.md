@@ -2,6 +2,12 @@
 
 An English portfolio workbench for investors who want a complete allocation and periodic review. The current application replaces the retired Langflow and Streamlit prototypes. It combines editable investment preferences, actual holdings, candidate allocations, deterministic charts and one streaming advisor backed by three A2A specialists.
 
+## Pitch film
+
+The 90-second film below is built from the real application UI: every dashboard number, chart and activity line is transcribed from captured stack state — no invented figures. The two product journeys it covers are the drift-review flow and the generate-then-accept flow, ending with the rule the app enforces: accepting a proposal updates the target only, never trades.
+
+<video src="docs/pitch-film.mp4" controls muted playsinline width="100%" title="Risk Desk pitch film (90 s)"></video>
+
 ## Run locally
 
 Install and start Docker with Compose. On a **fresh checkout**, generate private configuration:
@@ -27,9 +33,7 @@ docker compose --env-file .env.local exec -T worker python -m riskdesk.warmup
 
 Then refresh the dashboard. Use **Review** for a factual report from current data or **Build portfolio** on the Proposal tab. Chat can explain attached content and refine a draft. Accepting a proposal updates the target allocation only; the application does not place orders. Preferences remain editable in Settings; card order is saved separately.
 
-Saving manual holdings automatically retrieves the latest available closing prices through MCP and fills Price, Value and Account weight. **Refresh prices** retries a failed lookup or updates quotes without running the AI advisor. Cash is included in account value and account weights; it is not sent to the market provider.
-
-**Analysis window** selects `1Y`, `3Y` or `5Y` and remembers the last successful choice separately from investment preferences. Switching retrieves the selected historical sample through MCP and recalculates available Actual, Target and Proposal charts through Quant A2A, preserving their allocation inputs. It makes no model calls. Existing charts remain visible until the complete replacement succeeds; failures leave the previous window intact. Future advisor analyses use the saved window. Scenario calibration follows the historical window, while the forward scenario length remains 63 sessions.
+Cash is included in account value and account weights; it is not sent to the market provider.
 
 ```bash
 docker compose --env-file .env.local stop
@@ -76,7 +80,6 @@ flowchart LR
 
 The initial allowlist contains US stocks, ETFs and opt-in BTC/ETH/SOL spot assets. Unsupported currencies are not silently converted to USD. OKX imports supported balances and a bounded recent transaction window using read-only credentials; this is not a complete lifetime trading ledger.
 
-The OKX Connections entry and dialog are temporarily hidden for the course presentation. The integration remains available in the backend; the frontend switch is `SHOW_OKX_CONNECTION` in `apps/web/src/App.tsx`.
 
 Graphs come from versioned numeric artifacts, not generated pictures. Adjusted historical prices produce a fixed-weight hypothetical backtest, covariance risk contribution and reproducible bootstrap scenario bands. Actual-portfolio analyses cover invested assets and exclude cash; valuation cards include cash. Scenario percentiles are samples, not calibrated forecast probabilities. Every artifact retains its snapshot, date, method and input versions.
 
@@ -107,3 +110,4 @@ Python 3.11 and Node 22.12+ are the local development baselines; runtime depende
 | [Rebuild baseline](reports/rebuild-validation.md) | Preserved initial implementation checks, superseded by systematic validation |
 | `reports/frontend-validation/` | Rendered screenshots and browser observations; fixtures explicitly labeled |
 | `archive/legacy-evidence/` | Historical course evidence, not active application code |
+| `docs/pitch-film.mp4` | Committed delivery copy of the pitch film embedded above |
