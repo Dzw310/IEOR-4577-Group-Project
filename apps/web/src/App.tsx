@@ -14,7 +14,6 @@ import {
   Settings2,
   HelpCircle,
   LogOut,
-  Link2,
   RefreshCw,
   Plus,
   ArrowUp,
@@ -65,11 +64,11 @@ import {
 import { Entry } from "./components/Entry";
 import { ArtifactChart, BacktestChart } from "./components/Charts";
 import { ProfileEditor } from "./components/ProfileEditor";
-import { Connections, Help, HoldingsEditor } from "./components/AccountDialogs";
+import { Help, HoldingsEditor } from "./components/AccountDialogs";
 import { Advisor } from "./components/Advisor";
 import { useTactileDrag } from "./useTactileDrag";
 
-type Dialog = "profile" | "holdings" | "connections" | "help" | "reset" | null;
+type Dialog = "profile" | "holdings" | "help" | "reset" | null;
 type Menu = {
   x: number;
   y: number;
@@ -77,8 +76,6 @@ type Menu = {
   widget?: string;
   artifact?: Artifact;
 };
-// Keep the exchange UI out of the course presentation until live sync is needed.
-const SHOW_OKX_CONNECTION = false;
 const DEFAULT_ANALYSIS_WINDOW = { years: 3, version: 0 } as const;
 const analysisWindow = (data: Dashboard | null) =>
   data?.analysis_window ?? DEFAULT_ANALYSIS_WINDOW;
@@ -943,12 +940,6 @@ function Workspace({ user, onLogout }: { user: User; onLogout: () => void }) {
             <LayoutDashboard size={20} />
             <span>Portfolio</span>
           </button>
-          {SHOW_OKX_CONNECTION && (
-            <button className="nav-item" onClick={() => setDialog("connections")}>
-              <Link2 size={20} />
-              <span>Connections</span>
-            </button>
-          )}
           <button className="nav-item" onClick={() => setDialog("profile")}>
             <Settings2 size={20} />
             <span>Settings</span>
@@ -1634,13 +1625,6 @@ function Workspace({ user, onLogout }: { user: User; onLogout: () => void }) {
         <HoldingsEditor
           holdings={dashboard.holdings}
           cash={dashboard.cash}
-          onClose={() => setDialog(null)}
-          onSaved={() => void load()}
-        />
-      )}
-      {SHOW_OKX_CONNECTION && dialog === "connections" && dashboard && (
-        <Connections
-          dashboard={dashboard}
           onClose={() => setDialog(null)}
           onSaved={() => void load()}
         />

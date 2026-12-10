@@ -174,13 +174,7 @@ export interface Dashboard {
   layout: { widget_order: string[] };
   messages: Message[];
   active_run_id: string | null;
-  connections: {
-    provider?: string;
-    status?: string;
-    last_synced_at?: string;
-    [key: string]: unknown;
-  }[];
-  capabilities: { dictation: boolean; uploads: boolean; okx: boolean };
+  capabilities: { dictation: boolean; uploads: boolean };
   coverage: { status: string; notes: string[] };
 }
 export interface Activity {

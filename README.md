@@ -69,7 +69,7 @@ flowchart LR
 ```
 
 - **Frontend:** React/TypeScript, dark financial workspace, sortable charts, contextual Ask AI, Markdown/images, capsule composer, Tab-completed follow-up and microphone recording. Help is behind `?`; decorative motion respects reduced-motion preferences.
-- **API:** OIDC code + PKCE, private cookie sessions, CSRF, ownership checks, versioned preferences/holdings/targets, bounded image uploads and read-only OKX imports.
+- **API:** OIDC code + PKCE, private cookie sessions, CSRF, ownership checks, versioned preferences/holdings/targets and bounded image uploads.
 - **Agents:** bounded model/tool loops in the Planner and Research roles; deterministic numerical computation in Quant; a LangGraph coordinator and official A2A transport. Public progress consists of task activity and analysis summaries, not private model reasoning.
 - **Answers:** ordinary chat and image explanations stream from the real model. Validated draft tables and the standard Review report render directly from checked data, so a second model cannot rewrite weights or turn a hypothetical return into account profit. Their events identify the server-rendered source; no simulated token stream is used.
 - **MCP:** authenticated market, news, portfolio and immutable snapshot tools. Events distinguish an MCP invocation, a provider-cache hit and an actual upstream network request.
@@ -78,12 +78,12 @@ flowchart LR
 
 ## Data and scope
 
-The initial allowlist contains US stocks, ETFs and opt-in BTC/ETH/SOL spot assets. Unsupported currencies are not silently converted to USD. OKX imports supported balances and a bounded recent transaction window using read-only credentials; this is not a complete lifetime trading ledger.
+The initial allowlist contains US stocks, ETFs and opt-in BTC/ETH/SOL spot assets. Unsupported currencies are not silently converted to USD.
 
 
 Graphs come from versioned numeric artifacts, not generated pictures. Adjusted historical prices produce a fixed-weight hypothetical backtest, covariance risk contribution and reproducible bootstrap scenario bands. Actual-portfolio analyses cover invested assets and exclude cash; valuation cards include cash. Scenario percentiles are samples, not calibrated forecast probabilities. Every artifact retains its snapshot, date, method and input versions.
 
-The dashboard evaluates monthly/quarterly review reminders and allocation-drift notices using editable preferences, complete prices and the accepted target. Allocation comparisons and drift exclude cash on both sides; holdings-table weights and account value include cash. These checks make no model calls. Automatic external notifications, trade execution, complete tax-lot accounting, a validated predictive model and high-availability deployment are not implemented in this course baseline. Registration currently has no SMTP verification/reset flow. Live OKX credentials and the eventual GCP environment need their own integration checks.
+The dashboard evaluates monthly/quarterly review reminders and allocation-drift notices using editable preferences, complete prices and the accepted target. Allocation comparisons and drift exclude cash on both sides; holdings-table weights and account value include cash. These checks make no model calls. Automatic external notifications, trade execution, complete tax-lot accounting, a validated predictive model and high-availability deployment are not implemented in this course baseline. Registration currently has no SMTP verification/reset flow. The eventual GCP environment needs its own integration checks.
 
 ## Development and evidence
 
@@ -104,10 +104,6 @@ Python 3.11 and Node 22.12+ are the local development baselines; runtime depende
 | `infra/` | Identity bootstrap, container proxy and Kubernetes/GKE delivery |
 | `tests/` | Numerical, API, ownership, concurrency-boundary and protocol checks |
 | [Implementation contract](docs/implementation-contract.md) | Current APIs and artifact semantics |
-| [Implementation ledger](docs/superpowers/plans/2026-12-02-workbench-rebuild.md) | Execution status and verification boundaries |
 | [Cleanup record](docs/migration/2026-12-02-cleanup.md) | Verified backup and retired paths |
-| [Systematic validation](reports/system-validation/README.md) | Current local acceptance results, real-provider cases, failures/fixes and visual evidence |
-| [Rebuild baseline](reports/rebuild-validation.md) | Preserved initial implementation checks, superseded by systematic validation |
-| `reports/frontend-validation/` | Rendered screenshots and browser observations; fixtures explicitly labeled |
 | `archive/legacy-evidence/` | Historical course evidence, not active application code |
 | `docs/pitch-film.mp4` | Committed delivery copy of the pitch film embedded above |

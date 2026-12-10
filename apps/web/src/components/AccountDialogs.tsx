@@ -1,15 +1,13 @@
 import { useState } from "react";
-import { Plus, Trash2, RefreshCw, Link2 } from "lucide-react";
+import { Plus, Trash2 } from "lucide-react";
 import { api, json } from "../api";
-import type { Dashboard, Holding } from "../types";
+import type { Holding } from "../types";
 import {
   Button,
   IconButton,
   Modal,
   ErrorNotice,
   Spinner,
-  dateLabel,
-  Status,
 } from "./ui";
 
 const DECIMAL_DRAFT = /^\d*\.?\d*$/;
@@ -158,148 +156,6 @@ export function HoldingsEditor({
           <span className="spacer" />
           <Button type="submit" className="primary" disabled={busy}>
             {busy && <Spinner />}Save holdings
-          </Button>
-        </div>
-      </form>
-    </Modal>
-  );
-}
-export function Connections({
-  dashboard,
-  onClose,
-  onSaved,
-}: {
-  dashboard: Dashboard;
-  onClose: () => void;
-  onSaved: () => void;
-}) {
-  const [apiKey, setKey] = useState(""),
-    [secret, setSecret] = useState(""),
-    [passphrase, setPassphrase] = useState(""),
-    [region, setRegion] = useState("global"),
-    [error, setError] = useState(""),
-    [busy, setBusy] = useState(""),
-    [connectionStatus, setConnectionStatus] = useState<string | null>(null);
-  const existing = dashboard.connections.find(
-    (c) => c.provider?.toLowerCase() === "okx",
-  );
-  const status = connectionStatus ?? existing?.status ?? "Not configured";
-  async function connect() {
-    setBusy("connect");
-    setError("");
-    try {
-      const result = await api<{ status: string }>(
-        "/connections/okx",
-        json("POST", {
-          api_key: apiKey,
-          secret_key: secret,
-          passphrase,
-          region,
-        }),
-      );
-      setKey("");
-      setSecret("");
-      setPassphrase("");
-      setConnectionStatus(result.status);
-      onSaved();
-    } catch (e) {
-      setError((e as Error).message);
-    } finally {
-      setBusy("");
-    }
-  }
-  async function sync() {
-    setBusy("sync");
-    setError("");
-    try {
-      const result = await api<{ status: string }>(
-        "/connections/okx/sync",
-        json("POST"),
-      );
-      setConnectionStatus(result.status);
-      onSaved();
-    } catch (e) {
-      setError((e as Error).message);
-    } finally {
-      setBusy("");
-    }
-  }
-  return (
-    <Modal title="Connections" onClose={onClose}>
-      <div className="connection-header">
-        <span className="exchange-mark">OKX</span>
-        <Status
-          tone={
-            status === "connected"
-              ? "good"
-              : status === "configured"
-                ? "warn"
-                : "neutral"
-          }
-        >
-          {status.charAt(0).toUpperCase() + status.slice(1)}
-        </Status>
-      </div>
-      {existing?.last_synced_at && (
-        <div className="metadata">{dateLabel(existing.last_synced_at)}</div>
-      )}
-      <form
-        className="connection-form"
-        onSubmit={(e) => {
-          e.preventDefault();
-          void connect();
-        }}
-      >
-        <label>
-          API key
-          <input
-            type="password"
-            autoComplete="off"
-            value={apiKey}
-            onChange={(e) => setKey(e.target.value)}
-            required
-          />
-        </label>
-        <label>
-          Secret key
-          <input
-            type="password"
-            autoComplete="off"
-            value={secret}
-            onChange={(e) => setSecret(e.target.value)}
-            required
-          />
-        </label>
-        <label>
-          Passphrase
-          <input
-            type="password"
-            autoComplete="off"
-            value={passphrase}
-            onChange={(e) => setPassphrase(e.target.value)}
-            required
-          />
-        </label>
-        <label>
-          Region
-          <select value={region} onChange={(e) => setRegion(e.target.value)}>
-            <option value="global">Global</option>
-            <option value="us">United States</option>
-            <option value="eea">European Economic Area</option>
-          </select>
-        </label>
-        {error && <ErrorNotice error={error} />}
-        <div className="modal-footer">
-          <Button
-            onClick={() => void sync()}
-            disabled={!!busy || (!existing && !connectionStatus)}
-          >
-            {busy === "sync" ? <Spinner /> : <RefreshCw size={15} />}Sync
-          </Button>
-          <span className="spacer" />
-          <Button className="primary" type="submit" disabled={!!busy}>
-            {busy === "connect" ? <Spinner /> : <Link2 size={15} />}Save
-            credentials
           </Button>
         </div>
       </form>

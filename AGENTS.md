@@ -6,7 +6,7 @@
 - `src/riskdesk/`: API, authentication, durable state, quantitative functions, worker, A2A specialists and MCP tools.
 - `infra/`, `compose.yaml`, `Dockerfile`: local containers and Kubernetes/GKE delivery. Final cloud target is GCP.
 - `tests/`: behavioral, protocol, security and numerical checks. Course prices are a labeled offline fixture, never a live market source.
-- `docs/implementation-contract.md`: shared API/agent/data contract. `docs/discovery/` records confirmed product choices.
+- `docs/implementation-contract.md`: shared API/agent/data contract.
 - `archive/legacy-evidence/`: retired course evidence, not active startup instructions. Cleanup recovery is documented in `docs/migration/`.
 
 ## Development

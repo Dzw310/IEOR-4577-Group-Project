@@ -1,8 +1,0 @@
-{
-  "permission": "Browser microphone permission denied through CDP; runtime getUserMedia unchanged",
-  "draft_preserved": true,
-  "displayed_error": "Microphone unavailable.",
-  "shift_enter_multiline": true,
-  "blank_enter_no_send": true,
-  "post_requests": []
-}
