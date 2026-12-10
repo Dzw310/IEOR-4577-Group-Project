@@ -130,17 +130,6 @@ class Upload(Base):
     path = Column(String)
 
 
-class Connection(Base):
-    __tablename__ = "connections"
-    id = Column(String, primary_key=True)
-    user_id = Column(String, index=True)
-    provider = Column(String)
-    region = Column(String)
-    encrypted = Column(String)
-    status = Column(String, default="configured")
-    metadata_json = Column(JSON, default=dict)
-
-
 _engine = None
 
 
@@ -637,10 +626,6 @@ def dashboard(user_id):
         )
         complete = all(p.get("value") is not None for p in a.positions)
         total = a.cash + sum(p.get("value") or 0 for p in a.positions) if complete else None
-        connections = [
-            {"provider": c.provider, "status": c.status, "region": c.region, **c.metadata_json}
-            for c in s.scalars(select(Connection).where(Connection.user_id == user_id))
-        ]
         last_review = s.scalar(
             select(Run.created_at)
             .where(
@@ -702,9 +687,8 @@ def dashboard(user_id):
             "layout": {"widget_order": _layout_order(a.widget_order)},
             "messages": [m.payload for m in reversed(messages)],
             "active_run_id": active.id if active else None,
-            "connections": connections,
             "notices": notices,
-            "capabilities": {"dictation": bool(settings.openai_api_key), "uploads": True, "okx": True},
+            "capabilities": {"dictation": bool(settings.openai_api_key), "uploads": True},
             "coverage": {
                 "status": "ready" if complete else "partial",
                 "notes": [] if complete else ["Market valuation required."],

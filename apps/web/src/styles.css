@@ -1872,9 +1872,7 @@ button {
 }
 .question > input,
 .form-label input,
-.holding-input-row input,
-.connection-form input,
-.connection-form select {
+.holding-input-row input {
   display: block;
   min-width: 0;
   width: 100%;
@@ -1921,32 +1919,6 @@ button {
   flex-direction: column;
   gap: 8px;
   margin-top: 10px;
-}
-.connection-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 15px;
-  padding: 24px 22px 8px;
-}
-.exchange-mark {
-  font-size: 25px;
-  font-weight: 600;
-  letter-spacing: -2px;
-}
-.connection-header + .metadata {
-  padding: 0 22px;
-}
-.connection-form > label {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin: 18px 22px;
-  font-size: 11px;
-  color: #9db2c2;
-}
-.connection-form {
-  padding-top: 1px;
 }
 .help-content {
   padding: 8px 24px 26px;
@@ -2475,10 +2447,6 @@ button {
   .holding-input-row .icon-button {
     width: 34px;
     min-width: 34px;
-  }
-  .connection-form > label {
-    margin-left: 16px;
-    margin-right: 16px;
   }
   .method-content {
     padding: 20px 16px;

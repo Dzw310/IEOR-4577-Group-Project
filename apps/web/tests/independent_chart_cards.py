@@ -170,9 +170,8 @@ def dashboard():
         "layout": {"widget_order": ["performance", "drawdown", "risk", "correlation", "holdings"]},
         "messages": [],
         "active_run_id": None,
-        "connections": [],
         "notices": [],
-        "capabilities": {"dictation": False, "uploads": True, "okx": True},
+        "capabilities": {"dictation": False, "uploads": True},
         "coverage": {"status": "ready", "notes": []},
     }
 

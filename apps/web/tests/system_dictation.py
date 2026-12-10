@@ -18,8 +18,12 @@ WAV = ROOT / ".local/qa/dictation.wav"
 
 def record(ident, status, note):
     p = REPORT / "matrix.json"
-    m = json.loads(p.read_text())
-    item = next(x for x in m["features"] if x["id"] == ident)
+    REPORT.mkdir(parents=True, exist_ok=True)
+    m = json.loads(p.read_text()) if p.exists() else {"features": []}
+    item = next((x for x in m["features"] if x["id"] == ident), None)
+    if item is None:
+        item = {"id": ident}
+        m["features"].append(item)
     item.setdefault("attempts", []).append({"status": status, "note": note})
     item.update(status=status, note=note)
     p.write_text(json.dumps(m, indent=2) + "\n")

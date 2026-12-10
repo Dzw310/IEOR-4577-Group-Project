@@ -1,6 +1,6 @@
 # Local system validation
 
-This round validates the local application and its real OpenAI, A2A and MCP boundaries. Actual GKE deployment and personal OKX credentials are explicitly outside this round. Rendered Kubernetes configuration is not a substitute for cluster deployment evidence.
+This round validates the local application and its real OpenAI, A2A and MCP boundaries. Actual GKE deployment is explicitly outside this round. Rendered Kubernetes configuration is not a substitute for cluster deployment evidence.
 
 ## Repeatable checks
 

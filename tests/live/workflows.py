@@ -176,7 +176,7 @@ def evaluate(case, app):
             "explain",
         )
     elif case == "image":
-        with (ROOT / "reports/frontend-validation/real-risk-card.png").open("rb") as file:
+        with (ROOT / "apps/web/tests/fixtures/risk-card.png").open("rb") as file:
             upload = app.request(
                 "POST", "/api/uploads", files={"file": ("risk-chart.png", file, "image/png")}
             )

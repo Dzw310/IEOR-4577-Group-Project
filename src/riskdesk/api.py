@@ -322,9 +322,3 @@ async def transcribe(file: UploadFile, user: User):
     except OpenAIError:
         raise HTTPException(502, "Transcription is unavailable. Try again or type your question.") from None
     return {"text": transcript.text}
-
-
-# Connection routes live separately to keep signing and credentials away from chat context.
-from riskdesk.connections import router as connection_router  # noqa: E402
-
-app.include_router(connection_router)

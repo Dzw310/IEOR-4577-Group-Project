@@ -255,8 +255,7 @@ DASH = {
     "layout": {"widget_order": ["performance", "allocation", "scenario", "risk", "holdings"]},
     "messages": [],
     "active_run_id": None,
-    "connections": [],
-    "capabilities": {"dictation": False, "uploads": True, "okx": True},
+    "capabilities": {"dictation": False, "uploads": True},
     "coverage": {"status": "partial", "notes": ["Missing fixture quote."]},
 }
 observations, errors, requests = [], [], []
